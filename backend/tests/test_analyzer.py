@@ -54,3 +54,12 @@ def test_without_score_gives_basic_summary(tmp_path):
     result = analyze_recording(synthesize(tmp_path / "take.wav"))
     assert result.accuracy_percent is None
     assert "לא צורף תו" in result.summary
+
+
+def test_partial_take_is_not_analysed_as_mistakes(tmp_path):
+    midi = write_midi(tmp_path / "piece.mid")
+    first_bar_only = [n for n in PIECE if n[0] == 1]
+    result = analyze_recording(synthesize(tmp_path / "take.wav", notes=first_bar_only), midi)
+    assert result.mistakes == []
+    assert result.accuracy_percent is None
+    assert "חלק" in result.summary

@@ -101,7 +101,21 @@ def _score_chroma(score: Score, n_frames: int) -> np.ndarray:
     return librosa.util.normalize(chroma, axis=0)
 
 
+PARTIAL_TAKE_RATIO = 0.5  # a take shorter than half the score's length is treated as partial
+
+
 def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> AnalysisResult:
+    # A take much shorter than the piece can't be aligned meaningfully: the alignment would
+    # squeeze the whole score into it and report a wild tempo and mistakes everywhere.
+    if duration < score.duration * PARTIAL_TAKE_RATIO:
+        return AnalysisResult(
+            summary=(
+                f"ההקלטה ({duration:.0f} שניות) קצרה בהרבה מהיצירה (כ-{score.duration:.0f} שניות בקצב הכתוב), "
+                "כנראה הוקלט רק חלק ממנה. נגנו את כל היצירה מההתחלה ועד הסוף כדי לקבל ניתוח."
+            ),
+            duration_seconds=round(duration, 1),
+            practice_suggestions=["הקליטו את היצירה כולה, מההתחלה ועד הסוף."],
+        )
     n_ref = int(np.ceil(score.duration / FRAME_SEC)) + 1
     ref = _score_chroma(score, n_ref)
     played = librosa.util.normalize(
