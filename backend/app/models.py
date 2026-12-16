@@ -89,6 +89,7 @@ class PracticeSession(SQLModel, table=True):
     analysis_json: str | None = None  # full AnalysisResult (JSON): accuracy, tempo, suggestions...
     accuracy_percent: float | None = None
     tempo_percent: float | None = None
+    mode: str | None = None  # None: ordinary practice | "concert": one run-through, judged for the stage
     created_at: datetime = Field(default_factory=_now)
 
 

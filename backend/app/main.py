@@ -15,7 +15,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Piano Coach API", lifespan=lifespan)
+app = FastAPI(title="Pipo API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

@@ -20,10 +20,6 @@
   outline-offset: 5px;
   border-radius: 4px;
 }
-.cover-frame .brand-mark { inline-size: 44px; block-size: 44px; }
-.cover-frame .brand-mark > rect { fill: #fff; }
-.cover-frame .brand-mark .keys rect { fill: var(--cover); }
-.cover-frame .brand-mark .sharps rect { fill: #fff; }
 .cover-title { font-size: var(--t-2xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 .cover-sub { max-inline-size: 34ch; text-wrap: balance; color: rgb(255 255 255 / 0.8); font-size: var(--t-sm); }
 

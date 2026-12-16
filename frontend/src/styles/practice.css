@@ -117,3 +117,46 @@
 .tips { padding: 14px 16px; border-radius: var(--radius-md); background: var(--cover-tint); }
 .tips h4 { margin-block-end: 6px; }
 .tips ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+
+/* ---------- practice page, v2: record first, homework as a short checklist ---------- */
+.practice-head { display: grid; gap: 2px; }
+.practice-head .muted { margin: 0; }
+.stand { gap: var(--s-4); }
+.stand-title { font-size: var(--t-lg); }
+
+/* Which piece: chips you can see at once, instead of a closed dropdown. */
+.piece-chips { display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
+.piece-chips::-webkit-scrollbar { display: none; }
+.piece-chips button {
+  flex: none; min-block-size: 40px; padding: 0 var(--s-4); border-radius: 999px; font: inherit; font-weight: 600;
+  border: 1.5px solid rgb(255 255 255 / 0.45); background: none; color: #fff; cursor: pointer; white-space: nowrap;
+}
+.piece-chips button[aria-checked='true'] { background: #fff; border-color: #fff; color: var(--cover); }
+.piece-chips button:disabled { cursor: not-allowed; }
+.piece-chips button:disabled:not([aria-checked='true']) { opacity: 0.5; }
+.stand .teacher-note { margin: 0; padding: 0; background: none; border: 0; color: rgb(255 255 255 / 0.85); font-size: var(--t-sm); }
+.stand .teacher-note span { display: inline; font-size: inherit; color: var(--gold); }
+.stage-tip { margin: 0; color: rgb(255 255 255 / 0.85); font-size: var(--t-sm); }
+.recorder { padding-block: var(--s-2) 0; }
+.recorder .live-staff { block-size: 64px; }
+
+.checklist h2 { font-size: var(--t-lg); margin-block-end: var(--s-3); }
+.checklist-rows { list-style: none; margin: 0; padding: var(--s-2); display: grid; background: var(--sheet); border-radius: var(--radius-lg); box-shadow: var(--lift); }
+.checklist-rows li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-2); }
+.checklist-rows li + li { border-block-start: 1px solid var(--rule); }
+.checklist-text { flex: 1; display: grid; gap: 4px; min-inline-size: 0; }
+.checklist-title { font-weight: 600; }
+.checklist-count { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.checklist-count .reps { gap: 4px; }
+.checklist-count .rep { inline-size: 12px; block-size: 9px; }
+.rep-add {
+  flex: none; inline-size: 48px; block-size: 48px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--cover); color: #fff; font: inherit; font-weight: 800; font-size: var(--t-md);
+}
+.rep-add:active { transform: scale(0.95); }
+.rep-undo {
+  flex: none; inline-size: 40px; block-size: 40px; border-radius: 50%; border: 0; background: none; cursor: pointer;
+  color: var(--muted); font-size: 1.15rem;
+}
+.rep-undo:hover { background: var(--cover-tint); color: var(--ink); }
+.checklist-count .rep { border-width: 1.5px; }

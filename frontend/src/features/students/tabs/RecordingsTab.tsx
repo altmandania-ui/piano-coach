@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, parseAnalysis, type Assignment, type PracticeSession, type StudentReport } from '../../../api/client'
 import AnalysisView from '../../practice/AnalysisView'
+import ConcertResult from '../../practice/ConcertResult'
 
 const STATUS_LABEL: Record<PracticeSession['status'], string> = { analyzed: 'נותח', failed: 'הניתוח נכשל', pending: 'בניתוח' }
 
@@ -74,8 +75,10 @@ export default function RecordingsTab({ studentId, canEdit }: { studentId: numbe
               <header>
                 <strong>{pieceTitleOf(s.assignment_id)}</strong>
                 <time>{new Date(s.created_at).toLocaleString('he-IL', { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                {s.mode === 'concert' && <span className="recording-tag">ריצת הופעה</span>}
                 {s.status !== 'analyzed' && <span className={`status ${s.status}`}>{STATUS_LABEL[s.status]}</span>}
               </header>
+              {analysis?.concert && <ConcertResult readiness={analysis.concert} compact />}
               {analysis
                 ? <AnalysisView analysis={analysis} onDrill={canEdit && analysis.problem_bars.length ? () => drill(s.id) : undefined} />
                 : <p>{s.summary}</p>}

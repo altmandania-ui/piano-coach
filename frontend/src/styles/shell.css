@@ -10,10 +10,6 @@
   backdrop-filter: blur(10px);
 }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-mark { inline-size: 34px; block-size: 34px; flex: none; }
-.brand-mark > rect { fill: var(--cover); }
-.brand-mark .keys rect { fill: #fff; }
-.brand-mark .sharps rect { fill: var(--cover); }
 .brand-name { font-weight: 800; font-size: var(--t-lg); color: var(--cover); letter-spacing: -0.015em; }
 
 /* Pills in the top bar on larger screens; a bottom tab bar with icons on phones (thumb reach). */

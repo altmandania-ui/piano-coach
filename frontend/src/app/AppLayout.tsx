@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../features/auth/useAuth'
-import BrandMark from '../ui/BrandMark'
+import Pipo from '../ui/Pipo'
 import Icon, { type IconName } from '../ui/Icon'
 
 type NavItem = { to: string; label: string; icon: IconName }
@@ -20,7 +20,7 @@ export default function AppLayout() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand"><BrandMark /><span className="brand-name">מאמן פסנתר</span></div>
+        <div className="brand"><Pipo size={44} /><span className="brand-name">פיפו</span></div>
         <nav className="main-nav" aria-label="ניווט ראשי">
           {items.map((i) => (
             <NavLink key={i.to} to={i.to}>

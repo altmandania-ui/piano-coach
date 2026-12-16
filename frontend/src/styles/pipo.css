@@ -1,0 +1,27 @@
+/* ---------- Pipo, the penguin ---------- */
+.pipo { flex: none; display: block; object-fit: contain; user-select: none; }
+.brand .pipo { margin-block: -6px; }
+.brand-name { font-weight: 800; letter-spacing: -0.01em; }
+
+/* On the blue cover Pipo stands in a soft lavender spotlight, the colour of his own sheet. */
+.hero-pipo {
+  inline-size: 120px; block-size: 120px; padding: 6px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #ECE6FC 72%);
+  box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-pipo { animation: pipo-hop 2.4s ease-in-out 0.4s 2; }
+  .pipo.is-cheer { animation: pipo-hop 1.2s ease-in-out 2; }
+  .pipo.is-think { animation: pipo-tilt 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+}
+@keyframes pipo-hop { 0%, 100% { transform: translateY(0); } 20% { transform: translateY(-8px); } 40% { transform: translateY(0); } }
+@keyframes pipo-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+
+.pipo-says { display: flex; align-items: flex-end; gap: var(--s-2); }
+.pipo-says .pipo { inline-size: 72px; block-size: 72px; }
+.pipo-bubble {
+  position: relative; margin: 0 0 14px; padding: var(--s-3) var(--s-4);
+  border-radius: 18px 18px 18px 4px; background: var(--sheet); box-shadow: var(--lift);
+  font-weight: 600; line-height: 1.45;
+}

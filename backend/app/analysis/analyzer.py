@@ -58,6 +58,7 @@ class AnalysisResult:
     problem_bars: list[int] = field(default_factory=list)
     mistakes: list[Mistake] = field(default_factory=list)
     practice_suggestions: list[str] = field(default_factory=list)
+    partial: bool = False  # the take stopped well before the end of the piece
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -115,6 +116,7 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
             ),
             duration_seconds=round(duration, 1),
             practice_suggestions=["הקליטו את היצירה כולה, מההתחלה ועד הסוף."],
+            partial=True,
         )
     n_ref = int(np.ceil(score.duration / FRAME_SEC)) + 1
     ref = _score_chroma(score, n_ref)

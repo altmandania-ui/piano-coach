@@ -39,7 +39,20 @@ export type Analysis = {
   problem_bars: number[]
   mistakes: Mistake[]
   practice_suggestions: string[]
+  partial?: boolean
+  concert?: Readiness
 }
+
+export type ReadinessCheck = { key: string; label: string; ok: boolean; detail: string }
+export type Readiness = {
+  score: number
+  level: 'ready' | 'almost' | 'not_yet' | 'no_score'
+  headline: string
+  checks: ReadinessCheck[]
+  next_step: string
+}
+
+export type RecordingMode = 'practice' | 'concert'
 
 export type PracticeSession = {
   id: number
@@ -50,6 +63,7 @@ export type PracticeSession = {
   analysis_json: string | null
   accuracy_percent: number | null
   tempo_percent: number | null
+  mode: 'concert' | null
   created_at: string
 }
 
@@ -194,10 +208,11 @@ export const api = {
 
   listSessions: (studentId?: number) =>
     request<PracticeSession[]>(studentId ? `/sessions?student_id=${studentId}` : '/sessions'),
-  uploadRecording: (studentId: number, assignmentId: number | null, audio: Blob) => {
+  uploadRecording: (studentId: number, assignmentId: number | null, audio: Blob, mode: RecordingMode = 'practice') => {
     const form = new FormData()
     form.append('student_id', String(studentId))
     if (assignmentId) form.append('assignment_id', String(assignmentId))
+    if (mode === 'concert') form.append('mode', 'concert')
     // Chrome/Firefox record webm, Safari records mp4.
     const ext = audio.type.includes('mp4') ? 'mp4' : audio.type.includes('ogg') ? 'ogg' : 'webm'
     form.append('audio', audio, `recording.${ext}`)

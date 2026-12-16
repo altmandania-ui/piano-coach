@@ -33,7 +33,6 @@
   .auth-page { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
   .auth-hero { min-block-size: 100dvh; align-content: center; padding: var(--s-7) var(--s-7) 200px; }
   .cover-frame { padding: var(--s-7) var(--s-6); gap: var(--s-3); inline-size: min(100%, 440px); justify-self: center; }
-  .cover-frame .brand-mark { inline-size: 56px; block-size: 56px; }
   .cover-title { font-size: var(--t-3xl); }
   .cover-sub { font-size: var(--t-md); }
   .hero-keys { block-size: 150px; }

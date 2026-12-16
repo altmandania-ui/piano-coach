@@ -11,6 +11,7 @@ from app.analysis import analyze_recording
 from app.auth import current_user, ensure_can_view, visible_student_ids
 from app.db import get_session
 from app.models import Assignment, PracticeSession, Student, User
+from app.services.concert import readiness
 
 router = APIRouter(prefix="/sessions", tags=["practice sessions"])
 
@@ -19,12 +20,15 @@ router = APIRouter(prefix="/sessions", tags=["practice sessions"])
 async def upload_recording(
     student_id: int = Form(...),
     assignment_id: int | None = Form(None),
+    mode: str | None = Form(None),
     audio: UploadFile = File(...),
     user: User = Depends(current_user),
     session: Session = Depends(get_session),
 ):
     """The student app uploads a recording; we store it and analyse it against the score."""
     ensure_can_view(session, user, student_id)
+    if mode not in (None, "practice", "concert"):
+        raise HTTPException(422, "סוג הקלטה לא מוכר")
     if not session.get(Student, student_id):
         raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
     reference: Path | None = None
@@ -39,11 +43,14 @@ async def upload_recording(
     path = storage.UPLOAD_DIR / f"{uuid.uuid4().hex}{suffix}"
     path.write_bytes(await audio.read())
 
-    practice = PracticeSession(student_id=student_id, assignment_id=assignment_id, audio_path=str(path))
+    practice = PracticeSession(student_id=student_id, assignment_id=assignment_id, audio_path=str(path),
+                               mode="concert" if mode == "concert" else None)
     try:
         # Analysis takes a few seconds of CPU; run it off the event loop.
         result = await run_in_threadpool(analyze_recording, path, reference)
         data = result.to_dict()
+        if practice.mode == "concert":
+            data["concert"] = readiness(data)
         practice.summary = result.summary
         practice.mistakes_json = json.dumps(data["mistakes"])
         practice.analysis_json = json.dumps(data)
