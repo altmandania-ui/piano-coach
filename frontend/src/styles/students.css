@@ -98,23 +98,30 @@
 
 /* Lesson log: a vertical timeline, newest first. */
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; }
+/* One line through the centre of every dot: the line is its own layer, so a dot never cuts or shifts it. */
 .lesson {
   position: relative; display: grid; gap: var(--s-2);
-  padding: 0 0 var(--s-5); padding-inline-start: var(--s-5);
-  border-inline-start: 2px solid var(--rule);
+  padding: 0 0 var(--s-5); padding-inline-start: calc(16px + var(--s-4));
 }
-.lesson:last-child { border-inline-start-color: transparent; }
+.lesson::after {
+  content: ''; position: absolute; inset-inline-start: 7px; inset-block: 0;
+  inline-size: 2px; background: var(--rule);
+}
+.lesson:first-child::after { inset-block-start: 13px; }
+.lesson:last-child::after { inset-block-end: auto; block-size: 13px; }
+.lesson:only-child::after { display: none; }
 .lesson::before {
-  content: ''; position: absolute; inset-inline-start: -9px; inset-block-start: 5px;
-  inline-size: 16px; block-size: 16px; border-radius: 50%; background: var(--cover); border: 3px solid var(--paper);
+  content: ''; position: absolute; z-index: 1; inset-inline-start: 0; inset-block-start: 5px;
+  box-sizing: border-box; inline-size: 16px; block-size: 16px; border-radius: 50%;
+  background: var(--cover); border: 0;
 }
-.lesson[class*='cancelled']::before { background: var(--paper); border-color: var(--rule-strong); }
+.lesson[class*='cancelled']::before { background: var(--paper); border: 2px solid var(--rule-strong); }
 .lesson header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .lesson time { font-weight: 700; }
 .lesson[class*='cancelled'] time { color: var(--muted); }
 /* Planned lessons are quieter than the ones that happened: hollow dot, lighter date. */
 .lesson.scheduled { padding-block-end: var(--s-3); }
-.lesson.scheduled::before { background: var(--sheet); border: 2px solid var(--field-edge); inline-size: 14px; block-size: 14px; inset-inline-start: -8px; }
+.lesson.scheduled::before { background: var(--paper); border: 2px solid var(--lilac); }
 .lesson.scheduled time { font-weight: 600; color: var(--ink-soft); }
 /* Homework written into a lesson reads as a checklist under it, not as more cards. */
 .lesson .homework { gap: 0; }

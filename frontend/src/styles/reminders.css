@@ -1,0 +1,19 @@
+/* ---------- reminders through the phone's calendar ---------- */
+.reminders { display: grid; gap: var(--s-4); }
+.reminders h2 { margin: 0; font-size: var(--t-lg); }
+.reminders > p { margin: 0; }
+.reminders select { max-inline-size: 260px; }
+.hint-note { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--radius-sm); background: var(--note); font-size: var(--t-sm); }
+.day-toggles { display: flex; gap: 6px; flex-wrap: wrap; }
+.day-toggles button {
+  inline-size: 40px; block-size: 44px; border-radius: 8px 8px 12px 12px; border: 1px solid var(--rule-strong);
+  background: var(--sheet); font: inherit; font-weight: 700; color: var(--muted); cursor: pointer;
+}
+.day-toggles button[aria-pressed='true'] { background: var(--cover); border-color: var(--cover); color: #fff; box-shadow: inset 0 -4px 0 var(--cover-deep); }
+.day-toggles button:focus-visible { outline: 3px solid var(--cover); outline-offset: 2px; }
+.time-field input { max-inline-size: 140px; }
+.saved-note { margin: 0; min-block-size: 1.2em; color: var(--good); font-size: var(--t-sm); font-weight: 600; }
+.reset-link summary { cursor: pointer; color: var(--muted); font-size: var(--t-sm); }
+.reset-link[open] { display: grid; gap: var(--s-2); }
+.reset-link .btn { justify-self: start; }
+.schedule-calendar-link { display: inline-block; margin-block-end: var(--s-3); }

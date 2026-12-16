@@ -18,6 +18,11 @@ import LessonRecorder from '../features/lessons/LessonRecorder'
 import FamilyPayments from '../features/billing/FamilyPayments'
 import TeacherPayments from '../features/billing/TeacherPayments'
 import Messages from '../features/messages/Messages'
+import RecordFlow from '../features/practice/RecordFlow'
+import SessionReport from '../features/reports/SessionReport'
+import StudentProgress from '../features/students/StudentProgress'
+import NewTask from '../features/homework/NewTask'
+import TaskView from '../features/homework/TaskView'
 
 const HOME: Record<Role, string> = { teacher: '/today', student: '/practice', parent: '/children' }
 
@@ -49,6 +54,15 @@ export default function App() {
         <Route path="lessons/:id/record" element={<RequireRole roles={['teacher']}><LessonRecorder /></RequireRole>} />
         <Route path="students" element={<RequireRole roles={['teacher']}><StudentList /></RequireRole>} />
         <Route path="students/:id" element={<RequireRole roles={['teacher']}><TeacherStudentPage /></RequireRole>} />
+        <Route path="students/:id/progress" element={<RequireRole roles={['teacher']}><StudentProgress /></RequireRole>} />
+        <Route path="students/:id/tasks/new" element={<RequireRole roles={['teacher']}><NewTask /></RequireRole>} />
+        <Route path="students/:id/tasks/:taskId" element={<RequireRole roles={['teacher']}><TaskView /></RequireRole>} />
+        <Route path="practice/record" element={<RequireRole roles={['student']}><RecordFlow /></RequireRole>} />
+        <Route path="practice/tasks/:taskId" element={<RequireRole roles={['student']}><TaskView /></RequireRole>} />
+        <Route path="children/:id/week" element={<RequireRole roles={['parent']}><StudentProgress /></RequireRole>} />
+        <Route path="children/:id/tasks/:taskId" element={<RequireRole roles={['parent']}><TaskView /></RequireRole>} />
+        <Route path="children/:id/details" element={<RequireRole roles={['parent']}><Children details /></RequireRole>} />
+        <Route path="report/:sessionId" element={<SessionReport />} />
         <Route path="practice" element={<RequireRole roles={['student']}><StudentPractice /></RequireRole>} />
         <Route path="progress" element={<RequireRole roles={['student']}><MyProgress /></RequireRole>} />
         <Route path="children/:id?" element={<RequireRole roles={['parent']}><Children /></RequireRole>} />

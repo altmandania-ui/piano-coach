@@ -19,5 +19,7 @@
 @import './styles/needs.css';
 @import './styles/score-page.css';
 @import './styles/week.css';
+@import './styles/reminders.css';
 @import './styles/figma.css';
+@import './styles/pipo-ui.css';
 @import './styles/guide.css';

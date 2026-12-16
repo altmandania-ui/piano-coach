@@ -11,7 +11,7 @@ from app import storage
 from app.analysis import analyze_recording
 from app.auth import current_user, ensure_can_view, visible_student_ids
 from app.db import get_session
-from app.models import Assignment, PracticeSession, Student, User
+from app.models import Assignment, HomeworkTask, PracticeSession, Student, User
 from app.services.concert import readiness
 
 router = APIRouter(prefix="/sessions", tags=["practice sessions"])
@@ -21,6 +21,7 @@ router = APIRouter(prefix="/sessions", tags=["practice sessions"])
 async def upload_recording(
     student_id: int = Form(...),
     assignment_id: int | None = Form(None),
+    homework_id: int | None = Form(None),
     mode: str | None = Form(None),
     audio: UploadFile = File(...),
     user: User = Depends(current_user),
@@ -32,6 +33,12 @@ async def upload_recording(
         raise HTTPException(422, "סוג הקלטה לא מוכר")
     if not session.get(Student, student_id):
         raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
+    if homework_id is not None:
+        homework = session.get(HomeworkTask, homework_id)
+        if not homework or homework.student_id != student_id:
+            raise HTTPException(404, "שיעורי הבית לא נמצאו אצל התלמיד/ה הזה/ו")
+        if assignment_id is None:
+            assignment_id = homework.assignment_id  # practising a homework step means practising its piece
     reference: Path | None = None
     if assignment_id is not None:
         assignment = session.get(Assignment, assignment_id)
@@ -44,7 +51,8 @@ async def upload_recording(
     path = storage.UPLOAD_DIR / f"{uuid.uuid4().hex}{suffix}"
     path.write_bytes(await audio.read())
 
-    practice = PracticeSession(student_id=student_id, assignment_id=assignment_id, audio_path=str(path),
+    practice = PracticeSession(student_id=student_id, assignment_id=assignment_id, homework_id=homework_id,
+                               audio_path=str(path),
                                mode="concert" if mode == "concert" else None)
     try:
         # Analysis takes a few seconds of CPU; run it off the event loop.

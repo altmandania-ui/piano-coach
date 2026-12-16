@@ -6,6 +6,7 @@ export type StudentDetails = {
   parent_phone: string | null
   notes: string | null
   lesson_price?: number | null // ₪; empty = the studio's default
+  practice_goal_days?: number // the weekly goal, in practice days (default 4)
 }
 export type Student = StudentDetails & { id: number; family_code: string }
 
@@ -51,6 +52,9 @@ export type Analysis = {
   practice_suggestions: string[]
   partial?: boolean
   concert?: Readiness
+  score_bpm?: number | null // the score's tempo
+  avg_bpm?: number | null // the student's average tempo
+  bar_bpm?: number[] // tempo per bar, in bar order
 }
 
 export type ReadinessCheck = { key: string; label: string; ok: boolean; detail: string }
@@ -68,6 +72,7 @@ export type PracticeSession = {
   id: number
   student_id: number
   assignment_id: number | null
+  homework_id?: number | null
   status: 'pending' | 'analyzed' | 'failed'
   summary: string | null
   analysis_json: string | null
@@ -110,6 +115,9 @@ export type HomeworkTask = {
   done_reps: number
   completed: boolean
   created_at: string
+  hand?: string | null // "יד ימין", "יד שמאל", "שתי ידיים"
+  directions?: string | null // the teacher's instructions to the student
+  due_at?: string | null // local time, no timezone
 }
 
 export type Lesson = {
@@ -158,7 +166,11 @@ function errorMessage(detail: unknown, status: number): string {
   return `השרת החזיר שגיאה (${status}). נסו שוב.`
 }
 
+/** The GitHub Pages build has no server: it answers from the demo snapshot (see src/demo/mock.ts). */
+export const DEMO = Boolean(import.meta.env.VITE_DEMO)
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (import.meta.env.VITE_DEMO) return (await import('../demo/mock')).demoRequest<T>(path, init)
   let res: Response
   const token = tokenStore.get()
   const headers = new Headers(init?.headers)
@@ -240,10 +252,11 @@ export const api = {
 
   listSessions: (studentId?: number) =>
     request<PracticeSession[]>(studentId ? `/sessions?student_id=${studentId}` : '/sessions'),
-  uploadRecording: (studentId: number, assignmentId: number | null, audio: Blob, mode: RecordingMode = 'practice') => {
+  uploadRecording: (studentId: number, assignmentId: number | null, audio: Blob, mode: RecordingMode = 'practice', homeworkId?: number | null) => {
     const form = new FormData()
     form.append('student_id', String(studentId))
     if (assignmentId) form.append('assignment_id', String(assignmentId))
+    if (homeworkId) form.append('homework_id', String(homeworkId))
     if (mode === 'concert') form.append('mode', 'concert')
     // Chrome/Firefox record webm, Safari records mp4.
     const ext = audio.type.includes('mp4') ? 'mp4' : audio.type.includes('ogg') ? 'ogg' : 'webm'

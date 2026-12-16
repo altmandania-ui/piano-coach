@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import Avatar from '../../ui/pipo/Avatar'
+import { PipoButton } from '../../ui/pipo/Controls'
+import { useTeacherName } from '../../ui/pipo/useTeacherName'
 import { api, parseAnalysis, type Assignment, type HomeworkTask, type Lesson, type PracticeSession, type RecordingMode, type ScoreNotes } from '../../api/client'
 import PracticeChecklist from './PracticeChecklist'
 import { useAuth } from '../auth/useAuth'
@@ -9,7 +13,6 @@ import ScorePage from '../../ui/ScorePage'
 import WeekDots from '../../ui/WeekDots'
 import { weekApi, type Week } from '../../api/week'
 import LiveStaff from '../../ui/LiveStaff'
-import pipoWave from '../../assets/figma/pipo-wave.png'
 import playCircle from '../../assets/figma/play-circle.svg'
 import playTriangle from '../../assets/figma/play-triangle.svg'
 import replayIcon from '../../assets/figma/replay.svg'
@@ -48,6 +51,8 @@ const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padSta
 
 export default function StudentPractice() {
   const { user } = useAuth()
+  const navigate = useNavigate()
+  const teacher = useTeacherName()
   const studentId = user?.students[0]?.id ?? null
   const [assignments, setAssignments] = useState<Assignment[]>([])
   const [assignmentId, setAssignmentId] = useState<number | null>(null)
@@ -260,9 +265,18 @@ export default function StudentPractice() {
       .catch(() => openRecorder(a.id))
   }
 
+  /** The Pipo recording flow, with the piece's newest open task when there is one. */
   function openRecorder(id: number | null) {
-    setAssignmentId(id)
-    setMode('practice')
+    const task = openHomework.filter((h) => id !== null && h.assignment_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
+    const q = new URLSearchParams()
+    if (id) q.set('assignment', String(id))
+    if (task) q.set('homework', String(task.id))
+    navigate(`/practice/record${q.size ? `?${q}` : ''}`)
+  }
+  /** The stage rehearsal keeps its own screen: one take, straight to the teacher. */
+  function openConcert() {
+    setAssignmentId(assignments[0]?.id ?? null)
+    setMode('concert')
     setResult(null)
     setView('record')
     window.scrollTo({ top: 0 })
@@ -280,7 +294,7 @@ export default function StudentPractice() {
   return (
     <div className="practice">
       {view === 'home' && <header className="home-head">
-        <img className={`home-pipo pipo is-${pipo.mood}`} src={pipoWave} width={103} height={109} alt="" draggable={false} />
+        <Avatar state={pipo.mood === 'cheer' ? 'celebrate' : 'welcome'} size={109} className="is-hop" />
         <div className="home-hello">
           <h1>{greetingFor(new Date(now).getHours())} {firstName}</h1>
           {nextLesson && <p>{nextLessonLine(nextLesson, now)}</p>}
@@ -296,7 +310,7 @@ export default function StudentPractice() {
       {view === 'home' && (
         <>
           <section className="pieces-card" aria-labelledby="pieces-title">
-            <h2 id="pieces-title">{assignments.length === 0 ? 'עוד אין קטעים לתרגול' : assignments.length === 1 ? 'מחכה לך קטע אחד לתרגול:' : `מחכים לך ${assignments.length} קטעים לתרגול:`}</h2>
+            <h2 id="pieces-title">{assignments.length === 0 ? 'עוד אין קטעים לתרגול' : assignments.length === 1 ? `${teacher} העלתה קטע אחד לתרגול:` : `${teacher} העלתה ${assignments.length} קטעים לתרגול:`}</h2>
             <ul>
               {assignments.map((a) => {
                 const played = sessions.some((x) => x.assignment_id === a.id)
@@ -320,6 +334,12 @@ export default function StudentPractice() {
               </li>
             </ul>
           </section>
+
+          {assignments.length > 0 && (
+            <div className="home-shortcuts">
+              <PipoButton variant="quiet" onClick={openConcert}>אימון הופעה</PipoButton>
+            </div>
+          )}
 
           {lastLesson && (
             <section className={`lesson-card ${showLesson ? 'is-open' : ''}`}>

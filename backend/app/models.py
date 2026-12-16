@@ -2,6 +2,7 @@ import secrets
 from datetime import date, datetime, timezone
 
 from pydantic import NaiveDatetime
+from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 
@@ -25,6 +26,7 @@ class StudentBase(SQLModel):
     notes: str | None = Field(default=None, max_length=1000)  # goals, background, anything to remember
     lesson_minutes: int = Field(default=45, ge=15, le=180)  # length of the weekly lesson (timetable)
     lesson_price: int | None = Field(default=None, ge=0, le=5000)  # ₪ per lesson; empty = the studio's default
+    practice_goal_days: int = Field(default=4, ge=1, le=7)  # weekly practice goal, in days
 
 
 class StudentUpdate(SQLModel):
@@ -36,6 +38,7 @@ class StudentUpdate(SQLModel):
     notes: str | None = Field(default=None, max_length=1000)
     lesson_minutes: int | None = Field(default=None, ge=15, le=180)
     lesson_price: int | None = Field(default=None, ge=0, le=5000)
+    practice_goal_days: int | None = Field(default=None, ge=1, le=7)
 
 
 class Student(StudentBase, table=True):
@@ -93,6 +96,7 @@ class PracticeSession(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     student_id: int = Field(foreign_key="student.id")
     assignment_id: int | None = Field(default=None, foreign_key="assignment.id")
+    homework_id: int | None = Field(default=None, foreign_key="homeworktask.id")  # the homework step practised
     audio_path: str
     duration_seconds: float | None = None
     status: str = "pending"  # pending | analyzed | failed
@@ -140,6 +144,9 @@ class HomeworkTask(SQLModel, table=True):
     bar_from: int | None = None
     bar_to: int | None = None
     tempo_bpm: int | None = None
+    hand: str | None = Field(default=None, max_length=30)  # e.g. "יד ימין", "יד שמאל", "שתי ידיים"
+    directions: str | None = Field(default=None, max_length=600)  # the teacher's instructions to the student
+    due_at: NaiveDatetime | None = None  # local Israel time
     goal_reps: int = 3
     done_reps: int = 0
     completed: bool = False
@@ -256,3 +263,33 @@ class MessageRead(SQLModel, table=True):
     user_id: int = Field(foreign_key="user.id", primary_key=True)
     student_id: int = Field(foreign_key="student.id", primary_key=True)
     last_read_id: int = 0
+
+
+# ---------- reminders through the phone's calendar ----------
+
+
+class CalendarFeed(SQLModel, table=True):
+    """A private calendar link per user. Lessons and practice reminders reach the phone's own calendar,
+    whose alerts do the reminding: no app needs to be open and nothing is sent from a server."""
+
+    user_id: int = Field(foreign_key="user.id", primary_key=True)
+    token: str = Field(unique=True, index=True)  # the secret in the link; resetting it cuts off old links
+    lesson_alarm_minutes: int | None = 60  # alert before each lesson; None = no alert
+    practice_days: str = ""  # weekdays for a practice reminder, "0,2,4" (0 = Sunday)
+    practice_time: str | None = None  # "17:30", local Israel time
+    created_at: datetime = Field(default_factory=_now)
+
+
+MOODS = ("great", "happy", "tired", "confused", "hard")  # how practising felt, as the child marks it
+
+
+class PracticeMood(SQLModel, table=True):
+    """How practising felt on one day, in the child's own words: one face per day, the latest choice wins."""
+
+    __table_args__ = (UniqueConstraint("student_id", "day"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    day: date  # local Israel date
+    mood: str = Field(max_length=20)
+    updated_at: datetime = Field(default_factory=_now)

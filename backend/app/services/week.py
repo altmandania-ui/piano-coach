@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
-from app.models import Assignment, HomeworkTask, Lesson, PracticeSession, Student
+from app.models import Assignment, HomeworkTask, Lesson, PracticeMood, PracticeSession, Student
 
 ISRAEL = ZoneInfo("Asia/Jerusalem")
 
@@ -16,6 +16,7 @@ class Day(BaseModel):
     date: date
     practised: bool
     recordings: int
+    mood: str | None = None  # the face the child picked that day
 
 
 class BeforeAfter(BaseModel):
@@ -32,6 +33,7 @@ class BeforeAfter(BaseModel):
 class Week(BaseModel):
     days: list[Day]  # Sunday to Saturday of this week
     practice_days: int
+    practice_goal_days: int  # the teacher's weekly goal, in days
     streak: int  # consecutive days with a recording, ending today (or yesterday, if today hasn't started)
     homework_open: int
     homework_reps_done: int
@@ -58,8 +60,11 @@ def week_summary(session: Session, student: Student, now: datetime) -> Week:
         d = _local_day(r.created_at)
         per_day[d] = per_day.get(d, 0) + 1
 
+    moods = {m.day: m.mood for m in session.exec(select(PracticeMood).where(
+        PracticeMood.student_id == student.id, PracticeMood.day >= sunday, PracticeMood.day <= sunday + timedelta(days=6)))}
     days = [Day(date=sunday + timedelta(days=i), practised=(sunday + timedelta(days=i)) in per_day,
-                recordings=per_day.get(sunday + timedelta(days=i), 0)) for i in range(7)]
+                recordings=per_day.get(sunday + timedelta(days=i), 0), mood=moods.get(sunday + timedelta(days=i)))
+            for i in range(7)]
 
     streak, cursor = 0, today if today in per_day else today - timedelta(days=1)
     while cursor in per_day:
@@ -86,7 +91,8 @@ def week_summary(session: Session, student: Student, now: datetime) -> Week:
                 latest_session_id=latest.id, latest_at=latest.created_at, latest_accuracy=latest.accuracy_percent))
 
     return Week(
-        days=days, practice_days=sum(d.practised for d in days), streak=streak,
+        days=days, practice_days=sum(d.practised for d in days),
+        practice_goal_days=student.practice_goal_days, streak=streak,
         homework_open=len(open_tasks),
         homework_reps_done=sum(min(t.done_reps, t.goal_reps) for t in open_tasks),
         homework_reps_goal=sum(t.goal_reps for t in open_tasks),
