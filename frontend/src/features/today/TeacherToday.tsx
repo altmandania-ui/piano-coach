@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { todayApi, type Today } from '../../api/today'
+import PipoSays from '../../ui/PipoSays'
 
 const STATUS: Record<string, string> = {
   done: 'התקיים',
@@ -13,6 +14,17 @@ const time = (iso: string) => iso.slice(11, 16)
 const ago = (iso: string) => {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
   return days === 0 ? 'היום' : days === 1 ? 'אתמול' : `לפני ${days} ימים`
+}
+
+function summary(t: Today): string {
+  const lessons = t.lessons.filter((l) => !l.status.startsWith('cancelled')).length
+  const parts = [lessons === 0 ? 'אין שיעורים היום' : lessons === 1 ? 'שיעור אחד היום' : `${lessons} שיעורים היום`]
+  const toCheck = t.recent_recordings.filter((r) => r.problem_bars > 0).length
+  if (toCheck) parts.push(toCheck === 1 ? 'הקלטה אחת עם תיבות לבדוק' : `${toCheck} הקלטות עם תיבות לבדוק`)
+  if (t.quiet_students.length) parts.push(t.quiet_students.length === 1 ? 'תלמיד/ה אחד/ת שלא הקליט/ה השבוע' : `${t.quiet_students.length} תלמידים שלא הקליטו השבוע`)
+  const last = parts.at(-1)!
+  const and = /^\d/.test(last) ? 'ו-' : 'ו' // Hebrew writes "ו-4", not "ו4"
+  return parts.length === 1 ? `${last}.` : `${parts.slice(0, -1).join(', ')} ${and}${last}.`
 }
 
 /** The teacher's first screen: what's on today, what came in, and who needs a nudge. */
@@ -34,6 +46,7 @@ export default function TeacherToday() {
         <h1>היום</h1>
         {date && <p className="muted">{date}</p>}
       </header>
+      {today && <PipoSays>{summary(today)}</PipoSays>}
       {error && <p className="error" role="alert">{error}</p>}
       {!today && !error && <p className="muted" aria-busy="true">טוען…</p>}
 

@@ -1,4 +1,4 @@
-# Piano Coach 🎹
+# Pipo (פיפו) 🐧🎹
 
 > A college project (a study exercise, not a real business). Payments are tracked only, and all data is demo data.
 

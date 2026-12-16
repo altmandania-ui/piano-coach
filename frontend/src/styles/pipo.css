@@ -1,0 +1,18 @@
+/* ---------- Pipo, the penguin ---------- */
+.pipo { flex: none; display: block; }
+.brand .pipo { margin-block-start: -2px; }
+.brand-name { font-weight: 800; letter-spacing: -0.01em; }
+
+/* On the blue cover, Pipo stands in a pool of light so the black penguin doesn't sink into it. */
+.hero-pipo { padding: 10px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, #E9EEF6 70%); box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-pipo { animation: pipo-hop 2.4s ease-in-out 0.3s 2; }
+}
+@keyframes pipo-hop { 0%, 100% { transform: translateY(0); } 15% { transform: translateY(-8px); } 30% { transform: translateY(0); } }
+
+.pipo-says { display: flex; align-items: flex-end; gap: var(--s-3); }
+.pipo-bubble {
+  position: relative; margin: 0 0 10px; padding: var(--s-3) var(--s-4);
+  border-radius: 18px 18px 18px 4px; background: var(--sheet); box-shadow: var(--lift);
+  font-weight: 600; line-height: 1.45;
+}

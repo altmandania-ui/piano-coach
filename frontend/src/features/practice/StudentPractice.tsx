@@ -6,6 +6,8 @@ import AnalysisView from './AnalysisView'
 import ConcertHistory from './ConcertHistory'
 import ConcertResult from './ConcertResult'
 import LiveStaff from '../../ui/LiveStaff'
+import PipoSays from '../../ui/PipoSays'
+import type { PipoMood } from '../../ui/Pipo'
 
 function micError(e: unknown): string {
   const name = e instanceof DOMException ? e.name : ''
@@ -37,6 +39,7 @@ export default function StudentPractice() {
   const [mode, setMode] = useState<RecordingMode>('practice')
   const [countdown, setCountdown] = useState<number | null>(null)
   const [historyKey, setHistoryKey] = useState(0)
+  const [finished, setFinished] = useState<string | null>(null)
   const countdownTimer = useRef<number | undefined>(undefined)
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -147,6 +150,7 @@ export default function StudentPractice() {
     try {
       const updated = await api.updateHomework(t.id, { done_reps: Math.max(0, t.done_reps + delta) })
       setHomework((prev) => prev.map((x) => (x.id === t.id ? updated : x)))
+      setFinished(updated.completed && !t.completed ? updated.title : null)
     } catch (e) {
       fail(e)
     }
@@ -168,6 +172,33 @@ export default function StudentPractice() {
   const analysis = result && parseAnalysis(result)
 
   const firstName = user?.name.trim().split(/\s+/)[0] ?? ''
+  const pipo = pipoLine()
+
+  /** What Pipo says right now: one short line about this moment. */
+  function pipoLine(): { mood: PipoMood; text: string } {
+    if (sending) return { mood: 'think', text: 'רגע, אני מקשיב להקלטה…' }
+    if (recording) return { mood: 'happy', text: mode === 'concert' ? 'אני בשורה הראשונה. ממשיכים עד הסוף!' : 'אני מקשיב. נגנו בנחת.' }
+    if (countdown !== null) return { mood: 'happy', text: 'נושמים עמוק…' }
+    const concert = analysis?.concert
+    if (concert && concert.level !== 'no_score') {
+      if (concert.level === 'ready') return { mood: 'cheer', text: 'מוכנים לבמה! אני כבר מוחא כנפיים.' }
+      if (concert.level === 'almost') return { mood: 'happy', text: 'כמעט שם! עוד ריצה או שתיים.' }
+      return { mood: 'happy', text: 'ככה מתאמנים על הופעה. מסתכלים על הצעד הבא ומנסים שוב.' }
+    }
+    if (analysis && analysis.accuracy_percent !== null && mode === 'practice') {
+      const pct = Math.round(analysis.accuracy_percent)
+      if (pct >= 90 && analysis.problem_bars.length === 0) return { mood: 'cheer', text: `וואו, ${pct}% נקי! כל הכבוד.` }
+      if (analysis.problem_bars.length) {
+        const bars = analysis.problem_bars.length === 1 ? `תיבה ${analysis.problem_bars[0]}` : `תיבות ${analysis.problem_bars.join(', ')}`
+        return { mood: 'happy', text: `יפה! עכשיו נתרגל לאט את ${bars}, ואז עוד הקלטה.` }
+      }
+    }
+    if (result) return { mood: 'happy', text: 'שלחתי למורה. רוצים לנגן עוד פעם?' }
+    if (finished) return { mood: 'cheer', text: `סיימתם: ${finished}!` }
+    if (mode === 'concert') return { mood: 'happy', text: 'בוחרים יצירה אחת, ומנגנים אותה כמו על הבמה. אם יש טעות, לא עוצרים.' }
+    if (openHomework.length === 0) return { mood: 'happy', text: 'אין תרגילים פתוחים. רוצים לנגן לי משהו?' }
+    return { mood: 'happy', text: openHomework.length === 1 ? 'יש תרגיל אחד להיום. מתחילים בהקלטה קצרה?' : `יש ${openHomework.length} תרגילים להיום. מתחילים בהקלטה קצרה?` }
+  }
   const busy = recording || sending || countdown !== null
   const pieces = mode === 'concert' ? assignments : [{ id: 0, piece_title: 'חופשי' }, ...assignments]
 
@@ -175,11 +206,7 @@ export default function StudentPractice() {
     <div className="practice">
       <header className="practice-head">
         <h1 className="greeting">שלום {firstName}</h1>
-        {mode === 'practice' && (
-          <p className="muted">
-            {openHomework.length === 0 ? 'אין תרגילים פתוחים. אפשר לנגן חופשי.' : openHomework.length === 1 ? 'תרגיל אחד להיום' : `${openHomework.length} תרגילים להיום`}
-          </p>
-        )}
+        <PipoSays mood={pipo.mood}>{pipo.text}</PipoSays>
       </header>
 
       <section className={`stand ${recording ? 'is-live' : ''} ${mode === 'concert' ? 'is-stage' : ''}`} aria-labelledby="stand-title">
@@ -205,10 +232,6 @@ export default function StudentPractice() {
           </div>
         )}
         {assignment?.notes && !busy && <p className="teacher-note"><span>מהמורה: </span>{assignment.notes}</p>}
-
-        {mode === 'concert' && !busy && !result && (
-          <p className="stage-tip">שבו נוח ונשמו. אם יש טעות, לא עוצרים: ממשיכים עד הסוף.</p>
-        )}
 
         {countdown !== null && (
           <div className="countdown" role="timer" aria-live="assertive">

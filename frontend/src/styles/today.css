@@ -24,3 +24,4 @@
   box-shadow: var(--lift); color: var(--ink); text-decoration: none; font-weight: 600; min-block-size: 44px; align-content: center;
 }
 .quiet-list small { color: var(--muted); font-weight: 400; font-size: var(--t-xs); }
+.today .pipo-says { margin-block-end: var(--s-5); }
