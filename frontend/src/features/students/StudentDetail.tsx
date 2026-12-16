@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Student } from '../../api/client'
 import NeedsCard from './NeedsCard'
+import WeekCard from './WeekCard'
+import { useAuth } from '../auth/useAuth'
 import StudentForm from './StudentForm'
 import HomeworkTab from './tabs/HomeworkTab'
 import LessonsTab from './tabs/LessonsTab'
@@ -22,6 +24,7 @@ type Props = { studentId: number; canEdit: boolean; backTo?: string; showCode?: 
 /** Everything about one student. The teacher can edit; the student and parents read. */
 export default function StudentDetail({ studentId, canEdit, backTo, showCode, initialTab = 'lessons' }: Props) {
   const [tab, setTab] = useState<Tab>(initialTab)
+  const own = useAuth().user?.role === 'student'
   const [student, setStudent] = useState<Student | null>(null)
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -53,6 +56,8 @@ export default function StudentDetail({ studentId, canEdit, backTo, showCode, in
           )}
         </div>
       )}
+
+      {!canEdit && student && <WeekCard studentId={studentId} name={student.name} own={own} />}
 
       {canEdit && (
         <NeedsCard studentId={studentId} onOpenTab={(t) => TABS.some((x) => x.id === t) && setTab(t as Tab)} />

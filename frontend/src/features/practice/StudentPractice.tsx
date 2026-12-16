@@ -6,6 +6,8 @@ import AnalysisView from './AnalysisView'
 import ConcertHistory from './ConcertHistory'
 import ConcertResult from './ConcertResult'
 import ScorePage from '../../ui/ScorePage'
+import WeekDots from '../../ui/WeekDots'
+import { weekApi, type Week } from '../../api/week'
 import LiveStaff from '../../ui/LiveStaff'
 import pipoWave from '../../assets/figma/pipo-wave.png'
 import type { PipoMood } from '../../ui/Pipo'
@@ -51,6 +53,11 @@ export default function StudentPractice() {
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [blob, setBlob] = useState<Blob | null>(null)
   const [result, setResult] = useState<PracticeSession | null>(null)
+  const [week, setWeek] = useState<Week | null>(null)
+  // The week strip refreshes after each recording, so today's key lights up straight away.
+  useEffect(() => {
+    if (studentId) weekApi.get(studentId).then(setWeek).catch(() => setWeek(null))
+  }, [studentId, result])
   const [error, setError] = useState<string | null>(null)
   const [homework, setHomework] = useState<HomeworkTask[]>([])
   const [drillNote, setDrillNote] = useState<string | null>(null)
@@ -236,6 +243,12 @@ export default function StudentPractice() {
         <div className="home-hello">
           <h1>{greetingFor(new Date(now).getHours())} {firstName}</h1>
           {nextLesson && <p>{nextLessonLine(nextLesson, now)}</p>}
+          {week && (
+            <div className="home-week">
+              <WeekDots days={week.days} />
+              {week.streak >= 2 && <span className="week-streak">רצף של {week.streak} ימים</span>}
+            </div>
+          )}
         </div>
       </header>
 
