@@ -6,7 +6,7 @@ import AnalysisView from './AnalysisView'
 import ConcertHistory from './ConcertHistory'
 import ConcertResult from './ConcertResult'
 import LiveStaff from '../../ui/LiveStaff'
-import PipoSays from '../../ui/PipoSays'
+import pipoWave from '../../assets/figma/pipo-wave.png'
 import type { PipoMood } from '../../ui/Pipo'
 
 function micError(e: unknown): string {
@@ -18,6 +18,24 @@ function micError(e: unknown): string {
 }
 
 const COUNTDOWN = 5 // seconds on stage before playing: settle, breathe, hear the tempo
+
+/** "Good morning / afternoon / evening / night", by the hour. */
+function greetingFor(hour: number): string {
+  if (hour >= 5 && hour < 12) return 'בוקר טוב'
+  if (hour >= 12 && hour < 17) return 'צהריים טובים'
+  if (hour >= 17 && hour < 22) return 'ערב טוב'
+  return 'לילה טוב'
+}
+
+/** "The next lesson is on Monday at 16:00"; the date is added when it is more than a week away. */
+function nextLessonLine(startsAt: string, now: number): string {
+  const d = new Date(startsAt)
+  const day = d.toLocaleDateString('he-IL', { weekday: 'long' })
+  const time = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })
+  const far = d.getTime() - now > 6 * 24 * 3600 * 1000
+  const date = far ? ` ${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}` : ''
+  return `השיעור הבא ב${day}${date} בשעה ${time}`
+}
 
 const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -40,6 +58,8 @@ export default function StudentPractice() {
   const [countdown, setCountdown] = useState<number | null>(null)
   const [historyKey, setHistoryKey] = useState(0)
   const [finished, setFinished] = useState<string | null>(null)
+  const [nextLesson, setNextLesson] = useState<string | null>(null)
+  const [now] = useState(() => Date.now())
   const countdownTimer = useRef<number | undefined>(undefined)
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -50,6 +70,12 @@ export default function StudentPractice() {
     if (studentId) {
       api.listAssignments(studentId).then(setAssignments).catch(fail)
       api.listHomework(studentId).then(setHomework).catch(fail)
+      api.listLessons(studentId).then((lessons) => {
+        const upcoming = lessons
+          .filter((l) => l.status === 'scheduled' && new Date(l.starts_at).getTime() > Date.now())
+          .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+        setNextLesson(upcoming[0]?.starts_at ?? null)
+      }).catch(() => setNextLesson(null))
     }
     return () => {
       window.clearInterval(timer.current)
@@ -204,12 +230,16 @@ export default function StudentPractice() {
 
   return (
     <div className="practice">
-      <header className="practice-head">
-        <h1 className="greeting">שלום {firstName}</h1>
-        <PipoSays mood={pipo.mood}>{pipo.text}</PipoSays>
+      <header className="home-head">
+        <img className={`home-pipo pipo is-${pipo.mood}`} src={pipoWave} width={103} height={109} alt="" draggable={false} />
+        <div className="home-hello">
+          <h1>{greetingFor(new Date(now).getHours())} {firstName}</h1>
+          {nextLesson && <p>{nextLessonLine(nextLesson, now)}</p>}
+        </div>
       </header>
 
       <section className={`stand ${recording ? 'is-live' : ''} ${mode === 'concert' ? 'is-stage' : ''}`} aria-labelledby="stand-title">
+        <p className="stand-says" role="status">{pipo.text}</p>
         <div className="stand-head">
           <h2 id="stand-title" className="stand-title">{mode === 'concert' ? 'אימון הופעה' : 'הקלטה'}</h2>
           <div className="mode-switch" role="group" aria-label="סוג ההקלטה">
