@@ -86,3 +86,16 @@ Two of us work on this in parallel:
 - [ ] Tune the analysis on real piano recordings; MusicXML scores
 - [ ] Full transcription (e.g. basic-pitch) for extra/wrong-note detection
 - [x] Logins and roles (teacher / student / parent)
+
+## Demo on GitHub Pages
+
+https://altmandania-ui.github.io/piano-coach/ is the frontend alone, with no server: it answers from
+`frontend/src/demo/snapshot.json`, a snapshot of the invented demo studio (no real data). Sign in with one tap as the
+teacher, a parent or a student. Changes stay in that browser tab; recordings get a stored analysis, not a real one.
+
+- Build it locally: `cd frontend && npm run build:demo` (output in `dist-demo/`).
+- Refresh the snapshot after changing the API or the seed:
+  `cd backend && .venv/bin/python -m app.demo_snapshot ../frontend/src/demo/snapshot.json`
+- `.github/workflows/pages.yml` deploys it on every push to `main`. One-time setup by the repository owner:
+  Settings → Pages → Source: **GitHub Actions**.
+

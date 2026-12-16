@@ -162,7 +162,11 @@ function errorMessage(detail: unknown, status: number): string {
   return `השרת החזיר שגיאה (${status}). נסו שוב.`
 }
 
+/** The GitHub Pages build has no server: it answers from the demo snapshot (see src/demo/mock.ts). */
+export const DEMO = Boolean(import.meta.env.VITE_DEMO)
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (import.meta.env.VITE_DEMO) return (await import('../demo/mock')).demoRequest<T>(path, init)
   let res: Response
   const token = tokenStore.get()
   const headers = new Headers(init?.headers)

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import chevron from '../../assets/pipo-ui/chevron.svg'
 import { isoDay, moodApi, moodLabel, MOODS, type Mood, type MoodDay } from '../../api/moods'
 
 /** Each face's line drawing, on a 40×40 tile. Ink lines on a Pipo colour, drawn for this app. */
@@ -113,12 +114,16 @@ export function MoodCalendar({ studentId, name }: { studentId: number; name: str
   return (
     <section className="pipo-moods" aria-labelledby="moods-title">
       <div className="pipo-moods-head">
-        <button type="button" className="pipo-moods-nav" onClick={() => shift(-1)} aria-label="החודש הקודם">›</button>
+        <button type="button" className="pipo-back pipo-moods-nav" onClick={() => shift(-1)} aria-label="החודש הקודם">
+          <img src={chevron} width={24} height={24} alt="" />
+        </button>
         <div>
           <h3 id="moods-title">איך הרגיש התרגול</h3>
           <p>{month.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}</p>
         </div>
-        <button type="button" className="pipo-moods-nav" onClick={() => shift(1)} disabled={thisMonth} aria-label="החודש הבא">‹</button>
+        <button type="button" className="pipo-back is-forward pipo-moods-nav" onClick={() => shift(1)} disabled={thisMonth} aria-label="החודש הבא">
+          <img src={chevron} width={24} height={24} alt="" />
+        </button>
       </div>
       <ol className="pipo-moods-grid">
         {WEEKDAYS.map((w) => <li key={w} className="is-weekday" aria-hidden="true">{w}</li>)}

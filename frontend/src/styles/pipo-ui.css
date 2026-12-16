@@ -334,8 +334,10 @@ a.pipo-row:hover { filter: brightness(0.98); }
 .pipo-moods-head { display: flex; align-items: center; justify-content: space-between; text-align: center; }
 .pipo-moods-head h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .pipo-moods-head p { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
-.pipo-moods-nav { inline-size: 40px; block-size: 40px; border: 0; border-radius: 20px; background: var(--cover-soft); color: var(--cover); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
-.pipo-moods-nav:disabled { opacity: 0.35; cursor: default; }
+.pipo-moods-nav { background: var(--paper); border-color: transparent; }
+.pipo-moods-nav:hover:not(:disabled) { background: var(--cover-soft); }
+.pipo-moods-nav:focus-visible { outline: 3px solid var(--cover); outline-offset: 2px; }
+.pipo-moods-nav:disabled { opacity: 0.3; cursor: default; }
 .pipo-moods-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
 .pipo-moods-grid li { display: grid; place-items: center; aspect-ratio: 1; }
 .pipo-moods-grid li.is-weekday { aspect-ratio: auto; font-size: 13px; color: var(--muted); font-weight: 500; }
