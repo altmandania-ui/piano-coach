@@ -8,7 +8,7 @@ const KIND_LABEL: Record<string, string> = {
   rushing: 'מהירות',
 }
 
-export default function AnalysisView({ analysis }: { analysis: Analysis }) {
+export default function AnalysisView({ analysis, onDrill }: { analysis: Analysis; onDrill?: () => void }) {
   const hasScore = analysis.accuracy_percent !== null
   return (
     <div className="analysis">
@@ -45,6 +45,12 @@ export default function AnalysisView({ analysis }: { analysis: Analysis }) {
             </li>
           ))}
         </ul>
+      )}
+
+      {onDrill && (
+        <button className="btn drill-btn" onClick={onDrill}>
+          תרגול ממוקד ל{analysis.problem_bars.length === 1 ? 'תיבה' : 'תיבות'} האלה
+        </button>
       )}
 
       {analysis.practice_suggestions.length > 0 && (

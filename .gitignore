@@ -17,3 +17,7 @@ frontend/dist/
 
 # Local browser-automation output
 .playwright-mcp/
+
+# Secrets (API keys)
+.env
+backend/.env

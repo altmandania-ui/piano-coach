@@ -292,6 +292,78 @@ input:focus, select:focus { border-color: var(--cover); outline: none; box-shado
 .role-option.checked { border-color: var(--cover); background: var(--cover-soft); }
 .role-option:focus-within { outline: 3px solid var(--cover); outline-offset: 2px; }
 
+/* ---------- tabs, lessons, homework, programme ---------- */
+.tabs-strip { display: flex; gap: 4px; overflow-x: auto; border-block-end: 1px solid var(--rule); scrollbar-width: none; }
+.tabs-strip button {
+  flex: none; min-block-size: 46px; padding: 0 14px; border: 0; background: none; cursor: pointer;
+  font-weight: 600; color: var(--muted); border-block-end: 3px solid transparent; margin-block-end: -1px;
+}
+.tabs-strip button[aria-selected='true'] { color: var(--cover); border-block-end-color: var(--cover); }
+.tab-body { display: grid; gap: 16px; align-content: start; }
+.tab-body > .btn { justify-self: start; }
+textarea { font: inherit; inline-size: 100%; padding: 10px 14px; border: 1.5px solid var(--rule); border-radius: var(--radius-sm); background: var(--sheet); resize: vertical; }
+textarea:focus { border-color: var(--cover); outline: none; box-shadow: 0 0 0 3px var(--cover-soft); }
+.lesson-form { display: grid; gap: 14px; }
+.steps { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.steps legend { font-weight: 600; margin-block-end: 6px; }
+.step-row { display: flex; gap: 8px; align-items: center; }
+.step-row > input { flex: 1; }
+.reps-input { display: flex; align-items: center; gap: 6px; flex: none; color: var(--muted); font-size: 0.9rem; }
+.reps-input input { inline-size: 64px; text-align: center; padding: 0 6px; }
+.form-actions { display: flex; gap: 8px; }
+.link-btn { border: 0; background: none; padding: 6px 0; color: var(--cover); font-weight: 600; cursor: pointer; justify-self: start; }
+.danger-text { color: var(--pencil); }
+.notice { padding: 10px 14px; border-radius: var(--radius-sm); background: #E6F2EC; color: var(--good); font-weight: 600; }
+
+/* Lesson log: a vertical timeline, newest first. */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; }
+.lesson { position: relative; padding: 0 0 22px; padding-inline-start: 22px; border-inline-start: 2px solid var(--rule); display: grid; gap: 8px; }
+.lesson::before {
+  content: ''; position: absolute; inset-inline-start: -7px; inset-block-start: 4px;
+  inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--cover); border: 2px solid var(--paper);
+}
+.lesson[class*='cancelled']::before { background: var(--sheet); border-color: var(--muted); }
+.lesson header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.lesson time { font-family: var(--serif); font-weight: 700; }
+.learned { white-space: pre-line; }
+.private-note { padding: 8px 12px; border-radius: var(--radius-sm); background: #FFF6DA; font-size: 0.95rem; }
+.private-note::before { content: 'הערה פרטית: '; font-weight: 700; }
+
+.homework { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.homework li {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center;
+  padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--sheet);
+}
+.homework li.done { opacity: 0.65; }
+.hw-text { display: grid; }
+.hw-title { font-weight: 600; }
+.hw-goal { font-size: 0.85rem; color: var(--muted); }
+.reps { display: flex; gap: 5px; }
+.rep { inline-size: 14px; block-size: 14px; border-radius: 50%; border: 2px solid var(--cover); }
+.rep.on { background: var(--cover); }
+.homework .rep-btn { grid-column: 1 / -1; }
+.homework .link-btn { grid-column: 1 / -1; padding: 0; font-size: 0.9rem; }
+.add-step { flex-wrap: wrap; }
+.done-list summary { cursor: pointer; color: var(--muted); font-weight: 600; margin-block-end: 8px; }
+.today { display: grid; gap: 8px; }
+.drill-btn { justify-self: start; border-color: var(--pencil); color: var(--pencil); }
+
+.program-progress { display: grid; gap: 6px; color: var(--muted); font-size: 0.9rem; }
+.meter { block-size: 10px; border-radius: 999px; background: var(--cover-soft); overflow: hidden; }
+.meter span { display: block; block-size: 100%; background: var(--cover); border-radius: inherit; }
+.program-term h4 { margin-block-end: 8px; }
+.program { list-style: none; margin: 0; padding: 0; display: grid; }
+.program li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 0; border-block-end: 1px solid var(--rule); }
+.program li.done .program-title { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted); }
+.program .kind { font-size: 0.8rem; color: var(--muted); min-inline-size: 56px; }
+.program-title { flex: 1; font-weight: 600; }
+.status-chip { border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; font-weight: 600; background: var(--sheet); }
+button.status-chip { cursor: pointer; min-block-size: 36px; }
+.status-chip.in_progress { background: var(--cover-soft); border-color: var(--cover); color: var(--cover); }
+.status-chip.done { background: #E6F2EC; border-color: var(--good); color: var(--good); }
+.program-form { display: grid; gap: 8px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
 @media (max-width: 759px) {
   .app { padding-block-end: calc(88px + env(safe-area-inset-bottom)); }
   /* backdrop-filter would make the top bar the containing block of the fixed tab bar. */
@@ -302,7 +374,7 @@ input:focus, select:focus { border-color: var(--cover); outline: none; box-shado
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     background: var(--sheet); border-block-start: 1px solid var(--rule);
   }
-  .main-nav a { flex: 1; justify-content: center; border-radius: var(--radius-sm); min-block-size: 52px; }
+  .main-nav a { flex: 1; justify-content: center; border-radius: var(--radius-sm); min-block-size: 52px; white-space: nowrap; padding: 0 8px; }
   .brand-name { font-size: 1.15rem; }
 }
 @media (min-width: 760px) {

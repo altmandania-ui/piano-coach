@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, parseAnalysis, type Assignment, type PracticeSession } from '../api'
+import { api, parseAnalysis, type Assignment, type HomeworkTask, type PracticeSession } from '../api'
+import HomeworkList from '../components/HomeworkList'
 import { useAuth } from '../useAuth'
 import AnalysisView from '../components/AnalysisView'
 
@@ -25,19 +26,25 @@ export default function StudentPractice() {
   const [blob, setBlob] = useState<Blob | null>(null)
   const [result, setResult] = useState<PracticeSession | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [homework, setHomework] = useState<HomeworkTask[]>([])
+  const [drillNote, setDrillNote] = useState<string | null>(null)
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<number | undefined>(undefined)
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
 
   useEffect(() => {
-    if (studentId) api.listAssignments(studentId).then(setAssignments).catch(fail)
+    if (studentId) {
+      api.listAssignments(studentId).then(setAssignments).catch(fail)
+      api.listHomework(studentId).then(setHomework).catch(fail)
+    }
     return () => window.clearInterval(timer.current)
   }, [studentId])
 
   async function start() {
     setError(null)
     setResult(null)
+    setDrillNote(null)
     setBlob(null)
     setAudioUrl(null)
     try {
@@ -84,6 +91,27 @@ export default function StudentPractice() {
     }
   }
 
+  async function rep(t: HomeworkTask, delta: number) {
+    try {
+      const updated = await api.updateHomework(t.id, { done_reps: Math.max(0, t.done_reps + delta) })
+      setHomework((prev) => prev.map((x) => (x.id === t.id ? updated : x)))
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  async function drill() {
+    if (!result) return
+    try {
+      const task = await api.drillFromRecording(result.id)
+      setHomework((prev) => [task, ...prev])
+      setDrillNote(`נוסף לשיעורי הבית: ${task.title}`)
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  const openHomework = homework.filter((h) => !h.completed)
   const assignment = assignments.find((a) => a.id === assignmentId)
   const analysis = result && parseAnalysis(result)
 
@@ -91,6 +119,12 @@ export default function StudentPractice() {
     <div className="practice">
       <section className="panel setup">
         <h2>שלום {user?.name}</h2>
+        {openHomework.length > 0 && (
+          <div className="today">
+            <h3>מה מתרגלים היום</h3>
+            <HomeworkList tasks={openHomework} onRep={rep} />
+          </div>
+        )}
         {studentId && (
           <label className="field">
             <span>מה מתרגלים?</span>
@@ -148,7 +182,10 @@ export default function StudentPractice() {
       {result && (
         <section className="panel result">
           <h2>{result.status === 'analyzed' ? 'נשלח למורה' : 'ההקלטה נשמרה'}</h2>
-          {analysis ? <AnalysisView analysis={analysis} /> : <p>{result.summary}</p>}
+          {analysis ? (
+            <AnalysisView analysis={analysis} onDrill={analysis.problem_bars.length && !drillNote ? drill : undefined} />
+          ) : <p>{result.summary}</p>}
+          {drillNote && <p className="notice" role="status">{drillNote}</p>}
         </section>
       )}
     </div>

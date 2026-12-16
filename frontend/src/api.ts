@@ -63,6 +63,47 @@ export type StudentReport = {
   pieces: PieceReport[]
 }
 
+export type LessonStatus = 'scheduled' | 'done' | 'cancelled_by_teacher' | 'cancelled_early' | 'cancelled_late'
+
+export type HomeworkTask = {
+  id: number
+  student_id: number
+  lesson_id: number | null
+  assignment_id: number | null
+  title: string
+  bar_from: number | null
+  bar_to: number | null
+  tempo_bpm: number | null
+  goal_reps: number
+  done_reps: number
+  completed: boolean
+  created_at: string
+}
+
+export type Lesson = {
+  id: number
+  student_id: number
+  starts_at: string // local time, no timezone
+  duration_minutes: number
+  status: LessonStatus
+  learned: string | null
+  private_note: string | null
+  homework: HomeworkTask[]
+}
+
+export type ProgramKind = 'piece' | 'technique' | 'theory' | 'performance'
+export type ProgramStatus = 'planned' | 'in_progress' | 'done'
+export type ProgramItem = {
+  id: number
+  student_id: number
+  title: string
+  kind: ProgramKind
+  term: string | null
+  status: ProgramStatus
+  notes: string | null
+  position: number
+}
+
 export function parseAnalysis(s: PracticeSession): Analysis | null {
   return s.analysis_json ? (JSON.parse(s.analysis_json) as Analysis) : null
 }
@@ -113,6 +154,12 @@ const json = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 })
 
+const patch = (body: unknown): RequestInit => ({
+  method: 'PATCH',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
 export const api = {
   authStatus: () => request<{ teacher_exists: boolean }>('/auth/status'),
   register: (data: { name: string; email: string; password: string; role: Role; family_code?: string }) =>
@@ -148,4 +195,20 @@ export const api = {
   },
 
   getReport: (studentId: number) => request<StudentReport>(`/students/${studentId}/report`),
+
+  listLessons: (studentId: number) => request<Lesson[]>(`/students/${studentId}/lessons`),
+  createLesson: (studentId: number, data: Partial<Lesson>) => request<Lesson>(`/students/${studentId}/lessons`, json(data)),
+  updateLesson: (id: number, data: Partial<Lesson>) => request<Lesson>(`/lessons/${id}`, patch(data)),
+  deleteLesson: (id: number) => request<void>(`/lessons/${id}`, { method: 'DELETE' }),
+
+  listHomework: (studentId: number) => request<HomeworkTask[]>(`/students/${studentId}/homework`),
+  createHomework: (studentId: number, data: Partial<HomeworkTask>) => request<HomeworkTask>(`/students/${studentId}/homework`, json(data)),
+  updateHomework: (id: number, data: Partial<HomeworkTask>) => request<HomeworkTask>(`/homework/${id}`, patch(data)),
+  deleteHomework: (id: number) => request<void>(`/homework/${id}`, { method: 'DELETE' }),
+  drillFromRecording: (sessionId: number) => request<HomeworkTask>(`/sessions/${sessionId}/drill`, { method: 'POST' }),
+
+  listProgram: (studentId: number) => request<ProgramItem[]>(`/students/${studentId}/program`),
+  createProgramItem: (studentId: number, data: Partial<ProgramItem>) => request<ProgramItem>(`/students/${studentId}/program`, json(data)),
+  updateProgramItem: (id: number, data: Partial<ProgramItem>) => request<ProgramItem>(`/program/${id}`, patch(data)),
+  deleteProgramItem: (id: number) => request<void>(`/program/${id}`, { method: 'DELETE' }),
 }

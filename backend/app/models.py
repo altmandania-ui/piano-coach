@@ -1,6 +1,7 @@
 import secrets
 from datetime import datetime, timezone
 
+from pydantic import NaiveDatetime
 from sqlmodel import Field, SQLModel
 
 
@@ -72,4 +73,53 @@ class PracticeSession(SQLModel, table=True):
     analysis_json: str | None = None  # full AnalysisResult (JSON): accuracy, tempo, suggestions...
     accuracy_percent: float | None = None
     tempo_percent: float | None = None
+    created_at: datetime = Field(default_factory=_now)
+
+
+# ---------- lessons, homework and the yearly programme ----------
+# Times are local Israel time (Asia/Jerusalem), stored without a timezone.
+
+
+class LessonBase(SQLModel):
+    starts_at: NaiveDatetime  # local Israel time
+    duration_minutes: int = 45
+    learned: str | None = None  # what was covered: seen by the student and parents
+
+
+class Lesson(LessonBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    status: str = "scheduled"  # scheduled | done | cancelled_by_teacher | cancelled_early | cancelled_late
+    private_note: str | None = None  # the teacher's own note, never shown to families
+    created_at: datetime = Field(default_factory=_now)
+
+
+class HomeworkTask(SQLModel, table=True):
+    """A small, concrete practice step with a goal in correct repetitions, not minutes."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    lesson_id: int | None = Field(default=None, foreign_key="lesson.id")
+    assignment_id: int | None = Field(default=None, foreign_key="assignment.id")
+    title: str  # e.g. "תיבות 5–8, יד ימין, לאט"
+    bar_from: int | None = None
+    bar_to: int | None = None
+    tempo_bpm: int | None = None
+    goal_reps: int = 3
+    done_reps: int = 0
+    completed: bool = False
+    created_at: datetime = Field(default_factory=_now)
+
+
+class ProgramItem(SQLModel, table=True):
+    """One line of a student's yearly learning programme."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    title: str
+    kind: str = "piece"  # piece | technique | theory | performance
+    term: str | None = None  # e.g. "סמסטר א", "עד חנוכה"
+    status: str = "planned"  # planned | in_progress | done
+    notes: str | None = None
+    position: int = 0
     created_at: datetime = Field(default_factory=_now)
