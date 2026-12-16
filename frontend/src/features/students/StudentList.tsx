@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Student } from '../../api/client'
+import { lessonRecordingApi, type StudentNeeds } from '../../api/lessonRecording'
 import StudentForm from './StudentForm'
 
 /** An Israeli number like 050-1234567 as WhatsApp wants it: 972501234567. */
@@ -54,10 +55,23 @@ export default function StudentList() {
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState<Student | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [needs, setNeeds] = useState<Record<number, StudentNeeds>>({})
+  const [rank, setRank] = useState<Record<number, number>>({})
+  const [byNeed, setByNeed] = useState(true)
 
   useEffect(() => {
     api.listStudents().then(setStudents).catch((e) => setError(e.message))
+    lessonRecordingApi.classNeeds()
+      .then((rows) => {
+        setNeeds(Object.fromEntries(rows.map((r) => [r.student_id, r])))
+        setRank(Object.fromEntries(rows.map((r, i) => [r.student_id, i]))) // the server ranks by urgency
+      })
+      .catch(() => setNeeds({}))
   }, [])
+
+  const ordered = byNeed
+    ? [...students].sort((a, b) => (rank[a.id] ?? Infinity) - (rank[b.id] ?? Infinity))
+    : students
 
   return (
     <div className="page narrow-page">
@@ -87,14 +101,25 @@ export default function StudentList() {
       {students.length === 0 && !adding && (
         <p className="muted">עוד אין תלמידים. הוסיפו תלמיד/ה, וקבלו קוד משפחה לשלוח להם.</p>
       )}
+      {students.length > 1 && (
+        <div className="roster-sort" role="group" aria-label="סדר הרשימה">
+          <span>סידור:</span>
+          <div className="mode-switch light">
+            <button type="button" aria-pressed={byNeed} onClick={() => setByNeed(true)}>מי צריך תשומת לב</button>
+            <button type="button" aria-pressed={!byNeed} onClick={() => setByNeed(false)}>לפי שם</button>
+          </div>
+        </div>
+      )}
       <ul className="roster-list">
-        {students.map((s) => (
+        {ordered.map((s) => (
           <li key={s.id}>
             <Link to={`/students/${s.id}`}>
               <span className="avatar" aria-hidden="true">{s.name.trim().charAt(0)}</span>
               <span className="roster-name">
                 {s.name}
-                {s.level && <small className="roster-level">{s.level}</small>}
+                {needs[s.id]?.needs[0]
+                  ? <small className={`roster-need sev-${needs[s.id].needs[0].severity}`}>{needs[s.id].needs[0].text}</small>
+                  : s.level && <small className="roster-level">{s.level}</small>}
               </span>
             </Link>
           </li>

@@ -1,0 +1,34 @@
+/* ---------- which page: book, page and a photo of the score ---------- */
+.score-page { display: flex; align-items: center; gap: var(--s-3); }
+.score-where { margin: 0; display: grid; font-weight: 600; }
+.score-book { font-weight: 700; }
+.score-pages { font-weight: 600; color: var(--cover-deep); }
+.score-thumb {
+  flex: none; padding: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
+  background: var(--sheet); overflow: hidden; cursor: zoom-in; inline-size: 84px; block-size: 108px; box-shadow: var(--lift);
+}
+.score-page.is-compact .score-thumb { inline-size: 56px; block-size: 72px; }
+.score-thumb img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.score-thumb:focus-visible { outline: 3px solid var(--cover); outline-offset: 2px; }
+
+.score-viewer {
+  inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; margin: 0;
+  padding: 0; border: 0; background: var(--paper); display: none; flex-direction: column;
+}
+.score-viewer[open] { display: flex; }
+.score-viewer::backdrop { background: rgb(22 19 31 / 0.6); }
+.score-viewer-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--pad); background: var(--sheet); border-block-end: 1px solid var(--rule);
+}
+.score-viewer-bar strong { margin-inline-end: auto; }
+.score-viewer-bar > span { color: var(--muted); font-size: var(--t-sm); flex-basis: 100%; order: 1; display: flex; gap: var(--s-2); }
+.score-viewer-body { flex: 1; overflow: auto; display: grid; place-items: center; padding: var(--s-3); touch-action: pan-x pan-y pinch-zoom; }
+.score-viewer-body img { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+.score-viewer-body.is-zoomed { place-items: start; }
+.score-viewer-body.is-zoomed img { max-inline-size: none; max-block-size: none; inline-size: 200%; }
+
+.piece-item { display: grid; gap: var(--s-2); }
+.piece-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.piece-files { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.piece-edit { padding-block: var(--s-2); }

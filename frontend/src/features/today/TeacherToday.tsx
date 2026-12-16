@@ -60,10 +60,12 @@ export default function TeacherToday() {
               <ol className="today-list">
                 {today.lessons.map((l) => (
                   <li key={l.lesson_id}>
-                    <Link to={`/students/${l.student_id}`} className={l.status.startsWith('cancelled') ? 'is-cancelled' : ''}>
+                    <Link to={l.status === 'scheduled' ? `/lessons/${l.lesson_id}/record` : `/students/${l.student_id}`}
+                      className={l.status.startsWith('cancelled') ? 'is-cancelled' : ''}>
                       <time dir="ltr">{time(l.starts_at)}</time>
                       <span className="today-name">{l.student_name}</span>
                       {STATUS[l.status] && <span className="today-tag">{STATUS[l.status]}</span>}
+                      {l.status === 'scheduled' && <span className="today-tag rec">הקלטה</span>}
                     </Link>
                   </li>
                 ))}

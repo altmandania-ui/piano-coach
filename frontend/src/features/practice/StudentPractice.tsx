@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth'
 import AnalysisView from './AnalysisView'
 import ConcertHistory from './ConcertHistory'
 import ConcertResult from './ConcertResult'
+import ScorePage from '../../ui/ScorePage'
 import LiveStaff from '../../ui/LiveStaff'
 import pipoWave from '../../assets/figma/pipo-wave.png'
 import playCircle from '../../assets/figma/play-circle.svg'
@@ -331,6 +332,7 @@ export default function StudentPractice() {
           </div>
         )}
         {assignment?.notes && !busy && <p className="teacher-note"><span>מהמורה: </span>{assignment.notes}</p>}
+        {assignment && !busy && <ScorePage assignment={assignment} />}
 
         {countdown !== null && (
           <div className="countdown" role="timer" aria-live="assertive">
