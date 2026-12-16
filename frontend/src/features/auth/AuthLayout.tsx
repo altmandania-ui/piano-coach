@@ -7,7 +7,7 @@ export default function AuthLayout({ title, subtitle, children }: { title: strin
     <div className="auth-page">
       <header className="auth-hero">
         <div className="cover-frame">
-          <Pipo mood="cheer" size={96} className="hero-pipo" />
+          <Pipo size={96} className="hero-pipo" />
           <p className="cover-title">פיפו</p>
           <p className="cover-sub">המאמן שלך לפסנתר, בין שיעור לשיעור.</p>
         </div>

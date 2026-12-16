@@ -4,7 +4,7 @@
 .brand-name { font-weight: 800; letter-spacing: -0.01em; }
 
 /* On the blue cover, Pipo stands in a pool of light so the black penguin doesn't sink into it. */
-.hero-pipo { padding: 10px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, #E9EEF6 70%); box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5); }
+.hero-pipo { padding: 10px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, #ECE8FA 70%); box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5); }
 @media (prefers-reduced-motion: no-preference) {
   .hero-pipo { animation: pipo-hop 2.4s ease-in-out 0.3s 2; }
 }
