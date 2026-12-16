@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { api, parseAnalysis, type Assignment, type PracticeSession, type StudentReport } from '../../../api/client'
 import AnalysisView from '../../practice/AnalysisView'
 import ConcertResult from '../../practice/ConcertResult'
@@ -82,6 +83,14 @@ export default function RecordingsTab({ studentId, canEdit }: { studentId: numbe
               {analysis
                 ? <AnalysisView analysis={analysis} onDrill={canEdit && analysis.problem_bars.length ? () => drill(s.id) : undefined} />
                 : <p>{s.summary}</p>}
+              {s.status === 'analyzed' && s.mode !== 'concert' && (
+                <div className="recording-reports">
+                  <Link className="link-btn" to={`/reports/${s.id}/${canEdit ? 'teacher' : 'parent'}`}>
+                    {canEdit ? 'דוח למורה: קצב לפי תיבה' : 'הדוח להורים'}
+                  </Link>
+                  {canEdit && <Link className="link-btn" to={`/reports/${s.id}/parent`}>מה ההורים רואים</Link>}
+                </div>
+              )}
             </article>
           )
         })}

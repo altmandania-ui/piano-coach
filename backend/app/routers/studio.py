@@ -4,7 +4,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.auth import current_user, require_teacher
 from app.db import get_session
@@ -47,3 +47,13 @@ def set_location(data: LocationIn, _: User = Depends(require_teacher), session: 
     session.add(settings)
     session.commit()
     return _out(settings.address, settings.address_note)
+
+
+class TeacherOut(BaseModel):
+    name: str  # first name, as students call her: "המשימה של ילנה"
+
+
+@router.get("/teacher", response_model=TeacherOut)
+def teacher_name(_: User = Depends(current_user), session: Session = Depends(get_session)):
+    teacher = session.exec(select(User).where(User.role == "teacher")).first()
+    return TeacherOut(name=teacher.name.split()[0] if teacher and teacher.name else "המורה")

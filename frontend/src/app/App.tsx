@@ -14,6 +14,7 @@ import StudentPractice from '../features/practice/StudentPractice'
 import FamilySchedule from '../features/schedule/FamilySchedule'
 import TeacherSchedule from '../features/schedule/TeacherSchedule'
 import TeacherToday from '../features/today/TeacherToday'
+import ReportPage from '../features/record/ReportPage'
 import LessonRecorder from '../features/lessons/LessonRecorder'
 import FamilyPayments from '../features/billing/FamilyPayments'
 import TeacherPayments from '../features/billing/TeacherPayments'
@@ -55,6 +56,7 @@ export default function App() {
         <Route path="schedule" element={user?.role === 'teacher' ? <TeacherSchedule /> : <FamilySchedule />} />
         <Route path="payments" element={<RequireRole roles={['teacher', 'parent']}>{user?.role === 'teacher' ? <TeacherPayments /> : <FamilyPayments />}</RequireRole>} />
         <Route path="messages/:studentId?" element={<Messages />} />
+        <Route path="reports/:id/:audience" element={<ReportPage />} />
         <Route path="account" element={<Account />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

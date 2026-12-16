@@ -1,5 +1,6 @@
 import json
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -13,6 +14,7 @@ from app.auth import current_user, ensure_can_view, visible_student_ids
 from app.db import get_session
 from app.models import Assignment, PracticeSession, Student, User
 from app.services.concert import readiness
+from app.services.practice_report import Report, build_report
 
 router = APIRouter(prefix="/sessions", tags=["practice sessions"])
 
@@ -94,3 +96,13 @@ def recording_audio(session_id: int, user: User = Depends(current_user), session
     if not Path(practice.audio_path).exists():
         raise HTTPException(404, "קובץ ההקלטה לא נמצא")
     return FileResponse(practice.audio_path, headers={"Cache-Control": "private, max-age=3600"})
+
+
+@router.get("/{session_id}/report", response_model=Report)
+def practice_report(session_id: int, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    """The summary for the student and the reports for the parent and the teacher, from one recording."""
+    practice = session.get(PracticeSession, session_id)
+    if not practice:
+        raise HTTPException(404, "ההקלטה לא נמצאה")
+    ensure_can_view(session, user, practice.student_id)
+    return build_report(session, practice, datetime.now(timezone.utc))

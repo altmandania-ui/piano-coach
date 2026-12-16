@@ -6,6 +6,7 @@ import AnalysisView from './AnalysisView'
 import ConcertHistory from './ConcertHistory'
 import ConcertResult from './ConcertResult'
 import ScorePage from '../../ui/ScorePage'
+import RecordFlow from '../record/RecordFlow'
 import WeekDots from '../../ui/WeekDots'
 import { weekApi, type Week } from '../../api/week'
 import LiveStaff from '../../ui/LiveStaff'
@@ -57,11 +58,12 @@ export default function StudentPractice() {
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [blob, setBlob] = useState<Blob | null>(null)
   const [result, setResult] = useState<PracticeSession | null>(null)
+  const [saved, setSaved] = useState(0) // bumps after a recording from the flow, so home lists refresh
   const [week, setWeek] = useState<Week | null>(null)
   // The week strip refreshes after each recording, so today's key lights up straight away.
   useEffect(() => {
     if (studentId) weekApi.get(studentId).then(setWeek).catch(() => setWeek(null))
-  }, [studentId, result])
+  }, [studentId, result, saved])
   const [error, setError] = useState<string | null>(null)
   const [homework, setHomework] = useState<HomeworkTask[]>([])
   const [drillNote, setDrillNote] = useState<string | null>(null)
@@ -75,7 +77,7 @@ export default function StudentPractice() {
   const [lastLesson, setLastLesson] = useState<Lesson | null>(null)
   const [showLesson, setShowLesson] = useState(false)
   // Home lists the pieces; tapping one opens the recorder for it.
-  const [view, setView] = useState<'home' | 'record' | 'guide'>('home')
+  const [view, setView] = useState<'home' | 'record' | 'guide' | 'flow'>('home')
   const [guide, setGuide] = useState<{ id: number; title: string; score: ScoreNotes } | null>(null)
   const [now] = useState(() => Date.now())
   const countdownTimer = useRef<number | undefined>(undefined)
@@ -260,14 +262,34 @@ export default function StudentPractice() {
       .catch(() => openRecorder(a.id))
   }
 
+  /** The single way into recording (the guide's "record and send" button uses it too): the Figma recording flow. */
   function openRecorder(id: number | null) {
     setAssignmentId(id)
     setMode('practice')
     setResult(null)
+    setView('flow')
+    window.scrollTo({ top: 0 })
+  }
+
+  function openConcert(id: number) {
+    setAssignmentId(id)
+    switchMode('concert')
     setView('record')
     window.scrollTo({ top: 0 })
   }
   const pieces = mode === 'concert' ? assignments : [{ id: 0, piece_title: 'חופשי' }, ...assignments]
+
+  if (view === 'flow' && studentId) {
+    return (
+      <RecordFlow key={assignmentId ?? 'free'} studentId={studentId} assignment={assignment ?? null} firstName={firstName}
+        onExit={() => setView('home')} onConcert={assignmentId ? () => openConcert(assignmentId) : undefined}
+        onDone={() => {
+          setSaved((n) => n + 1)
+          api.listSessions(studentId).then(setSessions).catch(() => undefined)
+          api.listHomework(studentId).then(setHomework).catch(() => undefined)
+        }} />
+    )
+  }
 
   if (view === 'guide' && guide) {
     return (
