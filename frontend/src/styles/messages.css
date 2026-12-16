@@ -1,0 +1,50 @@
+/* ---------- messages ---------- */
+.badge {
+  display: inline-grid; place-items: center; min-inline-size: 22px; block-size: 22px; padding-inline: 6px;
+  border-radius: 999px; background: var(--pencil); color: #fff; font-size: var(--t-xs); font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.main-nav a { position: relative; }
+/* The tab bar hides its text labels on phones; the badge must stay visible, so it out-ranks that rule. */
+.main-nav a > span.nav-badge {
+  position: absolute; inset-block-start: 2px; inset-inline-end: 2px; inline-size: auto; min-inline-size: 18px;
+  block-size: 18px; padding-inline: 4px; overflow: visible; clip-path: none;
+}
+.thread-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.thread-list a {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-block-size: 64px;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-md); color: inherit; text-decoration: none;
+}
+.thread-list a:hover { border-color: var(--cover); }
+.thread-list a.unread strong { font-weight: 800; }
+.thread-text { flex: 1; min-inline-size: 0; display: grid; gap: 2px; }
+.thread-last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread-list a.unread .thread-last { color: var(--ink); }
+.thread-meta { display: grid; justify-items: end; gap: 4px; }
+.conversation { padding-block-end: 12px; }
+.bubbles { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bubble { max-inline-size: 82%; padding: 10px 14px; border-radius: 18px; display: grid; gap: 2px; }
+.bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble time { font-size: var(--t-xs); opacity: 0.75; }
+.bubble.mine { justify-self: end; background: var(--cover); color: #fff; border-end-end-radius: 6px; }
+.bubble.theirs { justify-self: start; background: var(--sheet); border: 1px solid var(--rule); border-end-start-radius: 6px; }
+.bubble-sender { font-size: var(--t-xs); font-weight: 700; color: var(--muted); }
+.compose {
+  position: sticky; inset-block-end: calc(96px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: end;
+  padding: 10px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-md); box-shadow: var(--lift);
+}
+.compose textarea { flex: 1; resize: none; }
+
+/* ---------- where lessons happen ---------- */
+.location { display: grid; gap: 6px; }
+.location.compact { margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--rule); }
+.location-address { margin: 0; font-weight: 600; }
+.location .form-actions .btn { text-decoration: none; }
+
+/* Messages, payments and account: round buttons together in the top corner (the tab bar has three slots). */
+.corner-actions {
+  position: fixed; z-index: 15; display: flex; gap: var(--s-2);
+  inset-block-start: calc(14px + env(safe-area-inset-top)); inset-inline-end: max(14px, calc(50% - 215px + 14px));
+}
+.corner-actions .account-corner { position: relative; inset: auto; }
+.corner-badge { position: absolute; inset-block-start: -4px; inset-inline-end: -4px; }

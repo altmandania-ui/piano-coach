@@ -3,6 +3,7 @@ import { api, type Lesson, type Student } from '../../api/client'
 import AvailabilityEditor from './AvailabilityEditor'
 import { scheduleApi, type Slot, type TimeWindow } from '../../api/schedule'
 import { useAuth } from '../auth/useAuth'
+import LocationCard from '../studio/LocationCard'
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
 
@@ -42,6 +43,7 @@ function ChildSchedule({ student, slot }: { student: Student; slot: Slot | undef
             <ul className="plain-list">{upcoming.map((l) => <li key={l.id}>{fmt(l.starts_at)}</li>)}</ul>
           </>
         )}
+        <LocationCard compact />
       </section>
 
       <section className="panel">

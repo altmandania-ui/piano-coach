@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from 'react-router'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
+import { messagesApi } from '../api/messages'
 import { useAuth } from '../features/auth/useAuth'
 import Icon, { type IconName } from '../ui/Icon'
 import pianoTuts from '../assets/figma/piano-tuts.svg'
@@ -27,6 +29,20 @@ const BAR: Record<string, { home: NavItem; start: NavItem; end: NavItem }> = {
   },
 }
 
+/** Unread messages for the corner badge: checked on every page change and every 30 seconds. */
+function useUnread(enabled: boolean): number {
+  const [count, setCount] = useState(0)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!enabled) return
+    const check = () => messagesApi.unread().then((r) => setCount(r.count)).catch(() => undefined)
+    check()
+    const timer = setInterval(check, 30_000)
+    return () => clearInterval(timer)
+  }, [enabled, pathname])
+  return count
+}
+
 function Side({ item }: { item: NavItem }) {
   return (
     <NavLink to={item.to} className="nav-side" aria-label={item.label}>
@@ -37,13 +53,24 @@ function Side({ item }: { item: NavItem }) {
 
 export default function AppLayout() {
   const { user } = useAuth()
+  const unread = useUnread(Boolean(user))
   if (!user) return null
   const bar = BAR[user.role]
   return (
     <div className="app">
-      {user.role !== 'parent' && (
-        <NavLink to="/account" className="account-corner" aria-label="החשבון"><Icon name="account" /></NavLink>
-      )}
+      {/* The tab bar holds three things; the rest sit as small round buttons in the top corner. */}
+      <div className="corner-actions">
+        <NavLink to="/messages" className="account-corner" aria-label={unread ? `הודעות, ${unread} חדשות` : 'הודעות'}>
+          <Icon name="chat" />
+          {unread > 0 && <span className="badge corner-badge" aria-hidden="true">{unread}</span>}
+        </NavLink>
+        {user.role !== 'student' && (
+          <NavLink to="/payments" className="account-corner" aria-label="תשלומים"><Icon name="wallet" /></NavLink>
+        )}
+        {user.role !== 'parent' && (
+          <NavLink to="/account" className="account-corner" aria-label="החשבון"><Icon name="account" /></NavLink>
+        )}
+      </div>
       <main><Outlet /></main>
       <nav className="main-nav" aria-label="ניווט ראשי">
         <Side item={bar.start} />

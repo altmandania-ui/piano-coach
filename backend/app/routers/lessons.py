@@ -3,7 +3,7 @@
 The teacher writes everything. Students and parents read, and can tick off homework repetitions.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -12,7 +12,7 @@ from sqlmodel import Session, select
 
 from app.auth import current_user, ensure_can_view, require_teacher
 from app.db import get_session
-from app.services import drills
+from app.services import billing, drills
 from app.models import HomeworkTask, Lesson, PracticeSession, ProgramItem, Student, User
 
 router = APIRouter(tags=["lessons"])
@@ -83,8 +83,20 @@ def list_lessons(student_id: int, user: User = Depends(current_user), session: S
 def create_lesson(student_id: int, data: LessonIn, user: User = Depends(require_teacher),
                   session: Session = Depends(get_session)):
     _student_exists(session, student_id)
-    lesson = Lesson(student_id=student_id, **data.model_dump())
+    # Logging a lesson on a day the timetable already has one: fill in that lesson instead of adding a twin.
+    day_start = data.starts_at.replace(hour=0, minute=0, second=0, microsecond=0)
+    planned = session.exec(select(Lesson).where(
+        Lesson.student_id == student_id, Lesson.status == "scheduled",
+        Lesson.starts_at >= day_start, Lesson.starts_at < day_start + timedelta(days=1))).first()
+    if planned and data.status != "scheduled":
+        lesson = planned
+        for key, value in data.model_dump(exclude={"starts_at", "duration_minutes"}).items():
+            setattr(lesson, key, value)
+    else:
+        lesson = Lesson(student_id=student_id, **data.model_dump())
     session.add(lesson)
+    session.flush()
+    billing.sync_charge(session, lesson)
     session.commit()
     session.refresh(lesson)
     return _lesson_out(session, lesson, user)
@@ -97,6 +109,7 @@ def update_lesson(lesson_id: int, data: LessonPatch, user: User = Depends(requir
     for key, value in data.model_dump(exclude_unset=True).items():
         setattr(lesson, key, value)
     session.add(lesson)
+    billing.sync_charge(session, lesson)
     session.commit()
     session.refresh(lesson)
     return _lesson_out(session, lesson, user)
@@ -108,6 +121,7 @@ def delete_lesson(lesson_id: int, _: User = Depends(require_teacher), session: S
     for task in session.exec(select(HomeworkTask).where(HomeworkTask.lesson_id == lesson_id)).all():
         task.lesson_id = None  # keep the homework, just detach it
         session.add(task)
+    billing.remove_charge(session, lesson_id)
     session.delete(lesson)
     session.commit()
 

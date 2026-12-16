@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Lesson, type LessonStatus } from '../../../api/client'
+import { billingApi, israelToday, shekels } from '../../../api/billing'
 import HomeworkList from '../../practice/HomeworkList'
+import LocationCard from '../../studio/LocationCard'
 
 const LESSON_STATUS: Record<LessonStatus, string> = {
   scheduled: 'מתוכנן',
@@ -29,6 +31,8 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
   const [learned, setLearned] = useState('')
   const [privateNote, setPrivateNote] = useState('')
   const [steps, setSteps] = useState<{ title: string; reps: number }[]>([{ title: '', reps: 3 }])
+  const [confirmId, setConfirmId] = useState<number | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
   const load = useCallback(() => {
@@ -55,6 +59,26 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
     }
   }
 
+  async function cancel(lesson: Lesson) {
+    try {
+      const res = await billingApi.cancelLesson(lesson.id)
+      setNotice(res.charged ? `השיעור בוטל. ביטול ביום השיעור עצמו: ${shekels(res.charged)} נוספו לחשבון.` : 'השיעור בוטל, ללא חיוב.')
+      setConfirmId(null)
+      load()
+    } catch (err) {
+      fail(err)
+    }
+  }
+
+  async function setStatus(lesson: Lesson, status: LessonStatus) {
+    try {
+      await api.updateLesson(lesson.id, { status })
+      load()
+    } catch (err) {
+      fail(err)
+    }
+  }
+
   // Future lessons that are only scheduled go in a short "coming up" list; the timeline is the log.
   const isUpcoming = (l: Lesson) => l.status === 'scheduled' && new Date(l.starts_at) >= now
   const upcoming = lessons.filter(isUpcoming).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3)
@@ -68,6 +92,7 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
   return (
     <div className="tab-body">
       {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="notice" role="status">{notice}</p>}
       {canEdit && !open && (
         <div className="form-actions">
           {toRecord && <Link className="btn primary" to={`/lessons/${toRecord.id}/record`}>הקלטת השיעור וסיכום</Link>}
@@ -114,7 +139,37 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
       {upcoming.length > 0 && (
         <div className="upcoming">
           <h4>השיעורים הקרובים</h4>
-          <ul className="plain-list">{upcoming.map((l) => <li key={l.id}>{fmtDate(l.starts_at)}</li>)}</ul>
+          <ul className="upcoming-list">
+            {upcoming.map((l) => {
+              const sameDay = l.starts_at.slice(0, 10) === israelToday()
+              return (
+                <li key={l.id}>
+                  <div className="upcoming-row">
+                    <span>{fmtDate(l.starts_at)}</span>
+                    {confirmId !== l.id && (
+                      <button className="link-btn" onClick={() => setConfirmId(l.id)}>ביטול</button>
+                    )}
+                  </div>
+                  {confirmId === l.id && (
+                    <div className={`cancel-confirm ${sameDay && !canEdit ? 'charged' : ''}`} role="group" aria-label="אישור ביטול">
+                      <p>
+                        {canEdit
+                          ? 'לבטל את השיעור? ביטול על ידי המורה לא מחויב.'
+                          : sameDay
+                            ? `השיעור היום. ביטול ביום השיעור עצמו מחויב במחיר מלא.`
+                            : 'לבטל את השיעור? ביטול לפני יום השיעור הוא ללא חיוב.'}
+                      </p>
+                      <div className="form-actions">
+                        <button className="btn danger" onClick={() => cancel(l)}>{sameDay && !canEdit ? 'לבטל ולשלם' : 'כן, לבטל'}</button>
+                        <button className="btn ghost" onClick={() => setConfirmId(null)}>לא</button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+          {!canEdit && <LocationCard compact />}
         </div>
       )}
       {past.length === 0 && <p className="muted">עוד אין שיעורים מתועדים.</p>}
@@ -123,8 +178,15 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
           <li key={l.id} className={`lesson ${l.status}`}>
             <header>
               <time>{fmtDate(l.starts_at)}</time>
-              {l.status !== 'done' && <span className="status">{LESSON_STATUS[l.status]}</span>}
+              {l.status !== 'done' && <span className="status">{l.status === 'scheduled' ? 'לא תועד' : LESSON_STATUS[l.status]}</span>}
             </header>
+            {canEdit && l.status === 'scheduled' && (
+              <div className="status-actions" aria-label="מה קרה בשיעור?">
+                <button className="btn small" onClick={() => setStatus(l, 'done')}>התקיים</button>
+                <button className="btn small ghost" onClick={() => setStatus(l, 'cancelled_by_teacher')}>בוטל על ידי המורה</button>
+                <button className="btn small ghost" onClick={() => setStatus(l, 'cancelled_late')}>ביטול מאוחר (לתשלום)</button>
+              </div>
+            )}
             {l.learned && <p className="learned">{l.learned}</p>}
             <HomeworkList tasks={l.homework} />
             {l.private_note && <p className="private-note">{l.private_note}</p>}

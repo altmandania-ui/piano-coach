@@ -15,6 +15,9 @@ import FamilySchedule from '../features/schedule/FamilySchedule'
 import TeacherSchedule from '../features/schedule/TeacherSchedule'
 import TeacherToday from '../features/today/TeacherToday'
 import LessonRecorder from '../features/lessons/LessonRecorder'
+import FamilyPayments from '../features/billing/FamilyPayments'
+import TeacherPayments from '../features/billing/TeacherPayments'
+import Messages from '../features/messages/Messages'
 
 const HOME: Record<Role, string> = { teacher: '/today', student: '/practice', parent: '/children' }
 
@@ -50,6 +53,8 @@ export default function App() {
         <Route path="progress" element={<RequireRole roles={['student']}><MyProgress /></RequireRole>} />
         <Route path="children/:id?" element={<RequireRole roles={['parent']}><Children /></RequireRole>} />
         <Route path="schedule" element={user?.role === 'teacher' ? <TeacherSchedule /> : <FamilySchedule />} />
+        <Route path="payments" element={<RequireRole roles={['teacher', 'parent']}>{user?.role === 'teacher' ? <TeacherPayments /> : <FamilyPayments />}</RequireRole>} />
+        <Route path="messages/:studentId?" element={<Messages />} />
         <Route path="account" element={<Account />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
