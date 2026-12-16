@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Student } from '../../api/client'
+import NeedsCard from './NeedsCard'
 import StudentForm from './StudentForm'
 import HomeworkTab from './tabs/HomeworkTab'
 import LessonsTab from './tabs/LessonsTab'
@@ -51,6 +52,10 @@ export default function StudentDetail({ studentId, canEdit, backTo, showCode, in
             <p className="muted">{[student.level, student.age ? `גיל ${student.age}` : null].filter(Boolean).join(', ')}</p>
           )}
         </div>
+      )}
+
+      {canEdit && (
+        <NeedsCard studentId={studentId} onOpenTab={(t) => TABS.some((x) => x.id === t) && setTab(t as Tab)} />
       )}
 
       {student && canEdit && (

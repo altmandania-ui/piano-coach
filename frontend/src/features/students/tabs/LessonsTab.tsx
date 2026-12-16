@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { api, type Lesson, type LessonStatus } from '../../../api/client'
 import HomeworkList from '../../practice/HomeworkList'
 
@@ -58,11 +59,21 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
   const isUpcoming = (l: Lesson) => l.status === 'scheduled' && new Date(l.starts_at) >= now
   const upcoming = lessons.filter(isUpcoming).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3)
   const past = lessons.filter((l) => !isUpcoming(l))
+  // The lesson to record: today's (even if it has started), otherwise the next one.
+  const today = now.toDateString()
+  const toRecord = lessons
+    .filter((l) => l.status === 'scheduled' && (new Date(l.starts_at).toDateString() === today || new Date(l.starts_at) >= now))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0]
 
   return (
     <div className="tab-body">
       {error && <p className="error" role="alert">{error}</p>}
-      {canEdit && !open && <button className="btn primary" onClick={() => setOpen(true)}>תיעוד שיעור</button>}
+      {canEdit && !open && (
+        <div className="form-actions">
+          {toRecord && <Link className="btn primary" to={`/lessons/${toRecord.id}/record`}>הקלטת השיעור וסיכום</Link>}
+          <button className={`btn ${toRecord ? '' : 'primary'}`} onClick={() => setOpen(true)}>תיעוד בלי הקלטה</button>
+        </div>
+      )}
       {canEdit && open && (
         <form onSubmit={save} className="panel lesson-form">
           <h3>תיעוד שיעור</h3>
@@ -117,6 +128,9 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
             {l.learned && <p className="learned">{l.learned}</p>}
             <HomeworkList tasks={l.homework} />
             {l.private_note && <p className="private-note">{l.private_note}</p>}
+            {canEdit && !l.learned && !l.status.startsWith('cancelled') && (
+              <Link className="link-btn" to={`/lessons/${l.id}/record`}>הקלטה וסיכום לשיעור הזה</Link>
+            )}
           </li>
         ))}
       </ol>

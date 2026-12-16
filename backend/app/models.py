@@ -108,6 +108,12 @@ class Lesson(LessonBase, table=True):
     student_id: int = Field(foreign_key="student.id", index=True)
     status: str = "scheduled"  # scheduled | done | cancelled_by_teacher | cancelled_early | cancelled_late
     private_note: str | None = None  # the teacher's own note, never shown to families
+    # Lesson recording (teacher only) and its AI summary, which the teacher reviews before anything is saved.
+    recording_path: str | None = None
+    summary_status: str | None = None  # None | draft | no_key | failed | approved
+    summary_draft_json: str | None = None  # LessonDraft from the AI, until the teacher approves it
+    summary_error: str | None = None
+    needs_json: str | None = None  # what the student needs, as the teacher approved it (list of strings)
     created_at: datetime = Field(default_factory=_now)
 
 
