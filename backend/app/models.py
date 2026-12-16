@@ -25,6 +25,7 @@ class AssignmentBase(SQLModel):
 
 class Assignment(AssignmentBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
+    reference_midi_path: str | None = None  # the score the recordings are compared against
     created_at: datetime = Field(default_factory=_now)
 
 
@@ -39,4 +40,7 @@ class PracticeSession(SQLModel, table=True):
     status: str = "pending"  # pending | analyzed | failed
     summary: str | None = None  # human-readable summary for the teacher
     mistakes_json: str | None = None  # list of detected mistakes (JSON)
+    analysis_json: str | None = None  # full AnalysisResult (JSON): accuracy, tempo, suggestions...
+    accuracy_percent: float | None = None
+    tempo_percent: float | None = None
     created_at: datetime = Field(default_factory=_now)

@@ -23,3 +23,16 @@ nav { display: flex; gap: 0.5rem; }
 .badge.failed { background: #fee4e2; }
 .muted { color: #666; }
 .error { color: #b42318; }
+h3 { font-size: 1rem; margin-top: 1.5rem; }
+h4 { font-size: 0.9rem; margin: 0.8rem 0 0.3rem; }
+.stats { display: flex; gap: 1.5rem; margin: 0.5rem 0; }
+.stats div { display: flex; flex-direction: column; }
+.stats strong { font-size: 1.3rem; }
+.stats span { font-size: 0.8rem; color: #666; }
+.mistakes { border-collapse: collapse; width: 100%; font-size: 0.9rem; margin: 0.5rem 0; }
+.mistakes th, .mistakes td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid #eee; }
+.assignment { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.file { cursor: pointer; font-size: 0.9rem; border: 1px dashed #999; border-radius: 6px; padding: 0.4rem 0.7rem; }
+.file input { display: none; }
+.piece-report { margin-top: 0.8rem; }
+.piece-report ul { margin: 0.3rem 0; }
