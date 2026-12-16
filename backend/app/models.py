@@ -69,11 +69,21 @@ class AssignmentBase(SQLModel):
     student_id: int = Field(foreign_key="student.id")
     piece_title: str
     notes: str | None = None  # teacher instructions, e.g. "bars 1-16, hands separately"
+    book: str | None = None  # where the piece is, e.g. "פסנתר לילדים 2"
+    pages: str | None = None  # free text, e.g. "12" or "12–13"
+
+
+class AssignmentUpdate(SQLModel):
+    piece_title: str | None = None
+    notes: str | None = None
+    book: str | None = None
+    pages: str | None = None
 
 
 class Assignment(AssignmentBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
     reference_midi_path: str | None = None  # the score the recordings are compared against
+    score_image_path: str | None = None  # a photo of the page, so the student opens the right one
     created_at: datetime = Field(default_factory=_now)
 
 

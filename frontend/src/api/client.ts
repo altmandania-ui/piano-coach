@@ -26,8 +26,13 @@ export type Assignment = {
   student_id: number
   piece_title: string
   notes: string | null
+  book: string | null
+  pages: string | null
   reference_midi_path: string | null
+  score_image_path: string | null
 }
+
+export type AssignmentChanges = Partial<Pick<Assignment, 'piece_title' | 'notes' | 'book' | 'pages'>>
 
 export type Mistake = { kind: string; bar: number | null; detail: string }
 
@@ -199,8 +204,29 @@ export const api = {
 
   getStudent: (id: number) => request<Student>(`/students/${id}`),
   listAssignments: (studentId: number) => request<Assignment[]>(`/students/${studentId}/assignments`),
-  createAssignment: (studentId: number, pieceTitle: string, notes?: string) =>
-    request<Assignment>('/students/assignments', json({ student_id: studentId, piece_title: pieceTitle, notes: notes || null })),
+  createAssignment: (studentId: number, pieceTitle: string, notes?: string, book?: string, pages?: string) =>
+    request<Assignment>('/students/assignments', json({
+      student_id: studentId, piece_title: pieceTitle, notes: notes || null, book: book || null, pages: pages || null,
+    })),
+  updateAssignment: (assignmentId: number, changes: AssignmentChanges) =>
+    request<Assignment>(`/assignments/${assignmentId}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
+    }),
+  uploadScoreImage: (assignmentId: number, image: File) => {
+    const form = new FormData()
+    form.append('image', image)
+    return request<Assignment>(`/assignments/${assignmentId}/score-image`, { method: 'POST', body: form })
+  },
+  deleteScoreImage: (assignmentId: number) =>
+    request<Assignment>(`/assignments/${assignmentId}/score-image`, { method: 'DELETE' }),
+  /** The page photo needs the login token, so it is fetched and shown from a local object URL. */
+  scoreImageUrl: async (assignmentId: number) => {
+    const res = await fetch(`/api/assignments/${assignmentId}/score-image`, {
+      headers: { Authorization: `Bearer ${tokenStore.get() ?? ''}` },
+    })
+    if (!res.ok) throw new Error('לא הצלחנו לטעון את צילום התווים')
+    return URL.createObjectURL(await res.blob())
+  },
   uploadReference: (assignmentId: number, midi: File) => {
     const form = new FormData()
     form.append('midi', midi)
