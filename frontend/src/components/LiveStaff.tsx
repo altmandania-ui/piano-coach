@@ -58,7 +58,8 @@ export default function LiveStaff({ stream }: { stream: MediaStream | null }) {
         for (let i = 0; i < data.length; i++) {
           // Amplify quiet signals so soft playing still moves the line.
           const v = Math.max(-1, Math.min(1, ((data[i] - 128) / 128) * 2.5))
-          const y = h / 2 + v * (h * 0.42)
+          // Silence rests in a space between two staff lines, not on a line, so the signal stays visible.
+          const y = gap * 3.5 + v * (h * 0.42)
           if (i === 0) ctx.moveTo(0, y)
           else ctx.lineTo(i * step, y)
         }

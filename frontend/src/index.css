@@ -84,7 +84,8 @@ select {
   background-repeat: no-repeat; background-position: left 12px center; background-size: 18px;
   padding-inline-end: 40px;
 }
-input::placeholder, textarea::placeholder { color: #737D8F; }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+.code-input::placeholder { letter-spacing: normal; text-transform: none; }
 input:focus, select:focus, textarea:focus { border-color: var(--cover); outline: none; box-shadow: 0 0 0 4px var(--cover-soft); }
 
 .btn {
@@ -134,7 +135,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cover); outline:
 }
 
 /* ---------- shell ---------- */
-.app { max-inline-size: 1080px; margin: 0 auto; padding: 0 var(--pad) calc(var(--s-6) + env(safe-area-inset-bottom)); }
+.app { max-inline-size: calc(760px + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad) calc(var(--s-6) + env(safe-area-inset-bottom)); }
 .splash { min-block-size: 100dvh; }
 
 .topbar {
@@ -163,7 +164,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cover); outline:
 .icon { inline-size: 22px; block-size: 22px; flex: none; }
 
 .page { display: grid; gap: var(--s-5); align-content: start; }
-.narrow-page { max-inline-size: 580px; margin: 0 auto; inline-size: 100%; }
+.narrow-page { max-inline-size: 760px; margin: 0 auto; inline-size: 100%; }
 
 .panel {
   background: var(--sheet);
@@ -300,9 +301,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--cover); outline:
 }
 /* A faint staff runs across the cover's lower corner (music reads left to right). */
 .student-head::after {
-  content: ''; position: absolute; inset-inline-end: 28px; inset-block-start: 30px; inline-size: 34%; block-size: 49px; pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 12px);
+  content: ''; position: absolute; inset-inline-end: 28px; inset-block-end: 22px; inline-size: 30%; block-size: 37px; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.14) 0 1px, transparent 1px 9px);
 }
+@media (max-width: 559px) { .student-head::after { display: none; } }
 .student-name { font-size: var(--t-2xl); font-weight: 800; color: #fff; position: relative; }
 .family-code { color: rgb(255 255 255 / 0.82); font-size: var(--t-sm); position: relative; }
 .family-code strong {
@@ -364,6 +366,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--cover); outline:
 .lesson header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .lesson time { font-weight: 700; }
 .lesson[class*='cancelled'] time { color: var(--muted); }
+.lesson-label { inline-size: 100%; font-size: var(--t-xs); font-weight: 700; color: var(--cover); }
+.later-lessons .timeline { margin-block-start: var(--s-3); }
 /* Planned lessons are quieter than the ones that happened: hollow dot, lighter date. */
 .lesson.scheduled { padding-block-end: var(--s-3); }
 .lesson.scheduled::before { background: var(--sheet); border: 2px solid var(--rule-strong); inline-size: 14px; block-size: 14px; inset-inline-start: -8px; }
@@ -379,24 +383,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--cover); outline:
 /* Homework: each repetition is a note head, filled in when played clean. */
 .homework { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .homework li {
-  display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-3); align-items: center;
+  display: grid; grid-template-columns: 1fr auto auto; gap: var(--s-2) var(--s-4); align-items: center;
   padding: 14px 16px; border-radius: var(--radius-md); background: var(--cover-tint);
 }
+.homework .hw-text, .homework .reps { grid-column: 1 / -1; }
 .tab-body > .homework li, .done-list .homework li { background: var(--sheet); box-shadow: var(--lift); }
-.homework li.done { opacity: 0.72; }
+.homework li.done .hw-title { color: var(--muted); }
 .hw-text { display: grid; gap: 2px; }
+.homework .reps { justify-content: flex-end; }
 .hw-title { font-weight: 700; }
 .hw-goal { font-size: var(--t-xs); color: var(--muted); font-weight: 600; }
 .reps { display: flex; gap: 7px; align-items: center; direction: ltr; }
 .rep {
-  inline-size: 15px; block-size: 11px; border-radius: 50%;
+  inline-size: 20px; block-size: 14px; border-radius: 50%;
   border: 2px solid var(--cover); transform: rotate(-22deg);
   transition: background-color 0.2s;
 }
 .rep.on { background: var(--cover); }
 .homework li.done .rep.on { background: var(--good); border-color: var(--good); }
 .homework .rep-btn { grid-column: 1 / -1; }
-.homework .link-btn { grid-column: 1 / -1; padding: 0; min-block-size: 28px; font-size: var(--t-sm); }
+.homework .link-btn { padding: 0; min-block-size: 32px; font-size: var(--t-sm); }
 .done-list summary { cursor: pointer; color: var(--muted); font-weight: 600; margin-block-end: var(--s-2); min-block-size: 36px; display: flex; align-items: center; }
 
 /* Yearly programme */
@@ -433,6 +439,10 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 .trend { display: flex; align-items: flex-end; gap: 4px; block-size: 52px; }
 .trend-bar { inline-size: 12px; border-radius: 4px 4px 1px 1px; background: var(--cover); opacity: 0.3; }
 .trend-bar:nth-last-child(2) { opacity: 1; }
+/* A trend needs at least three recordings to mean anything. */
+.trend:not(:has(.trend-bar:nth-of-type(3))) .trend-bar { display: none; }
+.trend:not(:has(.trend-bar:nth-of-type(3))) { block-size: auto; }
+.trend:not(:has(.trend-bar:nth-of-type(3))) .trend-label { margin-inline-start: 0; }
 .trend-label { margin-inline-start: var(--s-2); align-self: center; font-size: var(--t-sm); color: var(--muted); font-weight: 600; }
 .recurring { color: var(--pencil); font-weight: 700; font-size: var(--t-sm); }
 .tips-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
@@ -462,12 +472,16 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 .status.failed { background: var(--pencil-soft); color: #8E1F29; }
 
 /* ---------- student: practice ---------- */
-.practice { display: grid; gap: var(--s-5); max-inline-size: 600px; margin: 0 auto; }
+.practice { display: grid; gap: var(--s-5); max-inline-size: 760px; margin: 0 auto; }
 .greeting { font-size: var(--t-2xl); }
+
+.today .homework { gap: 0; }
+.today .homework li { background: none; border-radius: 0; padding: 14px 0; border-block-end: 1px solid var(--rule); }
+.today .homework li:last-child { border-block-end: 0; padding-block-end: 0; }
 
 /* The music stand: the one bold surface in the app. The live microphone line runs across its staff. */
 .stand {
-  --staff-line: rgb(255 255 255 / 0.22);
+  --staff-line: rgb(255 255 255 / 0.35);
   --staff-wave: #FFFFFF;
   position: relative; overflow: hidden;
   display: grid; gap: var(--s-4);
@@ -478,10 +492,6 @@ button.status-chip:hover { border-color: var(--rule-strong); }
     radial-gradient(110% 70% at 50% 100%, rgb(255 255 255 / 0.08), transparent 70%),
     linear-gradient(165deg, var(--cover) 0%, var(--cover-deep) 100%);
   box-shadow: var(--lift-strong);
-}
-.stand::before {
-  content: ''; position: absolute; inset: 8px; pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); border-radius: calc(var(--radius-lg) - 7px);
 }
 .stand.is-live { --staff-wave: #FFC9CE; }
 .stand-title { margin: 0; font-size: var(--t-lg); }
@@ -496,14 +506,13 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 .teacher-note span { display: block; font-size: var(--t-xs); font-weight: 700; color: rgb(255 255 255 / 0.78); }
 
 .recorder { display: grid; justify-items: center; gap: var(--s-2); text-align: center; }
-.record-stage { position: relative; inline-size: 100%; display: grid; place-items: center; block-size: 150px; }
-.live-staff { position: absolute; inset-inline: 0; inset-block-start: 15px; inline-size: 100%; block-size: 120px; }
+.record-stage { inline-size: 100%; display: grid; justify-items: center; gap: var(--s-4); }
+.live-staff { inline-size: 100%; block-size: 84px; }
 .record-btn {
   position: relative;
   inline-size: 112px; block-size: 112px; border-radius: 50%;
-  border: 6px solid rgb(255 255 255 / 0.2);
+  border: 6px solid rgb(255 255 255 / 0.16);
   background-color: var(--pencil);
-  background-clip: padding-box;
   display: grid; place-items: center; cursor: pointer;
   box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.55);
   transition: background-color 0.2s, transform 0.1s;
@@ -534,7 +543,7 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 /* ---------- analysis ---------- */
 .analysis { display: grid; gap: var(--s-4); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin: 0; }
-.stats div { padding: 12px 14px; border-radius: var(--radius-md); background: var(--cover-tint); }
+.stats div { display: grid; grid-template-rows: 1fr auto; padding: 12px 14px; border-radius: var(--radius-md); background: var(--cover-tint); }
 .stats dt { font-size: var(--t-xs); font-weight: 600; color: var(--muted); }
 .stats dd { margin: 0; font-size: var(--t-xl); font-weight: 800; color: var(--cover); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 
@@ -562,7 +571,7 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 .barmap-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-block-start: 20px; font-size: var(--t-xs); color: var(--muted); font-weight: 600; }
 .barmap-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend-circle { inline-size: 16px; block-size: 11px; border: 2px solid var(--pencil); border-radius: 50%; }
-.legend-wave { inline-size: 18px; block-size: 2px; background: var(--pencil); border-radius: 2px; box-shadow: 0 3px 0 -1px var(--pencil); }
+.legend-wave { inline-size: 20px; block-size: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8' fill='none' stroke='%23C2303B' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 5 Q 5.5 0 10 5 T 19 5'/%3E%3C/svg%3E") no-repeat center / contain; }
 
 .mistakes { list-style: none; margin: 0; padding: 0; display: grid; }
 .mistakes li {
@@ -583,13 +592,14 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 /* ---------- account ---------- */
 .account { display: grid; gap: 2px; }
 .account-name { font-size: var(--t-xl); font-weight: 800; }
+.account [dir='ltr'] { text-align: right; }
 .account .family-code { color: var(--muted); margin-block-start: var(--s-3); }
 .account .family-code strong { color: var(--cover); background: var(--cover-soft); }
 
 /* ---------- phones ---------- */
 @media (max-width: 759px) {
   .tabs-strip button { font-size: 0.875rem; padding: 0 8px; }
-  .app { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
+  .app { padding-block-end: calc(112px + env(safe-area-inset-bottom)); }
   /* backdrop-filter would make the top bar the containing block of the fixed tab bar. */
   .topbar { backdrop-filter: none; background: var(--paper); margin-block-end: var(--s-4); }
   .main-nav {
@@ -610,6 +620,10 @@ button.status-chip:hover { border-color: var(--rule-strong); }
   .main-nav a .icon { inline-size: 52px; block-size: 30px; padding: 4px 15px; border-radius: 999px; }
   .main-nav a.active .icon { background: var(--cover-soft); }
   .stats dd { font-size: var(--t-lg); }
+  .program li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; }
+  .program-title { grid-column: 2 / -1; }
+  .program .status-chip { grid-column: 2; justify-self: start; }
+  .program .danger-text { grid-column: 3; }
 }
 
 @media (min-width: 760px) {
