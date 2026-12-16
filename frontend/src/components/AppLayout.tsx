@@ -4,7 +4,7 @@ import BrandMark from './BrandMark'
 
 const NAV = {
   teacher: [{ to: '/students', label: 'תלמידים' }],
-  student: [{ to: '/practice', label: 'תרגול' }, { to: '/progress', label: 'ההתקדמות שלי' }],
+  student: [{ to: '/practice', label: 'תרגול' }, { to: '/progress', label: 'התקדמות' }],
   parent: [{ to: '/children', label: 'הילדים' }],
 }
 

@@ -80,6 +80,8 @@ Two of us work on this in parallel:
 - [x] Practice summaries for the teacher: recurring problem bars, progress over time
 - [x] Practice recommendations for the student
 - [x] Hebrew (RTL) interface, mobile-first design
+- [x] Lesson log, homework in small steps (counted in clean repetitions), yearly learning programme
+- [x] "Focused practice": bars flagged in a recording become a homework step
 - [ ] Tune the analysis on real piano recordings; MusicXML scores
 - [ ] Full transcription (e.g. basic-pitch) for extra/wrong-note detection
 - [x] Logins and roles (teacher / student / parent)

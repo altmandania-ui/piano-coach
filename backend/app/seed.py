@@ -13,7 +13,9 @@ from sqlmodel import Session, select
 from app import storage
 from app.auth import hash_password
 from app.db import engine, init_db
-from app.models import Assignment, ParentLink, Student, User
+from datetime import datetime, timedelta
+
+from app.models import Assignment, HomeworkTask, Lesson, ParentLink, ProgramItem, Student, User
 
 PASSWORD = "piano1234"
 
@@ -44,6 +46,28 @@ def main() -> None:
             student_id=noa.id, piece_title="יצירת הדגמה (דו מז'ור, 4 תיבות)", reference_midi_path=str(midi),
             notes="יד ימין: דו רה מי פה | סול פה מי רה | מי פה סול לה | סול מי רה דו. יד שמאל: דו, סול, דו, סול-דו. קצב 80.",
         ))
+        # Two past lessons with homework steps, and a yearly programme.
+        today = datetime.now().replace(hour=16, minute=0, second=0, microsecond=0)
+        l1 = Lesson(student_id=noa.id, starts_at=today - timedelta(days=14), status="done",
+                    learned="סולם סול מז'ור בשתי ידיים. התחלנו את יצירת ההדגמה, תיבות 1–2.")
+        l2 = Lesson(student_id=noa.id, starts_at=today - timedelta(days=7), status="done",
+                    learned="תיבות 3–4 ביצירת ההדגמה. עבדנו על יד שמאל רגועה.",
+                    private_note="להקשיב שוב לתיבה 3. נראה שהיא ממהרת שם.")
+        s.add_all([l1, l2])
+        s.flush()
+        s.add_all([
+            HomeworkTask(student_id=noa.id, lesson_id=l1.id, title="סולם סול מז'ור, שתי ידיים", goal_reps=3, done_reps=3, completed=True),
+            HomeworkTask(student_id=noa.id, lesson_id=l2.id, title="תיבות 3–4, יד ימין, לאט", goal_reps=3, done_reps=1),
+            HomeworkTask(student_id=noa.id, lesson_id=l2.id, title="היצירה כולה, בקצב 60", goal_reps=2),
+        ])
+        for i, (title, kind, term, status) in enumerate([
+            ("יצירת ההדגמה (דו מז'ור)", "piece", "סמסטר א", "in_progress"),
+            ("סולמות עם דיאז אחד", "technique", "סמסטר א", "done"),
+            ("קריאת תווים במפתח פה", "theory", "סמסטר א", "in_progress"),
+            ("ולס בלה מינור", "piece", "סמסטר ב", "planned"),
+            ("קונצרט סוף שנה", "performance", "סמסטר ב", "planned"),
+        ]):
+            s.add(ProgramItem(student_id=noa.id, title=title, kind=kind, term=term, status=status, position=i))
         s.commit()
         print(f"Demo data created. Password for all accounts: {PASSWORD}")
 
