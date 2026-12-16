@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, parseAnalysis, type Assignment, type HomeworkTask, type PracticeSession } from '../../api/client'
+import { api, parseAnalysis, type Assignment, type HomeworkTask, type PracticeSession, type RecordingMode } from '../../api/client'
 import HomeworkList from './HomeworkList'
 import { useAuth } from '../auth/useAuth'
 import AnalysisView from './AnalysisView'
+import ConcertHistory from './ConcertHistory'
+import ConcertResult from './ConcertResult'
 import LiveStaff from '../../ui/LiveStaff'
 
 function micError(e: unknown): string {
@@ -12,6 +14,8 @@ function micError(e: unknown): string {
   if (!navigator.mediaDevices) return 'הדפדפן לא מאפשר הקלטה בכתובת הזאת. בטלפון צריך לפתוח את האפליקציה בכתובת https.'
   return e instanceof Error ? e.message : String(e)
 }
+
+const COUNTDOWN = 5 // seconds on stage before playing: settle, breathe, hear the tempo
 
 const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -30,6 +34,10 @@ export default function StudentPractice() {
   const [homework, setHomework] = useState<HomeworkTask[]>([])
   const [drillNote, setDrillNote] = useState<string | null>(null)
   const [stream, setStream] = useState<MediaStream | null>(null)
+  const [mode, setMode] = useState<RecordingMode>('practice')
+  const [countdown, setCountdown] = useState<number | null>(null)
+  const [historyKey, setHistoryKey] = useState(0)
+  const countdownTimer = useRef<number | undefined>(undefined)
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<number | undefined>(undefined)
 
@@ -40,7 +48,10 @@ export default function StudentPractice() {
       api.listAssignments(studentId).then(setAssignments).catch(fail)
       api.listHomework(studentId).then(setHomework).catch(fail)
     }
-    return () => window.clearInterval(timer.current)
+    return () => {
+      window.clearInterval(timer.current)
+      window.clearInterval(countdownTimer.current)
+    }
   }, [studentId])
 
   async function start() {
@@ -59,10 +70,15 @@ export default function StudentPractice() {
       rec.ondataavailable = (e) => chunks.push(e.data)
       rec.onstop = () => {
         const b = new Blob(chunks, { type: rec.mimeType })
-        setBlob(b)
-        setAudioUrl(URL.createObjectURL(b))
         stream.getTracks().forEach((t) => t.stop())
         setStream(null)
+        // A performance has one take: it goes straight to the teacher, no listening back and retrying.
+        if (mode === 'concert') {
+          send(b)
+        } else {
+          setBlob(b)
+          setAudioUrl(URL.createObjectURL(b))
+        }
       }
       rec.start()
       recorder.current = rec
@@ -81,13 +97,45 @@ export default function StudentPractice() {
     setRecording(false)
   }
 
-  async function send() {
-    if (!blob || !studentId) return
+  function takeStage() {
+    setError(null)
+    setResult(null)
+    // Counted outside React state: starting the microphone is a side effect and must happen exactly once.
+    let left = COUNTDOWN
+    setCountdown(left)
+    countdownTimer.current = window.setInterval(() => {
+      left -= 1
+      if (left > 0) {
+        setCountdown(left)
+        return
+      }
+      window.clearInterval(countdownTimer.current)
+      setCountdown(null)
+      start()
+    }, 1000)
+  }
+
+  function leaveStage() {
+    window.clearInterval(countdownTimer.current)
+    setCountdown(null)
+  }
+
+  function switchMode(next: RecordingMode) {
+    setMode(next)
+    setResult(null)
+    setBlob(null)
+    setAudioUrl(null)
+    setError(null)
+  }
+
+  async function send(take: Blob | null = blob) {
+    if (!take || !studentId) return
     setSending(true)
     setError(null)
     try {
-      setResult(await api.uploadRecording(studentId, assignmentId, blob))
+      setResult(await api.uploadRecording(studentId, assignmentId, take, mode))
       setBlob(null)
+      setHistoryKey((k) => k + 1)
     } catch (e) {
       fail(e)
     } finally {
@@ -123,20 +171,27 @@ export default function StudentPractice() {
     <div className="practice">
       <h1 className="greeting">שלום {user?.name}</h1>
 
-      {openHomework.length > 0 && (
+      {/* On stage there is one piece and nothing else: homework waits until after the performance. */}
+      {openHomework.length > 0 && mode === 'practice' && (
         <section className="panel today">
           <h3>מה מתרגלים היום</h3>
           <HomeworkList tasks={openHomework} onRep={rep} />
         </section>
       )}
 
-      <section className={`stand ${recording ? 'is-live' : ''}`} aria-labelledby="stand-title">
-        <h3 id="stand-title" className="stand-title">הקלטת תרגול</h3>
+      <section className={`stand ${recording ? 'is-live' : ''} ${mode === 'concert' ? 'is-stage' : ''}`} aria-labelledby="stand-title">
+        <div className="stand-head">
+          <h3 id="stand-title" className="stand-title">{mode === 'concert' ? 'אימון הופעה' : 'הקלטת תרגול'}</h3>
+          <div className="mode-switch" role="group" aria-label="סוג ההקלטה">
+            <button type="button" aria-pressed={mode === 'practice'} onClick={() => switchMode('practice')} disabled={recording || sending || countdown !== null}>תרגול</button>
+            <button type="button" aria-pressed={mode === 'concert'} onClick={() => switchMode('concert')} disabled={recording || sending || countdown !== null}>הופעה</button>
+          </div>
+        </div>
         {studentId && (
           <label className="field">
             <span>מה מנגנים?</span>
-            <select value={assignmentId ?? ''} onChange={(e) => setAssignmentId(Number(e.target.value) || null)} disabled={recording}>
-              <option value="">תרגול חופשי</option>
+            <select value={assignmentId ?? ''} onChange={(e) => setAssignmentId(Number(e.target.value) || null)} disabled={recording || countdown !== null}>
+              <option value="">{mode === 'concert' ? 'בחרו יצירה' : 'תרגול חופשי'}</option>
               {assignments.map((a) => <option key={a.id} value={a.id}>{a.piece_title}</option>)}
             </select>
           </label>
@@ -148,14 +203,30 @@ export default function StudentPractice() {
           </blockquote>
         )}
 
-        <div className="recorder" aria-live="polite">
+        {mode === 'concert' && !recording && countdown === null && !sending && (
+          <ol className="stage-routine">
+            <li>שבו נוח, כפות הרגליים על הרצפה, ונשמו עמוק.</li>
+            <li>שמעו בראש את הקצב של התיבות הראשונות.</li>
+            <li>נגנו עד הסוף. אם יש טעות, לא עוצרים: ממשיכים לפעמה הבאה.</li>
+          </ol>
+        )}
+
+        {countdown !== null && (
+          <div className="countdown" role="timer" aria-live="assertive">
+            <span className="countdown-number">{countdown}</span>
+            <span>נושמים… עוד רגע מתחילים</span>
+            <button className="btn ghost" onClick={leaveStage}>ביטול</button>
+          </div>
+        )}
+
+        <div className="recorder" aria-live="polite" hidden={countdown !== null}>
           <div className="record-stage">
             <LiveStaff stream={stream} />
             <button
               className={`record-btn ${recording ? 'is-recording' : ''}`}
-              onClick={recording ? stop : start}
-              disabled={!studentId || sending}
-              aria-label={recording ? 'עצירת ההקלטה' : 'התחלת הקלטה'}
+              onClick={recording ? stop : mode === 'concert' ? takeStage : start}
+              disabled={!studentId || sending || (mode === 'concert' && !recording && !assignmentId)}
+              aria-label={recording ? (mode === 'concert' ? 'סיום ההופעה' : 'עצירת ההקלטה') : (mode === 'concert' ? 'עלייה לבמה' : 'התחלת הקלטה')}
             >
               <span className="record-icon" aria-hidden="true" />
             </button>
@@ -164,20 +235,25 @@ export default function StudentPractice() {
             {!studentId
               ? 'החשבון לא מקושר לתלמיד/ה'
               : recording
-                ? <>מקליט <span className="timer">{formatTime(seconds)}</span></>
-                : blob
+                ? <>{mode === 'concert' ? 'על הבמה' : 'מקליט'} <span className="timer">{formatTime(seconds)}</span></>
+                : sending && mode === 'concert'
+                  ? 'שולחים את ההופעה למורה…'
+                  : mode === 'concert'
+                    ? (assignmentId ? 'לחצו כדי לעלות לבמה' : 'בחרו יצירה כדי להתחיל')
+                    : blob
                   ? 'אפשר להאזין לפני השליחה'
                   : 'לחצו כדי להתחיל להקליט'}
           </p>
-          {!recording && studentId && !blob && !result && (
+          {!recording && studentId && !blob && !result && mode === 'practice' && (
             <p className="hint">הניחו את הטלפון ליד הפסנתר ונגנו מההתחלה.</p>
           )}
+          {recording && mode === 'concert' && <p className="hint">ממשיכים לנגן עד הסוף, גם אם משהו משתבש.</p>}
 
           {audioUrl && !recording && blob && (
             <div className="review">
               <audio controls src={audioUrl} />
               <div className="review-actions">
-                <button className="btn primary" onClick={send} disabled={sending}>
+                <button className="btn primary" onClick={() => send()} disabled={sending}>
                   {sending ? 'מנתח את הנגינה…' : 'שליחה למורה'}
                 </button>
                 <button className="btn ghost" onClick={start} disabled={sending}>הקלטה מחדש</button>
@@ -189,7 +265,22 @@ export default function StudentPractice() {
 
       {error && <p className="error" role="alert">{error}</p>}
 
-      {result && (
+      {mode === 'concert' && studentId && assignmentId && (
+        <ConcertHistory key={`${assignmentId}-${historyKey}`} studentId={studentId} assignmentId={assignmentId} />
+      )}
+
+      {result && analysis?.concert && (
+        <section className="panel result">
+          <h2>ההופעה נשלחה למורה</h2>
+          <ConcertResult readiness={analysis.concert} />
+          <details className="concert-more">
+            <summary>הניתוח המלא, תיבה אחר תיבה</summary>
+            <AnalysisView analysis={analysis} />
+          </details>
+        </section>
+      )}
+
+      {result && !analysis?.concert && (
         <section className="panel result">
           <h2>{result.status === 'analyzed' ? 'נשלח למורה' : 'ההקלטה נשמרה'}</h2>
           {analysis ? (
