@@ -6,6 +6,7 @@ import { useAuth } from '../auth/useAuth'
 import { Feedback, RowCard, SectionTitle } from '../../ui/pipo/Cards'
 import { PipoButton, ScreenHeader } from '../../ui/pipo/Controls'
 import { TempoHistory, WeeklyGoal } from '../../ui/pipo/Charts'
+import { MoodCalendar } from '../../ui/pipo/Mood'
 import { analysed, barsLabel, currentTask, dayMonth, dots, firstName, lengthLabel, weekday } from '../../ui/pipo/format'
 import { useTeacherName } from '../../ui/pipo/useTeacherName'
 
@@ -49,6 +50,7 @@ export default function StudentProgress() {
       <ScreenHeader title={teacherView ? `ההתקדמות של ${name}` : `השבוע של ${name}`} back />
       {error && <p className="error" role="alert">{error}</p>}
       {week && <WeeklyGoal days={week.days} goal={week.practice_goal_days ?? 4} />}
+      <MoodCalendar studentId={studentId} name={name} />
       <TempoHistory points={points} target={task?.tempo_bpm} detail={task ? dots(pieceTitle, barsLabel(task)) : undefined} />
 
       {teacherView ? (

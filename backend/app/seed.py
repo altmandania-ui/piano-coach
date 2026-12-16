@@ -375,6 +375,22 @@ def _messages(session: Session, now: datetime) -> int:
     return len(CONVERSATIONS)
 
 
+def _moods(session: Session) -> int:
+    """A face on most days with a recording, so the family's month calendar has something to show."""
+    from app.models import MOODS, PracticeMood, PracticeSession
+    from app.services.week import _local_day
+
+    session.flush()
+    days = {(r.student_id, _local_day(r.created_at)) for r in session.exec(select(PracticeSession))}
+    marked = 0
+    for i, (student_id, day) in enumerate(sorted(days)):
+        if i % 5 == 4:
+            continue  # some days the child doesn't mark: those stay empty
+        session.add(PracticeMood(student_id=student_id, day=day, mood=MOODS[(student_id * 3 + day.toordinal()) % len(MOODS)]))
+        marked += 1
+    return marked
+
+
 def build_demo(session: Session, now: datetime | None = None, with_recordings: bool = True) -> dict[str, int]:
     """Add the demo studio to an empty database. Returns counts of what was made."""
     from app.analysis.synth import write_midi
@@ -469,6 +485,7 @@ def build_demo(session: Session, now: datetime | None = None, with_recordings: b
 
     counts["payments"] = _money(session, today)
     counts["messages"] = _messages(session, now)
+    counts["moods"] = _moods(session)
     session.commit()
     counts["upcoming_lessons"] = generate_year(session, today)  # the rest of the year, from the weekly timetable
     return counts

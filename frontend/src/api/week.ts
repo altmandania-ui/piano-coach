@@ -1,6 +1,7 @@
 import { request, tokenStore } from './client'
+import type { Mood } from './moods'
 
-export type WeekDay = { date: string; practised: boolean; recordings: number }
+export type WeekDay = { date: string; practised: boolean; recordings: number; mood?: Mood | null }
 export type BeforeAfter = {
   assignment_id: number
   piece_title: string

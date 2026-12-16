@@ -1,6 +1,10 @@
+import type { Mood } from '../../api/moods'
+import { moodLabel } from '../../api/moods'
+import { MoodFace } from './Mood'
+
 const DAY_LETTER = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳']
 
-export type GoalDay = { date: string; practised: boolean }
+export type GoalDay = { date: string; practised: boolean; mood?: Mood | null }
 
 /** "Pipo / Weekly goal": the week's days, the practised ones filled, and "3 / 4" against the goal. */
 export function WeeklyGoal({ days, goal }: { days: GoalDay[]; goal: number }) {
@@ -17,8 +21,8 @@ export function WeeklyGoal({ days, goal }: { days: GoalDay[]; goal: number }) {
           return (
             <li key={d.date} className={d.practised ? 'is-done' : ''}>
               <span>{DAY_LETTER[date.getDay()]}</span>
-              <b>{date.getDate()}</b>
-              <span className="visually-hidden">{d.practised ? 'תרגל' : 'לא תרגל'}</span>
+              {d.mood ? <MoodFace mood={d.mood} /> : <b>{date.getDate()}</b>}
+              <span className="visually-hidden">{d.practised ? 'תרגל' : 'לא תרגל'}{d.mood ? `, ${moodLabel(d.mood)}` : ''}</span>
             </li>
           )
         })}

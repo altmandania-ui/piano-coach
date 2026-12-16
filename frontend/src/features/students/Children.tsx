@@ -7,6 +7,7 @@ import StudentDetail from './StudentDetail'
 import { RowCard, TeacherMessage } from '../../ui/pipo/Cards'
 import { PipoButton } from '../../ui/pipo/Controls'
 import { WeeklyGoal } from '../../ui/pipo/Charts'
+import { MoodCalendar } from '../../ui/pipo/Mood'
 import { analysed, barsLabel, currentTask, dayAndDate, dots, dueShort, firstName, lengthLabel, when } from '../../ui/pipo/format'
 import { useTeacherName } from '../../ui/pipo/useTeacherName'
 
@@ -61,6 +62,7 @@ function ChildHome({ studentId, name }: { studentId: number; name: string }) {
           end="לדוח" to={`/report/${latest.session.id}?view=family`} />
       )}
       {week && <p className="pipo-note">{goalLine(name, done, goal)}</p>}
+      {studentId && <MoodCalendar studentId={studentId} name={name} />}
       <div className="pipo-actions">
         <PipoButton variant="secondary" to={`/children/${studentId}/week`}>למעקב השבועי</PipoButton>
         <PipoButton variant="text" to={`/children/${studentId}/details`}>כל השיעורים וההקלטות</PipoButton>
