@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Student } from '../../api/client'
 import AvailabilityEditor from './AvailabilityEditor'
@@ -121,6 +122,7 @@ export default function TeacherSchedule() {
   return (
     <div className="page schedule-page">
       <h1>לו״ז שנתי</h1>
+      <Link className="link-btn schedule-calendar-link" to="/account#reminders">הוספה ליומן בטלפון ותזכורות</Link>
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="notice" role="status">{message}</p>}
 

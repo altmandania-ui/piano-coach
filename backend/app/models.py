@@ -256,3 +256,18 @@ class MessageRead(SQLModel, table=True):
     user_id: int = Field(foreign_key="user.id", primary_key=True)
     student_id: int = Field(foreign_key="student.id", primary_key=True)
     last_read_id: int = 0
+
+
+# ---------- reminders through the phone's calendar ----------
+
+
+class CalendarFeed(SQLModel, table=True):
+    """A private calendar link per user. Lessons and practice reminders reach the phone's own calendar,
+    whose alerts do the reminding: no app needs to be open and nothing is sent from a server."""
+
+    user_id: int = Field(foreign_key="user.id", primary_key=True)
+    token: str = Field(unique=True, index=True)  # the secret in the link; resetting it cuts off old links
+    lesson_alarm_minutes: int | None = 60  # alert before each lesson; None = no alert
+    practice_days: str = ""  # weekdays for a practice reminder, "0,2,4" (0 = Sunday)
+    practice_time: str | None = None  # "17:30", local Israel time
+    created_at: datetime = Field(default_factory=_now)
