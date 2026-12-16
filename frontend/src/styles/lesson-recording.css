@@ -1,0 +1,21 @@
+/* ---------- recording a lesson and approving its summary ---------- */
+.lesson-recorder { display: grid; gap: var(--s-4); }
+.lesson-recorder header h1 { margin: 0; }
+.lesson-recorder .stand { justify-items: center; }
+.privacy-note { margin: 0; color: var(--muted); font-size: var(--t-sm); }
+.lesson-audio { inline-size: 100%; }
+.summary-failed { display: grid; gap: var(--s-2); justify-items: start; }
+
+.summary-form { display: grid; gap: var(--s-5); }
+.summary-form textarea { resize: vertical; }
+.field-group { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.field-group legend { font-weight: 600; font-size: var(--t-sm); padding: 0; }
+.field-group .link-btn { justify-self: start; }
+.row-input { display: flex; gap: var(--s-2); align-items: center; }
+.row-input > textarea { flex: 1; min-inline-size: 0; resize: vertical; }
+.row-input { align-items: flex-start; }
+/* A homework step: the text on its own line, then the repetitions and remove button. */
+.hw-row { flex-wrap: wrap; }
+.hw-row > textarea { flex-basis: 100%; }
+.hw-row .reps-input { margin-inline-start: auto; }
+.row-input .reps-input input { inline-size: 56px; }

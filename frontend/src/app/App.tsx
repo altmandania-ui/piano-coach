@@ -14,6 +14,7 @@ import StudentPractice from '../features/practice/StudentPractice'
 import FamilySchedule from '../features/schedule/FamilySchedule'
 import TeacherSchedule from '../features/schedule/TeacherSchedule'
 import TeacherToday from '../features/today/TeacherToday'
+import LessonRecorder from '../features/lessons/LessonRecorder'
 
 const HOME: Record<Role, string> = { teacher: '/today', student: '/practice', parent: '/children' }
 
@@ -42,6 +43,7 @@ export default function App() {
       <Route element={<RequireRole><AppLayout /></RequireRole>}>
         <Route index element={user ? <Navigate to={HOME[user.role]} replace /> : null} />
         <Route path="today" element={<RequireRole roles={['teacher']}><TeacherToday /></RequireRole>} />
+        <Route path="lessons/:id/record" element={<RequireRole roles={['teacher']}><LessonRecorder /></RequireRole>} />
         <Route path="students" element={<RequireRole roles={['teacher']}><StudentList /></RequireRole>} />
         <Route path="students/:id" element={<RequireRole roles={['teacher']}><TeacherStudentPage /></RequireRole>} />
         <Route path="practice" element={<RequireRole roles={['student']}><StudentPractice /></RequireRole>} />
