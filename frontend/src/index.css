@@ -387,3 +387,25 @@ button.status-chip { cursor: pointer; min-block-size: 36px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- student onboarding ---------- */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.student-form { display: grid; gap: 14px; margin-block-start: 12px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-row:has(.field-short) { grid-template-columns: 1fr 96px; }
+.form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.form-actions .btn { text-decoration: none; }
+.welcome { display: grid; gap: 10px; border-color: var(--cover); }
+.welcome-code {
+  margin: 4px 0; text-align: center; font-family: var(--serif); font-size: 2.2rem; font-weight: 700;
+  letter-spacing: 0.3em; color: var(--cover); font-variant-numeric: tabular-nums;
+}
+.roster-name { display: grid; }
+.roster-level { color: var(--muted); font-size: 0.85rem; }
+.student-details { display: grid; gap: 12px; }
+.details-list { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.details-list dt { color: var(--muted); }
+.details-list dd { margin: 0; }
+.details-notes { white-space: pre-wrap; }
+@media (max-width: 420px) { .field-row { grid-template-columns: 1fr; } .field-row:has(.field-short) { grid-template-columns: 1fr 80px; } }
+

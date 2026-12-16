@@ -16,8 +16,22 @@ def new_family_code() -> str:
 
 
 class StudentBase(SQLModel):
-    name: str
-    level: str | None = None  # e.g. "beginner", "grade 3"
+    """What the teacher fills in when she onboards a new student."""
+    name: str = Field(min_length=1, max_length=80)
+    level: str | None = Field(default=None, max_length=40)  # e.g. "מתחיל", "שנה שנייה"
+    age: int | None = Field(default=None, ge=3, le=99)
+    parent_name: str | None = Field(default=None, max_length=80)
+    parent_phone: str | None = Field(default=None, max_length=30)
+    notes: str | None = Field(default=None, max_length=1000)  # goals, background, anything to remember
+
+
+class StudentUpdate(SQLModel):
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    level: str | None = Field(default=None, max_length=40)
+    age: int | None = Field(default=None, ge=3, le=99)
+    parent_name: str | None = Field(default=None, max_length=80)
+    parent_phone: str | None = Field(default=None, max_length=30)
+    notes: str | None = Field(default=None, max_length=1000)
 
 
 class Student(StudentBase, table=True):
@@ -123,3 +137,4 @@ class ProgramItem(SQLModel, table=True):
     notes: str | None = None
     position: int = 0
     created_at: datetime = Field(default_factory=_now)
+

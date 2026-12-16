@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, parseAnalysis, type Assignment, type PracticeSession, type Student, type StudentReport } from '../api'
 import AnalysisView from '../components/AnalysisView'
+import StudentForm from '../components/StudentForm'
 import HomeworkTab from '../components/tabs/HomeworkTab'
 import LessonsTab from '../components/tabs/LessonsTab'
 import ProgramTab from '../components/tabs/ProgramTab'
@@ -29,6 +30,7 @@ export default function StudentDetail({ studentId, canEdit, backTo, showCode, in
   const [pieceTitle, setPieceTitle] = useState('')
   const [pieceNotes, setPieceNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [editingDetails, setEditingDetails] = useState(false)
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
 
@@ -87,10 +89,37 @@ export default function StudentDetail({ studentId, canEdit, backTo, showCode, in
       {student && (
         <div className="student-head">
           <h2 className="student-name">{student.name}</h2>
+          {student.level && <p className="muted">{student.level}{student.age ? `, גיל ${student.age}` : ''}</p>}
           {showCode && (
             <p className="family-code">קוד משפחה להרשמה: <strong dir="ltr">{student.family_code}</strong></p>
           )}
         </div>
+      )}
+      {student && canEdit && (
+        <section className="panel student-details">
+          {editingDetails ? (
+            <StudentForm
+              initial={student}
+              submitLabel="שמירה"
+              onCancel={() => setEditingDetails(false)}
+              onSubmit={async (details) => {
+                setStudent(await api.updateStudent(studentId, details))
+                setEditingDetails(false)
+              }}
+            />
+          ) : (
+            <>
+              <dl className="details-list">
+                <dt>רמה</dt><dd>{student.level ?? '—'}</dd>
+                <dt>גיל</dt><dd>{student.age ?? '—'}</dd>
+                <dt>הורה</dt><dd>{student.parent_name ?? '—'}</dd>
+                <dt>טלפון</dt><dd dir="ltr">{student.parent_phone ? <a href={`tel:${student.parent_phone}`}>{student.parent_phone}</a> : '—'}</dd>
+                {student.notes && <><dt>הערות</dt><dd className="details-notes">{student.notes}</dd></>}
+              </dl>
+              <button className="btn" onClick={() => setEditingDetails(true)}>עריכת פרטים</button>
+            </>
+          )}
+        </section>
       )}
       <div className="tabs-strip" role="tablist" aria-label="מידע על התלמיד/ה">
         {TABS.map((t) => (

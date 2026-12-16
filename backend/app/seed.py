@@ -26,8 +26,9 @@ def main() -> None:
         if s.exec(select(User).where(User.email == "teacher@example.com")).first():
             print("Demo data already exists.")
             return
-        noa = Student(name="נועה כהן", level="שנה שנייה")
-        dan = Student(name="דן לוי", level="מתחיל")
+        noa = Student(name="נועה כהן", level="שנה שנייה", age=10, parent_name="רונית כהן",
+                      parent_phone="050-1234567", notes="אוהבת לנגן שירים מסרטים. עובדים על קריאת תווים.")
+        dan = Student(name="דן לוי", level="מתחיל", age=8, parent_name="יעל לוי", parent_phone="052-7654321")
         s.add_all([noa, dan])
         s.flush()
         teacher = User(email="teacher@example.com", name="מיכל המורה", role="teacher", password_hash=hash_password(PASSWORD))

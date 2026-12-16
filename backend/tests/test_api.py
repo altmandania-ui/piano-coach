@@ -1,4 +1,4 @@
-from .conftest import register
+from .conftest import enrolled_student, register
 from .synth import PIECE, synthesize, write_midi
 
 
@@ -7,7 +7,7 @@ def test_health(client):
 
 
 def test_recording_without_score(client, teacher, tmp_path):
-    student, user = register(client, "student", "s@example.com", "נועה")
+    student, user = enrolled_student(client, teacher, "s@example.com", "נועה")
     sid = user["students"][0]["id"]
     wav = synthesize(tmp_path / "take.wav").read_bytes()
     res = client.post("/api/sessions", data={"student_id": str(sid)},
