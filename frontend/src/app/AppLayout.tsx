@@ -20,7 +20,7 @@ export default function AppLayout() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand"><Pipo size={34} /><span className="brand-name">פיפו</span></div>
+        <div className="brand"><Pipo size={44} /><span className="brand-name">פיפו</span></div>
         <nav className="main-nav" aria-label="ניווט ראשי">
           {items.map((i) => (
             <NavLink key={i.to} to={i.to}>
