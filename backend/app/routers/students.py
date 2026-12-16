@@ -1,9 +1,12 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.auth import current_user, ensure_can_view, require_teacher, visible_student_ids
 from app.db import get_session
 from app.services import reports
+from app.services.week import Week, week_summary
 from app.models import Assignment, AssignmentBase, Student, StudentBase, StudentUpdate, User
 
 router = APIRouter(prefix="/students", tags=["students"])
@@ -86,3 +89,13 @@ def student_report(student_id: int, user: User = Depends(current_user), session:
     if not student:
         raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
     return reports.student_report(session, student)
+
+
+@router.get("/{student_id}/week", response_model=Week)
+def week(student_id: int, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    """This week at a glance, for the student, their family and the teacher."""
+    ensure_can_view(session, user, student_id)
+    student = session.get(Student, student_id)
+    if not student:
+        raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
+    return week_summary(session, student, datetime.now(timezone.utc))

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
 from sqlmodel import Session, select
 
 from app import storage
@@ -81,3 +82,15 @@ def list_sessions(
     elif (allowed := visible_student_ids(session, user)) is not None:
         query = query.where(PracticeSession.student_id.in_(allowed))
     return session.exec(query).all()
+
+
+@router.get("/{session_id}/audio")
+def recording_audio(session_id: int, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    """Play a practice recording back: for the student, their family and the teacher."""
+    practice = session.get(PracticeSession, session_id)
+    if not practice:
+        raise HTTPException(404, "ההקלטה לא נמצאה")
+    ensure_can_view(session, user, practice.student_id)
+    if not Path(practice.audio_path).exists():
+        raise HTTPException(404, "קובץ ההקלטה לא נמצא")
+    return FileResponse(practice.audio_path, headers={"Cache-Control": "private, max-age=3600"})
