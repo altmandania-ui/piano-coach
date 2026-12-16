@@ -3,13 +3,13 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from sqlmodel import Session, select
 
+from app import storage
 from app.analysis import analyze_recording
 from app.db import get_session
-from app.models import PracticeSession, Student
-
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+from app.models import Assignment, PracticeSession, Student
 
 router = APIRouter(prefix="/sessions", tags=["practice sessions"])
 
@@ -21,19 +21,32 @@ async def upload_recording(
     audio: UploadFile = File(...),
     session: Session = Depends(get_session),
 ):
-    """The student app uploads a recording; we store it and run the analysis."""
+    """The student app uploads a recording; we store it and analyse it against the score."""
     if not session.get(Student, student_id):
         raise HTTPException(404, "Student not found")
+    reference: Path | None = None
+    if assignment_id is not None:
+        assignment = session.get(Assignment, assignment_id)
+        if not assignment or assignment.student_id != student_id:
+            raise HTTPException(404, "Assignment not found for this student")
+        if assignment.reference_midi_path:
+            reference = Path(assignment.reference_midi_path)
 
     suffix = Path(audio.filename or "").suffix or ".webm"
-    path = UPLOAD_DIR / f"{uuid.uuid4().hex}{suffix}"
+    path = storage.UPLOAD_DIR / f"{uuid.uuid4().hex}{suffix}"
     path.write_bytes(await audio.read())
 
     practice = PracticeSession(student_id=student_id, assignment_id=assignment_id, audio_path=str(path))
     try:
-        result = analyze_recording(path)
+        # Analysis takes a few seconds of CPU; run it off the event loop.
+        result = await run_in_threadpool(analyze_recording, path, reference)
+        data = result.to_dict()
         practice.summary = result.summary
-        practice.mistakes_json = json.dumps(result.to_dict()["mistakes"])
+        practice.mistakes_json = json.dumps(data["mistakes"])
+        practice.analysis_json = json.dumps(data)
+        practice.accuracy_percent = result.accuracy_percent
+        practice.tempo_percent = result.tempo_percent
+        practice.duration_seconds = result.duration_seconds
         practice.status = "analyzed"
     except Exception as exc:  # keep the recording even if analysis fails
         practice.status = "failed"

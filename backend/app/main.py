@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import init_db
-from app.routers import sessions, students
+from app.routers import assignments, sessions, students
 
 
 @asynccontextmanager
@@ -24,6 +24,7 @@ app.add_middleware(
 
 app.include_router(students.router, prefix="/api")
 app.include_router(sessions.router, prefix="/api")
+app.include_router(assignments.router, prefix="/api")
 
 
 @app.get("/api/health")
