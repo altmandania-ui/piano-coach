@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/open-sans'
 import './index.css'
 import { BrowserRouter } from 'react-router'
-import App from './App.tsx'
-import { AuthProvider } from './auth.tsx'
+import App from './app/App.tsx'
+import { AuthProvider } from './features/auth/AuthProvider.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,0 +1,6 @@
+/* ---------- account ---------- */
+.account { display: grid; gap: 2px; }
+.account-name { font-size: var(--t-xl); font-weight: 800; }
+.account [dir='ltr'] { text-align: right; }
+.account .family-code { color: var(--muted); margin-block-start: var(--s-3); }
+.account .family-code strong { color: var(--cover); background: var(--cover-soft); }

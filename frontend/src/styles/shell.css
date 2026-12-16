@@ -1,0 +1,50 @@
+/* ---------- shell ---------- */
+.app { max-inline-size: calc(760px + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad) calc(var(--s-6) + env(safe-area-inset-bottom)); }
+.splash { min-block-size: 100dvh; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-3) 0; margin-block-end: var(--s-5);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { inline-size: 34px; block-size: 34px; flex: none; }
+.brand-mark > rect { fill: var(--cover); }
+.brand-mark .keys rect { fill: #fff; }
+.brand-mark .sharps rect { fill: var(--cover); }
+.brand-name { font-weight: 800; font-size: var(--t-lg); color: var(--cover); letter-spacing: -0.015em; }
+
+/* Pills in the top bar on larger screens; a bottom tab bar with icons on phones (thumb reach). */
+.main-nav { display: flex; gap: var(--s-1); padding: var(--s-1); background: var(--sheet); border-radius: 999px; box-shadow: var(--lift); }
+.main-nav a {
+  display: inline-flex; align-items: center; gap: var(--s-2); min-block-size: 44px; padding: 0 16px;
+  border-radius: 999px; color: var(--ink-soft); font-weight: 600; text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+.main-nav a:hover { color: var(--cover); background: var(--cover-tint); }
+.main-nav a.active { background: var(--cover); color: #fff; }
+.icon { inline-size: 22px; block-size: 22px; flex: none; }
+
+.page { display: grid; gap: var(--s-5); align-content: start; }
+.narrow-page { max-inline-size: 760px; margin: 0 auto; inline-size: 100%; }
+
+.panel {
+  background: var(--sheet);
+  border-radius: var(--radius-lg);
+  padding: var(--pad);
+  box-shadow: var(--lift);
+}
+
+.plain-list { margin: 0 0 var(--s-3); padding-inline-start: 20px; }
+
+.empty-state { padding: var(--s-7) var(--pad); text-align: center; border: 1.5px dashed var(--rule-strong); border-radius: var(--radius-lg); }
+.empty-state h2 { margin-block-end: 6px; }
+
+.back {
+  justify-self: start; display: inline-flex; align-items: center; min-block-size: 40px; padding: 0 4px;
+  color: var(--cover); font-weight: 600; text-decoration: none;
+}
+.back::before { content: '›'; margin-inline-end: 8px; font-size: 1.4em; line-height: 0; }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
