@@ -2,6 +2,11 @@ import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../features/auth/useAuth'
 import Pipo from '../ui/Pipo'
 import Icon, { type IconName } from '../ui/Icon'
+import pianoKeys from '../assets/figma/piano-keys.svg'
+import people from '../assets/figma/people.svg'
+
+/** Icons drawn in the Figma design are used as they are; the rest are the app's line icons. */
+const FIGMA_ICON: Partial<Record<IconName, string>> = { practice: pianoKeys, students: people, children: people }
 
 type NavItem = { to: string; label: string; icon: IconName }
 
@@ -24,7 +29,7 @@ export default function AppLayout() {
         <nav className="main-nav" aria-label="ניווט ראשי">
           {items.map((i) => (
             <NavLink key={i.to} to={i.to}>
-              <Icon name={i.icon} />
+              {FIGMA_ICON[i.icon] ? <img className="nav-img" src={FIGMA_ICON[i.icon]} alt="" /> : <Icon name={i.icon} />}
               <span>{i.label}</span>
             </NavLink>
           ))}
