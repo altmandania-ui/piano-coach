@@ -347,3 +347,57 @@ a.pipo-row:hover { filter: brightness(0.98); }
 .pipo-moods-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
 .pipo-moods-legend li { display: flex; align-items: center; gap: 6px; }
 .pipo-moods-legend b { color: var(--ink); }
+
+/* ---------- entry: Figma "Pipo / Welcome • כניסה" ---------- */
+.auth-page.entry-page { display: flex; flex-direction: column; background: #D8CEFF; overflow: hidden; }
+.entry-hero { position: relative; padding: 20px 24px 0; }
+.entry-top { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; }
+[dir='rtl'] .entry-top { flex-direction: row-reverse; }
+.entry-wordmark { display: block; }
+.entry-demo { padding: 7px 16px; border-radius: 16px; background: #EEE9FF; color: #52408D; font-size: 13px; line-height: 18px; font-weight: 600; }
+.entry-stage { position: relative; block-size: 282px; margin-inline: -24px; direction: ltr; }
+.entry-spotlight { position: absolute; inset-inline-start: 50%; inset-block-start: 2px; inline-size: 264px; block-size: 264px; margin-inline-start: -132px; border-radius: 50%; background: #EAE5FF; }
+.entry-shadow { position: absolute; inset-inline-start: 50%; inset-block-start: 250px; inline-size: 120px; block-size: 11px; margin-inline-start: -60px; border-radius: 6px; background: #7260AD; opacity: 0.23; filter: blur(3px); }
+.entry-pipo { position: absolute; inset-inline-start: 50%; inset-block-start: 1px; margin-inline-start: -108px; inline-size: 216px; }
+.entry-note { position: absolute; color: #52408D; font-family: 'Noto Music', 'Apple Symbols', 'Segoe UI Symbol', serif; line-height: 1; }
+.entry-note.is-a { inset-inline-start: calc(50% - 160px); inset-block-start: 62px; font-size: 42px; transform: rotate(-14deg); }
+.entry-note.is-b { inset-inline-start: calc(50% + 120px); inset-block-start: 128px; font-size: 52px; transform: rotate(13deg); }
+.entry-dot { position: absolute; border-radius: 50%; }
+.entry-dot.is-a { inset-inline-start: calc(50% - 139px); inset-block-start: 180px; inline-size: 12px; block-size: 12px; background: #FFAF54; }
+.entry-dot.is-b { inset-inline-start: calc(50% + 112px); inset-block-start: 48px; inline-size: 14px; block-size: 14px; background: var(--butter); }
+.entry-dot.is-c { inset-inline-start: calc(50% + 154px); inset-block-start: 91px; inline-size: 7px; block-size: 7px; background: #fff; }
+.entry-dot.is-d { inset-inline-start: calc(50% - 165px); inset-block-start: 136px; inline-size: 6px; block-size: 6px; background: #fff; }
+
+.entry-sheet {
+  flex: 1; position: relative; display: grid; align-content: start; gap: 14px;
+  margin-block-start: -4px; padding: 28px 22px 32px;
+  background: #FAF9FE; border-radius: 38px 38px 0 0;
+}
+.entry-sheet h1 { margin: 0; font-size: 32px; line-height: 44px; font-weight: 700; color: var(--ink); }
+.entry-sub { margin: -10px 0 4px; font-size: 16px; line-height: 24px; font-weight: 500; color: #635C74; }
+.entry-footnote { margin: 8px 0 0; text-align: center; font-size: 14px; line-height: 20px; color: #675F77; }
+.entry-sheet .auth-form { margin-block-start: 0; }
+
+.entry-roles { display: grid; gap: 14px; }
+.entry-role {
+  display: grid; grid-template-columns: 60px 1fr 40px; align-items: center; gap: 20px;
+  min-block-size: 104px; padding: 0 20px 0 15px; border: 0; border-radius: 26px;
+  font: inherit; text-align: start; color: var(--ink); cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+[dir='ltr'] .entry-role { padding: 0 15px 0 20px; }
+.entry-role.is-student { background: #D6C7FF; }
+.entry-role.is-parent { background: var(--mint); }
+.entry-role.is-teacher { background: #FFDF8C; }
+.entry-role:hover:not(:disabled) { filter: brightness(0.97); transform: translateY(-1px); }
+.entry-role:focus-visible { outline: 3px solid var(--cover); outline-offset: 3px; }
+.entry-role:disabled { opacity: 0.6; cursor: wait; }
+.entry-role-icon { display: grid; place-items: center; inline-size: 60px; block-size: 60px; border-radius: 21px; background: #fff; }
+.entry-role-icon img { display: block; }
+.entry-book { position: relative; display: block; inline-size: 27px; block-size: 21px; }
+.entry-book-note { position: absolute; left: 16px; top: 6px; } /* the drawing isn't mirrored in RTL */
+.entry-role-text { display: grid; gap: 4px; }
+.entry-role-text strong { font-size: 22px; line-height: 30px; font-weight: 700; }
+.entry-role-text small { font-size: 14px; line-height: 20px; font-weight: 500; color: #39324D; }
+.entry-role-go { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 20px; background: #fff; }
+[dir='rtl'] .entry-role-go img { transform: rotate(180deg); } /* the back chevron, turned around: "go" */
