@@ -94,3 +94,13 @@ def test_families_hear_only_their_own_recordings(client, teacher, tmp_path):
     assert client.get(f"/api/sessions/{take.id}/audio", headers=stranger).status_code == 404
     assert client.get(f"/api/students/{sid}/week", headers=stranger).status_code == 404
     assert client.get(f"/api/students/{sid}/week", headers=student_headers).json()["practice_days"] >= 1
+
+
+def test_week_returns_the_practice_goal_the_teacher_set(client, teacher):
+    student_headers, me = enrolled_student(client, teacher, "noa@example.com", "נועה")
+    sid = me["students"][0]["id"]
+    assert client.get(f"/api/students/{sid}/week", headers=student_headers).json()["practice_goal_days"] == 4
+    res = client.patch(f"/api/students/{sid}", headers=teacher, json={"practice_goal_days": 6})
+    assert res.status_code == 200 and res.json()["practice_goal_days"] == 6
+    assert client.get(f"/api/students/{sid}/week", headers=student_headers).json()["practice_goal_days"] == 6
+    assert client.patch(f"/api/students/{sid}", headers=teacher, json={"practice_goal_days": 8}).status_code == 422

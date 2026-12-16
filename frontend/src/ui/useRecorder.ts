@@ -13,6 +13,7 @@ type WakeLock = { release: () => Promise<void> }
 /** Microphone recording for long takes (a whole lesson): a timer, and the screen kept awake while recording. */
 export function useRecorder(onDone: (audio: Blob) => void) {
   const [recording, setRecording] = useState(false)
+  const [paused, setPaused] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const [stream, setStream] = useState<MediaStream | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -24,7 +25,7 @@ export function useRecorder(onDone: (audio: Blob) => void) {
 
   useEffect(() => () => {
     window.clearInterval(timer.current)
-    if (recorder.current?.state === 'recording') recorder.current.stop()
+    if (recorder.current && recorder.current.state !== 'inactive') recorder.current.stop()
     wake.current?.release().catch(() => {})
   }, [])
 
@@ -47,6 +48,7 @@ export function useRecorder(onDone: (audio: Blob) => void) {
       recorder.current = rec
       setStream(s)
       setSeconds(0)
+      setPaused(false)
       timer.current = window.setInterval(() => setSeconds((n) => n + 1), 1000)
       setRecording(true)
       const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<WakeLock> } }
@@ -62,9 +64,25 @@ export function useRecorder(onDone: (audio: Blob) => void) {
     wake.current?.release().catch(() => {})
     wake.current = null
     setRecording(false)
+    setPaused(false)
   }
 
-  return { recording, seconds, stream, error, start, stop }
+  /** Hold the take: the clock stops and nothing is recorded until `resume`. */
+  function pause() {
+    if (recorder.current?.state !== 'recording') return
+    recorder.current.pause()
+    window.clearInterval(timer.current)
+    setPaused(true)
+  }
+
+  function resume() {
+    if (recorder.current?.state !== 'paused') return
+    recorder.current.resume()
+    timer.current = window.setInterval(() => setSeconds((n) => n + 1), 1000)
+    setPaused(false)
+  }
+
+  return { recording, paused, seconds, stream, error, start, stop, pause, resume }
 }
 
 export const formatDuration = (s: number) =>

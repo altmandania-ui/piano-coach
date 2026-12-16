@@ -54,3 +54,9 @@ def test_teacher_address_with_map_links(client, teacher):
     seen = client.get("/api/studio/location", headers=student).json()
     assert seen["address"] == "הרצל 10, תל אביב" and seen["address_note"] == "קומה 2"
     assert client.put("/api/studio/location", headers=student, json={"address": "x"}).status_code == 403
+
+
+def test_location_names_the_teacher_for_every_role(client, teacher):
+    _, student, parent = family(client, teacher)
+    for headers in (teacher, student, parent):
+        assert client.get("/api/studio/location", headers=headers).json()["teacher_name"] == "המורה"

@@ -77,3 +77,42 @@ def test_program_items(client, teacher):
     done = client.patch(f"/api/program/{items[0]['id']}", headers=teacher, json={"status": "done"}).json()
     assert done["status"] == "done"
     assert client.patch(f"/api/program/{items[0]['id']}", headers=student, json={"status": "planned"}).status_code == 403
+
+
+def test_homework_hand_directions_and_due_date_round_trip(client, teacher):
+    sid, student, _ = setup_family(client, teacher)
+    task = client.post(f"/api/students/{sid}/homework", headers=teacher, json={
+        "title": "תיבות 1–4", "hand": "יד ימין", "directions": "לאט, עם מטרונום על 60",
+        "due_at": "2026-12-21T16:00:00"}).json()
+    assert (task["hand"], task["directions"], task["due_at"]) == (
+        "יד ימין", "לאט, עם מטרונום על 60", "2026-12-21T16:00:00")
+
+    task = client.patch(f"/api/homework/{task['id']}", headers=teacher, json={
+        "hand": "שתי ידיים", "directions": "ברצף, בלי לעצור", "due_at": "2026-12-28T17:30:00"}).json()
+    assert (task["hand"], task["directions"], task["due_at"]) == (
+        "שתי ידיים", "ברצף, בלי לעצור", "2026-12-28T17:30:00")
+    [listed] = client.get(f"/api/students/{sid}/homework", headers=student).json()
+    assert listed["hand"] == "שתי ידיים"
+    # Only the teacher sets the instructions.
+    assert client.patch(f"/api/homework/{task['id']}", headers=student, json={"hand": "יד שמאל"}).status_code == 403
+    assert client.post(f"/api/students/{sid}/homework", headers=teacher,
+                       json={"title": "x", "hand": "י" * 31}).status_code == 422
+
+
+def test_recording_can_be_linked_to_own_homework_only(client, teacher):
+    sid, student, _ = setup_family(client, teacher)
+    assignment = client.post("/api/students/assignments", headers=teacher,
+                             json={"student_id": sid, "piece_title": "סולם"}).json()
+    task = client.post(f"/api/students/{sid}/homework", headers=teacher,
+                       json={"title": "סולם", "assignment_id": assignment["id"]}).json()
+    other_sid = client.post("/api/students", json={"name": "דן"}, headers=teacher).json()["id"]
+    other_task = client.post(f"/api/students/{other_sid}/homework", headers=teacher, json={"title": "x"}).json()
+
+    audio = {"audio": ("take.webm", b"not audio", "audio/webm")}
+    res = client.post("/api/sessions", headers=student, files=audio,
+                      data={"student_id": str(sid), "homework_id": str(other_task["id"])})
+    assert res.status_code == 404
+    rec = client.post("/api/sessions", headers=student, files=audio,
+                      data={"student_id": str(sid), "homework_id": str(task["id"])}).json()
+    # The homework's piece is taken when no assignment is given.
+    assert (rec["homework_id"], rec["assignment_id"]) == (task["id"], assignment["id"])
