@@ -3,6 +3,7 @@ import { api, parseAnalysis, type Assignment, type HomeworkTask, type PracticeSe
 import HomeworkList from '../components/HomeworkList'
 import { useAuth } from '../useAuth'
 import AnalysisView from '../components/AnalysisView'
+import LiveStaff from '../components/LiveStaff'
 
 function micError(e: unknown): string {
   const name = e instanceof DOMException ? e.name : ''
@@ -28,6 +29,7 @@ export default function StudentPractice() {
   const [error, setError] = useState<string | null>(null)
   const [homework, setHomework] = useState<HomeworkTask[]>([])
   const [drillNote, setDrillNote] = useState<string | null>(null)
+  const [stream, setStream] = useState<MediaStream | null>(null)
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<number | undefined>(undefined)
 
@@ -60,9 +62,11 @@ export default function StudentPractice() {
         setBlob(b)
         setAudioUrl(URL.createObjectURL(b))
         stream.getTracks().forEach((t) => t.stop())
+        setStream(null)
       }
       rec.start()
       recorder.current = rec
+      setStream(stream)
       setSeconds(0)
       timer.current = window.setInterval(() => setSeconds((s) => s + 1), 1000)
       setRecording(true)
@@ -117,18 +121,21 @@ export default function StudentPractice() {
 
   return (
     <div className="practice">
-      <section className="panel setup">
-        <h2>שלום {user?.name}</h2>
-        {openHomework.length > 0 && (
-          <div className="today">
-            <h3>מה מתרגלים היום</h3>
-            <HomeworkList tasks={openHomework} onRep={rep} />
-          </div>
-        )}
+      <h2 className="greeting">שלום {user?.name}</h2>
+
+      {openHomework.length > 0 && (
+        <section className="panel today">
+          <h3>מה מתרגלים היום</h3>
+          <HomeworkList tasks={openHomework} onRep={rep} />
+        </section>
+      )}
+
+      <section className={`stand ${recording ? 'is-live' : ''}`} aria-labelledby="stand-title">
+        <h3 id="stand-title" className="stand-title">הקלטת תרגול</h3>
         {studentId && (
           <label className="field">
-            <span>מה מתרגלים?</span>
-            <select value={assignmentId ?? ''} onChange={(e) => setAssignmentId(Number(e.target.value) || null)}>
+            <span>מה מנגנים?</span>
+            <select value={assignmentId ?? ''} onChange={(e) => setAssignmentId(Number(e.target.value) || null)} disabled={recording}>
               <option value="">תרגול חופשי</option>
               {assignments.map((a) => <option key={a.id} value={a.id}>{a.piece_title}</option>)}
             </select>
@@ -140,41 +147,44 @@ export default function StudentPractice() {
             {assignment.notes}
           </blockquote>
         )}
-      </section>
 
-      <section className="recorder" aria-live="polite">
-        <button
-          className={`record-btn ${recording ? 'is-recording' : ''}`}
-          onClick={recording ? stop : start}
-          disabled={!studentId || sending}
-          aria-label={recording ? 'עצירת ההקלטה' : 'התחלת הקלטה'}
-        >
-          <span className="record-icon" aria-hidden="true" />
-        </button>
-        <p className="recorder-status">
-          {!studentId
-            ? 'החשבון לא מקושר לתלמיד/ה'
-            : recording
-              ? <>מקליט <span className="timer">{formatTime(seconds)}</span></>
-              : blob
-                ? 'אפשר להאזין לפני השליחה'
-                : 'לחצו כדי להתחיל להקליט'}
-        </p>
-        {!recording && studentId && !blob && !result && (
-          <p className="hint">הניחו את הטלפון ליד הפסנתר ונגנו מההתחלה.</p>
-        )}
-
-        {audioUrl && !recording && blob && (
-          <div className="review">
-            <audio controls src={audioUrl} />
-            <div className="review-actions">
-              <button className="btn primary" onClick={send} disabled={sending}>
-                {sending ? 'מנתח את הנגינה…' : 'שליחה למורה'}
-              </button>
-              <button className="btn ghost" onClick={start} disabled={sending}>הקלטה מחדש</button>
-            </div>
+        <div className="recorder" aria-live="polite">
+          <div className="record-stage">
+            <LiveStaff stream={stream} />
+            <button
+              className={`record-btn ${recording ? 'is-recording' : ''}`}
+              onClick={recording ? stop : start}
+              disabled={!studentId || sending}
+              aria-label={recording ? 'עצירת ההקלטה' : 'התחלת הקלטה'}
+            >
+              <span className="record-icon" aria-hidden="true" />
+            </button>
           </div>
-        )}
+          <p className="recorder-status">
+            {!studentId
+              ? 'החשבון לא מקושר לתלמיד/ה'
+              : recording
+                ? <>מקליט <span className="timer">{formatTime(seconds)}</span></>
+                : blob
+                  ? 'אפשר להאזין לפני השליחה'
+                  : 'לחצו כדי להתחיל להקליט'}
+          </p>
+          {!recording && studentId && !blob && !result && (
+            <p className="hint">הניחו את הטלפון ליד הפסנתר ונגנו מההתחלה.</p>
+          )}
+
+          {audioUrl && !recording && blob && (
+            <div className="review">
+              <audio controls src={audioUrl} />
+              <div className="review-actions">
+                <button className="btn primary" onClick={send} disabled={sending}>
+                  {sending ? 'מנתח את הנגינה…' : 'שליחה למורה'}
+                </button>
+                <button className="btn ghost" onClick={start} disabled={sending}>הקלטה מחדש</button>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {error && <p className="error" role="alert">{error}</p>}

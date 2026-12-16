@@ -80,7 +80,7 @@ export default function ProgramTab({ studentId, canEdit }: { studentId: number; 
                 ) : (
                   <span className={`status-chip ${i.status}`}>{STATUS[i.status]}</span>
                 )}
-                {canEdit && <button className="link-btn danger-text" onClick={() => remove(i)} aria-label={`מחיקת ${i.title}`}>מחיקה</button>}
+                {canEdit && <button className="link-btn danger-text" onClick={() => remove(i)} aria-label={`מחיקה: ${i.title}`}>מחיקה</button>}
               </li>
             ))}
           </ul>
