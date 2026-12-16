@@ -29,11 +29,13 @@ class Score:
         return len(self.bar_starts) - 1
 
 
-NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+NOTE_NAMES = ["דו", "דו#", "רה", "רה#", "מי", "פה", "פה#", "סול", "סול#", "לה", "לה#", "סי"]
+LETTER_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 
 def note_name(pitch: int) -> str:
-    return f"{NOTE_NAMES[pitch % 12]}{pitch // 12 - 1}"
+    """60 -> 'דו (C4)': solfège as taught in Israel, plus the letter name with its octave."""
+    return f"{NOTE_NAMES[pitch % 12]} ({LETTER_NAMES[pitch % 12]}{pitch // 12 - 1})"
 
 
 def load_score(path: Path) -> Score:
@@ -83,7 +85,7 @@ def load_score(path: Path) -> Score:
             if start is not None and tick > start:
                 raw.append((msg.note, start, tick))
     if not raw:
-        raise ValueError("The MIDI file contains no notes")
+        raise ValueError("בקובץ ה-MIDI אין תווים")
 
     raw.sort(key=lambda n: (n[1], n[0]))
     last_tick = max(end for _, _, end in raw)

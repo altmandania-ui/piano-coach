@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, parseAnalysis, type Assignment, type PracticeSession, type Student, type StudentReport } from '../api'
 import AnalysisView from '../components/AnalysisView'
 
+const STATUS_LABEL: Record<PracticeSession['status'], string> = { analyzed: 'נותח', failed: 'הניתוח נכשל', pending: 'בניתוח' }
+
 export default function TeacherDashboard() {
   const [students, setStudents] = useState<Student[]>([])
   const [selected, setSelected] = useState<Student | null>(null)
@@ -32,7 +34,9 @@ export default function TeacherDashboard() {
 
   function selectStudent(s: Student) {
     setSelected(s)
+    setReport(null)
     loadStudent(s)
+    window.scrollTo({ top: 0 })
   }
 
   async function addStudent(e: React.FormEvent) {
@@ -70,92 +74,110 @@ export default function TeacherDashboard() {
     }
   }
 
-  const pieceTitleOf = (id: number | null) => assignments.find((a) => a.id === id)?.piece_title ?? 'Free practice'
+  const pieceTitleOf = (id: number | null) => assignments.find((a) => a.id === id)?.piece_title ?? 'תרגול חופשי'
 
   return (
-    <div className="columns">
-      <section>
-        <h2>Students</h2>
-        <ul className="list">
+    <div className={`teacher ${selected ? 'has-selection' : ''}`}>
+      <aside className="roster">
+        <h2>התלמידים שלי</h2>
+        {students.length === 0 && <p className="muted">עוד אין תלמידים. הוסיפו את התלמיד/ה הראשון/ה.</p>}
+        <ul className="roster-list">
           {students.map((s) => (
             <li key={s.id}>
-              <button className={selected?.id === s.id ? 'active' : ''} onClick={() => selectStudent(s)}>
+              <button aria-current={selected?.id === s.id} onClick={() => selectStudent(s)}>
+                <span className="avatar" aria-hidden="true">{s.name.trim().charAt(0)}</span>
                 {s.name}
               </button>
             </li>
           ))}
         </ul>
-        <form onSubmit={addStudent} className="row">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New student name" aria-label="New student name" />
-          <button type="submit">Add</button>
+        <form onSubmit={addStudent} className="inline-form">
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="שם התלמיד/ה" aria-label="שם תלמיד/ה חדש/ה" />
+          <button type="submit" className="btn">הוספה</button>
         </form>
-      </section>
+      </aside>
 
-      <section>
+      <section className="detail">
         {error && <p className="error" role="alert">{error}</p>}
         {!selected ? (
-          <h2>Choose a student</h2>
+          <div className="empty-state">
+            <h2>בחרו תלמיד/ה</h2>
+            <p className="muted">כאן יופיעו התרגילים, ההקלטות והסיכום של כל תלמיד/ה.</p>
+          </div>
         ) : (
           <>
-            <h2>{selected.name}</h2>
+            <button className="back" onClick={() => setSelected(null)}>חזרה לרשימה</button>
+            <h2 className="student-name">{selected.name}</h2>
 
-            {report && (
-              <div className="card">
-                <h3>Summary</h3>
+            {report && report.total_recordings > 0 && (
+              <section className="panel summary">
+                <h3>סיכום למורה</h3>
                 <p className="muted">
-                  {report.total_recordings} recordings · {report.total_practice_minutes} minutes of practice
+                  {report.total_recordings} הקלטות, {report.total_practice_minutes} דקות נגינה
                 </p>
                 {report.pieces.map((p) => (
                   <div key={p.assignment_id ?? 'free'} className="piece-report">
-                    <strong>{p.piece_title}</strong> · {p.recordings} recordings
+                    <h4>{p.piece_title}</h4>
                     {p.accuracy_trend.length > 0 && (
-                      <div className="muted">Notes correct per take: {p.accuracy_trend.map((v) => `${Math.round(v)}%`).join(' → ')}</div>
+                      <div className="trend" aria-label={`תווים נכונים לפי הקלטה: ${p.accuracy_trend.map((v) => `${Math.round(v)}%`).join(', ')}`}>
+                        {p.accuracy_trend.map((v, i) => (
+                          <span key={i} className="trend-bar" style={{ blockSize: `${Math.max(8, v)}%` }} title={`${Math.round(v)}%`} />
+                        ))}
+                        <span className="trend-label">{Math.round(p.accuracy_trend.at(-1)!)}% בהקלטה האחרונה</span>
+                      </div>
                     )}
                     {p.recurring_problem_bars.length > 0 && (
-                      <div>Keeps going wrong in bars: <strong>{p.recurring_problem_bars.join(', ')}</strong></div>
+                      <p className="recurring">חוזר על עצמו בתיבות {p.recurring_problem_bars.join(', ')}</p>
                     )}
                     {p.latest_suggestions.length > 0 && (
-                      <ul>{p.latest_suggestions.map((t, i) => <li key={i}>{t}</li>)}</ul>
+                      <ul className="tips-list">{p.latest_suggestions.map((t, i) => <li key={i}>{t}</li>)}</ul>
                     )}
                   </div>
                 ))}
-              </div>
+              </section>
             )}
 
-            <h3>Assignments</h3>
-            {assignments.length === 0 && <p className="muted">No assignments yet.</p>}
-            {assignments.map((a) => (
-              <div key={a.id} className="card assignment">
-                <div>
-                  <strong>{a.piece_title}</strong>
-                  {a.notes && <div className="muted">{a.notes}</div>}
-                </div>
-                <label className="file">
-                  {a.reference_midi_path ? '✓ Score attached (replace)' : 'Attach score (MIDI)'}
-                  <input type="file" accept=".mid,.midi,audio/midi" onChange={(e) => attachScore(a, e.target.files?.[0])} />
-                </label>
-              </div>
-            ))}
-            <form onSubmit={addAssignment} className="row">
-              <input value={pieceTitle} onChange={(e) => setPieceTitle(e.target.value)} placeholder="Piece" aria-label="Piece" />
-              <input value={pieceNotes} onChange={(e) => setPieceNotes(e.target.value)} placeholder="Instructions (optional)" aria-label="Instructions" />
-              <button type="submit">Add assignment</button>
-            </form>
+            <section className="panel">
+              <h3>תרגילים</h3>
+              {assignments.length === 0 && <p className="muted">עוד אין תרגילים. הוסיפו יצירה וצרפו את התווים שלה כקובץ MIDI.</p>}
+              <ul className="assignments">
+                {assignments.map((a) => (
+                  <li key={a.id}>
+                    <div>
+                      <strong>{a.piece_title}</strong>
+                      {a.notes && <p className="muted">{a.notes}</p>}
+                    </div>
+                    <label className={`file ${a.reference_midi_path ? 'attached' : ''}`}>
+                      {a.reference_midi_path ? 'התווים צורפו (החלפה)' : 'צירוף תווים (MIDI)'}
+                      <input type="file" accept=".mid,.midi,audio/midi" onChange={(e) => attachScore(a, e.target.files?.[0])} />
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={addAssignment} className="stack-form">
+                <input value={pieceTitle} onChange={(e) => setPieceTitle(e.target.value)} placeholder="שם היצירה" aria-label="שם היצירה" />
+                <input value={pieceNotes} onChange={(e) => setPieceNotes(e.target.value)} placeholder="הנחיות לתלמיד/ה (לא חובה)" aria-label="הנחיות" />
+                <button type="submit" className="btn">הוספת תרגיל</button>
+              </form>
+            </section>
 
-            <h3>Recordings</h3>
-            {sessions.length === 0 && <p className="muted">No recordings yet.</p>}
-            {sessions.map((s) => {
-              const analysis = parseAnalysis(s)
-              return (
-                <article key={s.id} className="card">
-                  <header>
-                    {new Date(s.created_at).toLocaleString()} · {pieceTitleOf(s.assignment_id)} ·{' '}
-                    <span className={`badge ${s.status}`}>{s.status}</span>
-                  </header>
-                  {analysis ? <AnalysisView analysis={analysis} /> : <p>{s.summary}</p>}
-                </article>
-              )
-            })}
+            <section className="panel">
+              <h3>הקלטות</h3>
+              {sessions.length === 0 && <p className="muted">עוד אין הקלטות. ההקלטות שהתלמיד/ה שולח/ת יופיעו כאן.</p>}
+              {sessions.map((s) => {
+                const analysis = parseAnalysis(s)
+                return (
+                  <article key={s.id} className="recording">
+                    <header>
+                      <strong>{pieceTitleOf(s.assignment_id)}</strong>
+                      <time>{new Date(s.created_at).toLocaleString('he-IL', { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                      {s.status !== 'analyzed' && <span className={`status ${s.status}`}>{STATUS_LABEL[s.status]}</span>}
+                    </header>
+                    {analysis ? <AnalysisView analysis={analysis} /> : <p>{s.summary}</p>}
+                  </article>
+                )
+              })}
+            </section>
           </>
         )}
       </section>

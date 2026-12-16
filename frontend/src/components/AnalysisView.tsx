@@ -1,42 +1,59 @@
 import type { Analysis } from '../api'
+import BarMap from './BarMap'
 
 const KIND_LABEL: Record<string, string> = {
-  missed_or_wrong_note: 'Notes',
-  bar_mismatch: 'Notes',
-  hesitation: 'Hesitation',
-  rushing: 'Rushing',
+  missed_or_wrong_note: 'תווים',
+  bar_mismatch: 'תווים',
+  hesitation: 'האטה',
+  rushing: 'מהירות',
 }
 
 export default function AnalysisView({ analysis }: { analysis: Analysis }) {
+  const hasScore = analysis.accuracy_percent !== null
   return (
     <div className="analysis">
-      <p>{analysis.summary}</p>
-      {(analysis.accuracy_percent !== null || analysis.tempo_percent !== null) && (
-        <div className="stats">
-          {analysis.accuracy_percent !== null && (
-            <div><strong>{Math.round(analysis.accuracy_percent)}%</strong><span>notes</span></div>
-          )}
+      <p className="analysis-summary">{analysis.summary}</p>
+
+      {hasScore && (
+        <dl className="stats">
+          <div>
+            <dt>תווים נכונים</dt>
+            <dd>{Math.round(analysis.accuracy_percent!)}%</dd>
+          </div>
           {analysis.tempo_percent !== null && (
-            <div><strong>{Math.round(analysis.tempo_percent)}%</strong><span>tempo</span></div>
+            <div>
+              <dt>מהקצב הכתוב</dt>
+              <dd>{Math.round(analysis.tempo_percent)}%</dd>
+            </div>
           )}
-          <div><strong>{analysis.duration_seconds}s</strong><span>length</span></div>
-        </div>
+          <div>
+            <dt>אורך ההקלטה</dt>
+            <dd>{Math.round(analysis.duration_seconds)} שנ׳</dd>
+          </div>
+        </dl>
       )}
+
+      {analysis.bar_count ? <BarMap barCount={analysis.bar_count} mistakes={analysis.mistakes} /> : null}
+
       {analysis.mistakes.length > 0 && (
-        <table className="mistakes">
-          <thead><tr><th>Bar</th><th>Type</th><th>Detail</th></tr></thead>
-          <tbody>
-            {analysis.mistakes.map((m, i) => (
-              <tr key={i}><td>{m.bar ?? '–'}</td><td>{KIND_LABEL[m.kind] ?? m.kind}</td><td>{m.detail}</td></tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="mistakes">
+          {analysis.mistakes.map((m, i) => (
+            <li key={i}>
+              <span className="bar-tag">{m.bar ? `תיבה ${m.bar}` : 'כללי'}</span>
+              <span className="mistake-kind">{KIND_LABEL[m.kind] ?? m.kind}</span>
+              <span className="mistake-detail">{m.detail}</span>
+            </li>
+          ))}
+        </ul>
       )}
+
       {analysis.practice_suggestions.length > 0 && (
-        <>
-          <h4>What to practise</h4>
-          <ul>{analysis.practice_suggestions.map((t, i) => <li key={i}>{t}</li>)}</ul>
-        </>
+        <div className="tips">
+          <h4>מה לתרגל</h4>
+          <ul>
+            {analysis.practice_suggestions.map((t, i) => <li key={i}>{t}</li>)}
+          </ul>
+        </div>
       )}
     </div>
   )

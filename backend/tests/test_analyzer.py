@@ -22,6 +22,7 @@ def test_correct_take_has_no_mistakes(tmp_path):
     assert result.accuracy_percent >= 95, result
     assert 90 <= result.tempo_percent <= 110, result
     assert result.mistakes == [], result.mistakes
+    assert result.bar_count == 4
 
 
 def test_wrong_notes_are_flagged_in_the_right_bar(tmp_path):
@@ -39,7 +40,7 @@ def test_hesitation_is_flagged(tmp_path):
     midi = write_midi(tmp_path / "piece.mid")
     result = analyze_recording(synthesize(tmp_path / "take.wav", bar_stretch={2: 2.0}), midi)
     assert "hesitation" in kinds_in_bar(result, 2), result.mistakes
-    assert any("bar 2" in tip for tip in result.practice_suggestions), result.practice_suggestions
+    assert any("תיבה 2" in tip for tip in result.practice_suggestions), result.practice_suggestions
 
 
 def test_slow_take_reports_tempo(tmp_path):
@@ -52,4 +53,4 @@ def test_slow_take_reports_tempo(tmp_path):
 def test_without_score_gives_basic_summary(tmp_path):
     result = analyze_recording(synthesize(tmp_path / "take.wav"))
     assert result.accuracy_percent is None
-    assert "No reference score" in result.summary
+    assert "לא צורף תו" in result.summary

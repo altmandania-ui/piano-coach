@@ -23,12 +23,12 @@ async def upload_recording(
 ):
     """The student app uploads a recording; we store it and analyse it against the score."""
     if not session.get(Student, student_id):
-        raise HTTPException(404, "Student not found")
+        raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
     reference: Path | None = None
     if assignment_id is not None:
         assignment = session.get(Assignment, assignment_id)
         if not assignment or assignment.student_id != student_id:
-            raise HTTPException(404, "Assignment not found for this student")
+            raise HTTPException(404, "התרגיל לא נמצא אצל התלמיד/ה הזה/ו")
         if assignment.reference_midi_path:
             reference = Path(assignment.reference_midi_path)
 
@@ -50,7 +50,7 @@ async def upload_recording(
         practice.status = "analyzed"
     except Exception as exc:  # keep the recording even if analysis fails
         practice.status = "failed"
-        practice.summary = f"Analysis failed: {exc}"
+        practice.summary = f"הניתוח נכשל: {exc}"
 
     session.add(practice)
     session.commit()

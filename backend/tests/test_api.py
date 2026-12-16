@@ -36,7 +36,7 @@ def test_recording_without_score(client, tmp_path):
                       files={"audio": ("take.wav", wav, "audio/wav")})
     assert res.status_code == 201
     assert res.json()["status"] == "analyzed"
-    assert "No reference score" in res.json()["summary"]
+    assert "לא צורף תו" in res.json()["summary"]
 
 
 def test_full_flow_teacher_report(client, tmp_path):

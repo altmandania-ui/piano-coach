@@ -13,6 +13,7 @@ export type Mistake = { kind: string; bar: number | null; detail: string }
 export type Analysis = {
   summary: string
   duration_seconds: number
+  bar_count: number | null
   accuracy_percent: number | null
   tempo_percent: number | null
   problem_bars: number[]
@@ -55,10 +56,15 @@ export function parseAnalysis(s: PracticeSession): Analysis | null {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, init)
+  let res: Response
+  try {
+    res = await fetch(`/api${path}`, init)
+  } catch {
+    throw new Error('אין חיבור לשרת. בדקו שהשרת פועל ונסו שוב.')
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new Error(body?.detail ?? `Request failed (${res.status})`)
+    throw new Error(typeof body?.detail === 'string' ? body.detail : `השרת החזיר שגיאה (${res.status}). נסו שוב.`)
   }
   return res.json() as Promise<T>
 }
