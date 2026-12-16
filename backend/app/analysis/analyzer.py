@@ -59,6 +59,9 @@ class AnalysisResult:
     mistakes: list[Mistake] = field(default_factory=list)
     practice_suggestions: list[str] = field(default_factory=list)
     partial: bool = False  # the take stopped well before the end of the piece
+    score_bpm: float | None = None  # the tempo written in the score
+    avg_bpm: float | None = None  # the student's average tempo (estimated from the audio when there's no score)
+    bar_bpm: list[float] = field(default_factory=list)  # the student's tempo in each bar, in bar order
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -89,6 +92,7 @@ def _analyze_without_score(y: np.ndarray, duration: float) -> AnalysisResult:
         ),
         duration_seconds=round(duration, 1),
         practice_suggestions=["בקשו מהמורה לצרף את התווים (קובץ MIDI) לתרגיל."],
+        avg_bpm=float(round(bpm)) if bpm > 0 else None,
     )
 
 
@@ -117,6 +121,7 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
             duration_seconds=round(duration, 1),
             practice_suggestions=["הקליטו את היצירה כולה, מההתחלה ועד הסוף."],
             partial=True,
+            score_bpm=round(float(score.tempo_bpm), 1),
         )
     n_ref = int(np.ceil(score.duration / FRAME_SEC)) + 1
     ref = _score_chroma(score, n_ref)
@@ -181,6 +186,10 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
             bar_problems[b] = bar_problems.get(b, 0) + 1
     overall_ratio = (played_starts[-1] - played_starts[0]) / score.duration
     tempo_percent = 100 / overall_ratio if overall_ratio > 0 else None
+    score_bpm = round(float(score.tempo_bpm), 1)
+    # A bar that took twice as long as written was played at half the written tempo.
+    bar_bpm = [float(round(score_bpm / r)) if r > 0 else 0.0 for r in ratios]
+    avg_bpm = float(round(score_bpm * tempo_percent / 100)) if tempo_percent else None
 
     # 3. Bars whose harmony matched badly, not already explained by missed notes.
     for b in range(1, score.bar_count + 1):
@@ -202,6 +211,9 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
         problem_bars=sorted(problem_bars),
         mistakes=mistakes,
         practice_suggestions=_suggestions(mistakes, problem_bars, tempo_percent, score.tempo_bpm),
+        score_bpm=score_bpm,
+        avg_bpm=avg_bpm,
+        bar_bpm=bar_bpm,
     )
 
 

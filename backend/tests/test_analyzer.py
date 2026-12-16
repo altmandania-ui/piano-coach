@@ -63,3 +63,30 @@ def test_partial_take_is_not_analysed_as_mistakes(tmp_path):
     assert result.mistakes == []
     assert result.accuracy_percent is None
     assert "חלק" in result.summary
+
+
+def test_bar_tempo_follows_the_take(tmp_path):
+    midi = write_midi(tmp_path / "piece.mid")
+    result = analyze_recording(synthesize(tmp_path / "take.wav", bpm=96, bar_stretch={2: 2.0}), midi)
+    assert result.score_bpm == 120
+    assert len(result.bar_bpm) == result.bar_count == 4
+    # 96 BPM, with bar 2 twice as long: the average falls below 96, and matches tempo_percent.
+    assert 60 <= result.avg_bpm < 96, result
+    assert abs(result.avg_bpm - 120 * result.tempo_percent / 100) <= 1
+    assert 84 <= max(result.bar_bpm) <= 108, result.bar_bpm
+    assert result.bar_bpm[1] < min(result.bar_bpm[0], result.bar_bpm[2], result.bar_bpm[3]), result.bar_bpm
+    assert result.to_dict()["bar_bpm"] == result.bar_bpm
+
+
+def test_correct_take_bar_tempo_is_near_the_score(tmp_path):
+    midi = write_midi(tmp_path / "piece.mid")
+    result = analyze_recording(synthesize(tmp_path / "take.wav"), midi)
+    assert len(result.bar_bpm) == result.bar_count
+    assert 108 <= result.avg_bpm <= 132, result
+    assert all(90 <= b <= 150 for b in result.bar_bpm), result.bar_bpm
+
+
+def test_without_score_estimates_bpm(tmp_path):
+    result = analyze_recording(synthesize(tmp_path / "take.wav"))
+    assert result.score_bpm is None and result.bar_bpm == []
+    assert result.avg_bpm and result.avg_bpm > 0

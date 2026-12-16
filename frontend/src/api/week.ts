@@ -14,6 +14,7 @@ export type BeforeAfter = {
 export type Week = {
   days: WeekDay[]
   practice_days: number
+  practice_goal_days?: number
   streak: number
   homework_open: number
   homework_reps_done: number

@@ -1,7 +1,38 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { api, parseAnalysis, type Student } from '../../api/client'
 import { todayApi, type Today } from '../../api/today'
-import PipoSays from '../../ui/PipoSays'
+import { weekApi } from '../../api/week'
+import { useAuth } from '../auth/useAuth'
+import { Feedback, SectionTitle, StudentRow, TeacherMessage } from '../../ui/pipo/Cards'
+import { PipoButton } from '../../ui/pipo/Controls'
+import { dayAndDate, dots, firstName, greeting, when } from '../../ui/pipo/format'
+
+type Practice = { done: number; goal: number }
+
+/** Practice days this week for each student, for "3 ימי תרגול מתוך 4". */
+function usePracticeDays(students: Student[]): Record<number, Practice> {
+  const [days, setDays] = useState<Record<number, Practice>>({})
+  useEffect(() => {
+    students.forEach((s) => weekApi.get(s.id)
+      .then((w) => setDays((d) => ({ ...d, [s.id]: { done: w.days.filter((x) => x.practised).length, goal: w.practice_goal_days ?? 4 } })))
+      .catch(() => undefined))
+  }, [students])
+  return days
+}
+
+/** The teacher's hint for the next lesson: the first suggestion from the student's latest recording. */
+function useNextLessonHint(studentId: number | null): string | null {
+  const [hint, setHint] = useState<string | null>(null)
+  useEffect(() => {
+    if (!studentId) return
+    api.listSessions(studentId).then((ss) => {
+      const a = ss[0] && parseAnalysis(ss[0])
+      setHint(a?.practice_suggestions[0] ?? a?.summary ?? null)
+    }).catch(() => setHint(null))
+  }, [studentId])
+  return hint
+}
 
 const STATUS: Record<string, string> = {
   done: 'התקיים',
@@ -27,31 +58,68 @@ function summary(t: Today): string {
   return parts.length === 1 ? `${last}.` : `${parts.slice(0, -1).join(', ')} ${and}${last}.`
 }
 
-/** The teacher's first screen: what's on today, what came in, and who needs a nudge. */
+/**
+ * The teacher's first screen, Figma "Teacher • 1 / היום שלי": the newest recording, my students with
+ * their practice days, a hint for the next lesson; then today's lessons and who needs a nudge.
+ */
 export default function TeacherToday() {
+  const { user } = useAuth()
   const [today, setToday] = useState<Today | null>(null)
+  const [students, setStudents] = useState<Student[]>([])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     todayApi.get().then(setToday).catch((e) => setError(e.message))
+    api.listStudents().then(setStudents).catch(() => undefined)
   }, [])
 
-  const date = today
-    ? new Date(`${today.date}T12:00:00`).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })
-    : ''
+  const practice = usePracticeDays(students)
+  const newest = today?.recent_recordings[0]
+  const focusId = newest?.student_id ?? students[0]?.id ?? null
+  const focus = students.find((s) => s.id === focusId)
+  const focusName = firstName(focus?.name ?? newest?.student_name)
+  const hint = useNextLessonHint(focusId)
 
   return (
-    <div className="page narrow-page today">
-      <header className="today-head">
-        <h1>היום</h1>
-        {date && <p className="muted">{date}</p>}
-      </header>
-      {today && <PipoSays>{summary(today)}</PipoSays>}
+    <div className="pipo-screen today">
+      <div>
+        <p className="pipo-kicker">אזור המורה {'  /  '} {today ? dayAndDate(today.date) : ''}</p>
+        <h1 className="pipo-hello">{greeting()}, {firstName(user?.name)}</h1>
+      </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {!today && !error && <p className="muted" aria-busy="true">טוען…</p>}
+      {!today && !error && <p className="pipo-empty" aria-busy="true">טוען…</p>}
 
       {today && (
         <>
+          {newest ? (
+            <Link className="pipo-card-link" to={`/report/${newest.session_id}?view=teacher`}>
+              <TeacherMessage tone="lilac" pose="welcome" eyebrow={`הקלטה חדשה מ${firstName(newest.student_name)}`}
+                title={newest.piece_title} line={dots(when(newest.created_at), newest.accuracy_percent != null && `${Math.round(newest.accuracy_percent)}% דיוק`)} />
+            </Link>
+          ) : (
+            <TeacherMessage tone="lilac" pose="ready" eyebrow="היום" title="אין הקלטות חדשות" line={summary(today)} />
+          )}
+
+          {students.length > 0 && (
+            <>
+              <SectionTitle>התלמידים שלי</SectionTitle>
+              <div className="pipo-list">
+                {students.map((s) => (
+                  <StudentRow key={s.id} name={s.name} to={`/students/${s.id}/progress`}
+                    detail={practice[s.id] ? `${practice[s.id].done} ימי תרגול מתוך ${practice[s.id].goal}` : undefined} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {hint && focusName && <Feedback tone="note" title={`לקראת השיעור של ${focusName}`}><p>{hint}</p></Feedback>}
+          {focusId && (
+            <div className="pipo-actions">
+              <PipoButton variant="secondary" to={`/students/${focusId}/progress`}>להתקדמות של {focusName}</PipoButton>
+              <PipoButton to={`/students/${focusId}/tasks/new`}>משימה חדשה ל{focusName}</PipoButton>
+            </div>
+          )}
+
           <section className="today-block" aria-labelledby="t-lessons">
             <h2 id="t-lessons">שיעורים</h2>
             {today.lessons.length === 0 ? (

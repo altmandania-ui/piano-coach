@@ -267,8 +267,27 @@ def _past_lessons(weekday: int, hour: int, count: int, today: date) -> list[date
     return [last_dt - timedelta(weeks=count - 1 - i) for i in range(count)]
 
 
+HANDS = ("יד ימין", "יד שמאל", "שתי ידיים")
+
+
+def _homework_details(title: str) -> tuple[str | None, str]:
+    """The hand and the teacher's directions for a demo homework step, guessed from its title."""
+    hand = next((h for h in HANDS if h in title), None if "כרטיסיות" in title else "שתי ידיים")
+    if "כרטיסיות" in title:
+        directions = "חמש דקות ביום: אומרים את שם התו בקול לפני שהופכים את הכרטיסייה. תווים שקשים שמים בצד וחוזרים אליהם בסוף."
+    elif "סולם" in title or "ארפג" in title:
+        directions = "שימו לב לאצבוע: האגודל עובר מתחת בלי לקפוץ. כל התווים באותה עוצמה, ובלי למהר בירידה."
+    elif "לאט" in title:
+        directions = "נגנו לאט מאוד וספרו בקול. רק כשזה יוצא נקי שלוש פעמים ברצף, מעלים מעט את הקצב."
+    elif "מטרונום" in title or "בקצב" in title:
+        directions = "הפעילו מטרונום על הקצב שכתוב. אם נתקעים, לא עוצרים לתקן: ממשיכים עם הדופק וחוזרים לתיבה אחר כך."
+    else:
+        directions = "נגנו בריכוז ובלי למהר. עדיף מעט חזרות נקיות מהרבה חזרות מהירות. הקליטו חזרה אחת באפליקציה."
+    return hand, directions
+
+
 def _record(session: Session, student: Student, assignment: Assignment, piece: dict, take: Take,
-            now: datetime) -> None:
+            now: datetime, homework_id: int | None = None) -> None:
     from app.analysis.synth import synthesize  # dev-only helper that renders notes to piano-like audio
 
     path = storage.UPLOAD_DIR / DEMO_DIR_NAME / f"take-{student.id}-{take.days_ago}.wav"
@@ -277,7 +296,8 @@ def _record(session: Session, student: Student, assignment: Assignment, piece: d
     result = analyze_recording(path, Path(assignment.reference_midi_path))
     data = result.to_dict()
     session.add(PracticeSession(
-        student_id=student.id, assignment_id=assignment.id, audio_path=str(path), status="analyzed",
+        student_id=student.id, assignment_id=assignment.id, homework_id=homework_id, audio_path=str(path),
+        status="analyzed",
         summary=result.summary, mistakes_json=json.dumps(data["mistakes"]), analysis_json=json.dumps(data),
         accuracy_percent=result.accuracy_percent, tempo_percent=result.tempo_percent,
         duration_seconds=result.duration_seconds,
@@ -407,11 +427,20 @@ def build_demo(session: Session, now: datetime | None = None, with_recordings: b
         counts["past_lessons"] += len(lessons)
 
         done_lessons = [l for l in lessons if l.status == DONE]
+        tasks = []
         for i, (title, goal, done) in enumerate(spec.homework):
             # Older steps hang off earlier lessons, the newest ones off the latest lesson.
             lesson = done_lessons[max(0, len(done_lessons) - len(spec.homework) + i)] if done_lessons else None
-            session.add(HomeworkTask(student_id=student.id, lesson_id=lesson.id if lesson else None, title=title,
-                                     goal_reps=goal, done_reps=done, completed=done >= goal))
+            hand, directions = _homework_details(title)
+            # Due at the next weekly lesson after the one it was given in.
+            due = lesson.starts_at + timedelta(weeks=1) if lesson else datetime.combine(
+                today + timedelta(days=7), datetime.min.time()).replace(hour=16)
+            task = HomeworkTask(student_id=student.id, lesson_id=lesson.id if lesson else None, title=title,
+                                hand=hand, directions=directions, due_at=due,
+                                goal_reps=goal, done_reps=done, completed=done >= goal)
+            session.add(task)
+            tasks.append(task)
+        session.flush()
         counts["homework"] += len(spec.homework)
 
         for i, (title, kind, term, status) in enumerate(spec.programme):
@@ -427,9 +456,14 @@ def build_demo(session: Session, now: datetime | None = None, with_recordings: b
                                     reference_midi_path=str(demo_dir / midi_name))
             session.add(assignment)
             session.flush()
+            # The newest take was made while working on the first open homework step.
+            open_task = next((t for t in tasks if not t.completed), None)
+            if open_task:
+                open_task.assignment_id = assignment.id
             if with_recordings:
-                for take in spec.takes:
-                    _record(session, student, assignment, piece, take, now)
+                for k, take in enumerate(spec.takes):
+                    homework_id = open_task.id if open_task and k == len(spec.takes) - 1 else None
+                    _record(session, student, assignment, piece, take, now, homework_id)
                     counts["recordings"] += 1
                     print(f"  recording: {spec.name}, {take.days_ago} days ago", flush=True)
 

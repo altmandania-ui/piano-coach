@@ -1,0 +1,300 @@
+/* ---------- Pipo UI (Figma "Pipo • Recording", "Teaching & family", "Avatar") ----------
+   Loaded last. The first block retunes the shared tokens to the Figma palette, so screens that have no
+   Figma frame yet (payments, schedule, messages, programme) take on the same colours. The rest styles the
+   Pipo components in src/ui/pipo and the screens built from them. */
+
+:root {
+  --ink: #241F33;          /* text, primary buttons, session panel */
+  --ink-soft: #3A3450;
+  --muted: #625D73;        /* secondary text (5.6:1 on the page) */
+  --cover: #514098;        /* links, selected days, quiet button text */
+  --cover-deep: #514098;
+  --cover-soft: #EBE5FF;   /* secondary buttons, metrics, weekly goal */
+  --cover-tint: #F6F5FA;
+  --lilac: #CAB9FF;        /* the main message card, tempo bars */
+  --butter: #FFDC7B;       /* pause, step numbers, slow bars */
+  --mint: #BAECCE;         /* success, delivered, latest tempo */
+  --note: #FFF1C7;         /* family tip */
+  --paper: #F6F5FA;        /* page */
+  --sheet: #FFFFFF;        /* cards on the page */
+  --rule: #EBE5FF;
+  --rule-strong: #CAB9FF;
+  --good: #24654F;
+  --good-soft: #BAECCE;
+  --rec: #D83857;          /* the record button */
+  --track: #E6E0F2;        /* the record button's ring */
+  --target: #82729F;       /* dashed target tempo */
+  --divider: #A08AE1;
+
+  --radius-sm: 16px;
+  --radius-md: 24px;
+  --radius-lg: 28px;
+  --gap: 14px;
+}
+
+body { background: var(--paper); color: var(--ink); }
+a { color: var(--cover); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; }
+.btn.primary:hover:not(:disabled) { background: #3A3450; border-color: #3A3450; }
+.btn.ghost, .btn.secondary { background: var(--cover-soft); border-color: transparent; color: var(--cover); }
+.panel, .today-block, .checklist, .pieces-card, .lesson-card { border-radius: var(--radius-md); }
+.panel { border: 0; box-shadow: none; background: var(--sheet); }
+.main-nav { background: var(--cover-soft); }
+
+/* ---------- screen frame ---------- */
+.pipo-screen {
+  display: grid;
+  gap: var(--gap);
+  inline-size: 100%;
+  max-inline-size: 430px;
+  margin-inline: auto;
+  padding-inline: 22px;
+  padding-block: 8px 24px;
+  align-content: start;
+}
+.pipo-screen.is-centered { text-align: center; justify-items: center; }
+.pipo-screen > * { min-inline-size: 0; }
+.pipo-actions { display: grid; gap: var(--gap); margin-block-start: 12px; }
+.pipo-note { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--muted); }
+.pipo-note.is-center { text-align: center; }
+.pipo-empty { color: var(--muted); font-size: 15px; margin: 0; }
+.pipo-section-title { margin: 10px 0 0; font-size: 21px; line-height: 30px; font-weight: 700; }
+
+/* the greeting at the top of a role's home ("אזור המורה / יום רביעי, 16.12") */
+.pipo-kicker { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--muted); }
+.pipo-hello { margin: 0; font-size: 28px; line-height: 41px; font-weight: 700; }
+
+/* ---------- Pipo / Avatar ---------- */
+.pipo-avatar { display: inline-flex; align-items: flex-end; justify-content: center; flex: none; }
+.pipo-avatar img { display: block; inline-size: auto; max-inline-size: 100%; object-fit: contain; }
+@media (prefers-reduced-motion: no-preference) {
+  .pipo-avatar.is-hop img { animation: pipo-hop 2.4s ease-in-out 0.3s 1; }
+  .pipo-avatar.is-breathe img { animation: pipo-breathe 2.8s ease-in-out infinite; transform-origin: 50% 100%; }
+}
+@keyframes pipo-breathe { 50% { transform: scale(1.035); } }
+
+/* ---------- Pipo / Button ---------- */
+.pipo-btn {
+  display: flex; align-items: center; justify-content: center;
+  inline-size: 100%; min-block-size: 62px; padding: 0 24px;
+  border: 0; border-radius: 31px;
+  font: inherit; font-size: 17px; line-height: 25px; font-weight: 600; text-align: center; text-decoration: none;
+  cursor: pointer;
+}
+.pipo-btn.is-primary { background: var(--ink); color: #fff; }
+.pipo-btn.is-secondary { background: var(--cover-soft); color: var(--cover); }
+.pipo-btn.is-quiet { background: var(--sheet); color: var(--cover); }
+.pipo-btn.is-text { background: none; color: var(--cover); min-block-size: 48px; }
+.pipo-btn:hover:not(:disabled) { filter: brightness(0.96); }
+.pipo-btn.is-primary:hover:not(:disabled) { background: #3A3450; filter: none; }
+.pipo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pipo-btn:focus-visible { outline: 3px solid var(--cover); outline-offset: 3px; }
+
+/* ---------- Pipo / Back + Header ---------- */
+.pipo-back {
+  display: inline-grid; place-items: center; flex: none;
+  inline-size: 48px; block-size: 48px; padding: 0;
+  background: #fff; border: 1px solid var(--cover-soft); border-radius: 24px; cursor: pointer;
+}
+.pipo-back img { display: block; }
+[dir='ltr'] .pipo-back:not(.is-forward) img, [dir='rtl'] .pipo-back.is-forward img { transform: scaleX(-1); }
+.pipo-header { position: relative; display: flex; align-items: center; justify-content: center; min-block-size: 48px; margin-block: 4px 10px; }
+.pipo-header h1 { margin: 0; padding-inline: 56px; font-size: 20px; line-height: 29px; font-weight: 500; text-align: center; }
+.pipo-header .pipo-back { position: absolute; inset-inline-start: 0; inset-block-start: 0; }
+
+/* ---------- surfaces ---------- */
+.tone-lilac { background: var(--lilac); }
+.tone-soft { background: var(--cover-soft); }
+.tone-butter { background: var(--butter); }
+.tone-mint { background: var(--mint); }
+.tone-note { background: var(--note); }
+.tone-white { background: #fff; }
+.tone-grey { background: var(--paper); }
+
+/* ---------- Pipo / Teacher message ---------- */
+.pipo-message {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px;
+  min-block-size: 164px; padding: 16px 22px 16px 10px; border-radius: 28px;
+}
+[dir='ltr'] .pipo-message { padding: 16px 10px 16px 22px; }
+.pipo-message-text { display: grid; gap: 6px; align-content: center; }
+.pipo-eyebrow { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--cover); }
+.pipo-message h2 { margin: 0; font-size: 27px; line-height: 39px; font-weight: 700; }
+.pipo-message-line { margin: 8px 0 0; font-size: 15px; line-height: 22px; font-weight: 500; }
+
+/* ---------- Pipo / Instruction ---------- */
+.pipo-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pipo-instruction { display: flex; align-items: center; gap: 15px; min-block-size: 78px; padding: 12px 18px; background: #fff; border-radius: 18px; }
+.pipo-step { display: grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; border-radius: 24px; background: var(--butter); font-size: 18px; font-weight: 700; }
+.pipo-row-text { display: grid; gap: 2px; min-inline-size: 0; }
+.pipo-row-text strong { font-size: 17px; line-height: 25px; font-weight: 600; }
+.pipo-row-text small { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
+
+/* ---------- Pipo / Privacy, Feedback, Family tip ---------- */
+.pipo-info { padding: 15px 20px 18px; background: #fff; border-radius: 24px; }
+.pipo-info h3 { margin: 0 0 6px; font-size: 16px; line-height: 23px; font-weight: 600; }
+.pipo-info-body { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--muted); }
+.pipo-info-body p, .pipo-feedback-body p { margin: 0; }
+.pipo-feedback { min-block-size: 134px; padding: 16px 22px 18px; border-radius: 23px; }
+.pipo-feedback h3 { margin: 0 0 10px; font-size: 19px; line-height: 28px; font-weight: 700; }
+.pipo-feedback-body { font-size: 16px; line-height: 23px; font-weight: 500; }
+.pipo-feedback.tone-note h3 { font-size: 18px; }
+.pipo-feedback.tone-note .pipo-feedback-body { font-size: 15px; line-height: 22px; }
+
+/* ---------- Pipo / Metric ---------- */
+.pipo-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.pipo-metric { display: grid; gap: 6px; align-content: start; min-block-size: 119px; padding: 15px 20px; border-radius: 22px; }
+.pipo-metric span { font-size: 15px; line-height: 22px; font-weight: 500; }
+.pipo-metric strong { font-size: 32px; line-height: 46px; font-weight: 700; text-align: end; justify-self: start; }
+[dir='rtl'] .pipo-metric strong { justify-self: start; text-align: right; }
+
+/* ---------- row cards: Recipient, Delivery, Practice log, Summary ---------- */
+.pipo-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-block-size: 76px; padding: 11px 21px; border-radius: 20px;
+  color: var(--ink); text-decoration: none;
+}
+.pipo-row.tone-mint { min-block-size: 91px; border-radius: 24px; }
+a.pipo-row:hover { filter: brightness(0.98); }
+.pipo-row-end { flex: none; min-inline-size: 85px; text-align: center; font-size: 15px; line-height: 22px; font-weight: 600; }
+.pipo-row-end.is-link { color: var(--cover); }
+.pipo-row-end.is-good { color: var(--good); font-weight: 700; }
+.pipo-row-end.is-strong { color: var(--cover); font-size: 16px; font-weight: 700; }
+.pipo-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+/* ---------- Pipo / Assignment field ---------- */
+.pipo-field { display: grid; gap: 3px; min-block-size: 83px; padding: 10px 21px 12px; background: #fff; border-radius: 24px; }
+.pipo-field > label, .pipo-field-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
+.pipo-field > strong { font-size: 19px; line-height: 28px; font-weight: 600; }
+.pipo-field input, .pipo-field select, .pipo-field textarea {
+  inline-size: 100%; padding: 0; border: 0; background: none; color: var(--ink);
+  font: inherit; font-size: 19px; line-height: 28px; font-weight: 600;
+}
+.pipo-field textarea { font-size: 16px; line-height: 23px; font-weight: 500; resize: vertical; min-block-size: 69px; }
+.pipo-field:focus-within { box-shadow: 0 0 0 3px var(--cover); }
+.pipo-field input:focus-visible, .pipo-field select:focus-visible, .pipo-field textarea:focus-visible { outline: none; }
+.pipo-inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pipo-inline input[type='number'] { inline-size: 4.5ch; }
+
+/* ---------- Pipo / Student ---------- */
+.pipo-student { display: flex; align-items: center; gap: 16px; min-block-size: 98px; padding: 14px 16px; background: #fff; border-radius: 24px; color: var(--ink); text-decoration: none; }
+.pipo-student .pipo-row-text { flex: 1; }
+.pipo-student .pipo-row-text strong { font-size: 19px; line-height: 28px; font-weight: 700; }
+.pipo-initial { display: grid; place-items: center; flex: none; inline-size: 58px; block-size: 58px; border-radius: 29px; background: var(--lilac); font-size: 24px; font-weight: 700; }
+
+/* ---------- Pipo / Homework ---------- */
+.pipo-homework { padding: 16px 22px 22px; background: var(--lilac); border-radius: 24px; }
+.pipo-homework-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pipo-homework h2 { margin: 0; font-size: 24px; line-height: 35px; font-weight: 700; }
+.pipo-homework-line { margin: 12px 0 0; font-size: 16px; line-height: 23px; font-weight: 600; }
+.pipo-homework hr { margin: 16px 0 18px; border: 0; border-block-start: 1px solid var(--divider); }
+.pipo-homework-directions { margin: 0; font-size: 15px; line-height: 22px; font-weight: 500; white-space: pre-line; }
+.pipo-pill { flex: none; display: inline-flex; align-items: center; min-block-size: 34px; padding: 0 16px; border-radius: 17px; font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* ---------- Pipo / Choice ---------- */
+.pipo-choices { display: flex; justify-content: center; gap: 31px; }
+.pipo-choice {
+  inline-size: 160px; min-block-size: 50px; padding: 0 10px;
+  background: #fff; border: 1.5px solid var(--lilac); border-radius: 16px; cursor: pointer;
+  font: inherit; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink);
+}
+.pipo-choice[aria-checked='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.pipo-choice:focus-visible { outline: 3px solid var(--cover); outline-offset: 3px; }
+
+/* ---------- Pipo / Recorder ---------- */
+.pipo-recorder-wrap { display: grid; justify-items: center; gap: 15px; margin-block: 22px 0; }
+.pipo-recorder {
+  position: relative; display: grid; place-items: center;
+  inline-size: 104px; block-size: 104px; padding: 0;
+  background: #fff; border: 2px solid var(--track); border-radius: 52px; cursor: pointer;
+}
+.pipo-recorder:disabled { cursor: default; }
+.pipo-recorder:focus-visible { outline: 3px solid var(--cover); outline-offset: 4px; }
+.pipo-rec-mark { display: block; background: var(--rec); transition: all 0.2s ease; }
+.pipo-recorder.is-start .pipo-rec-mark { inline-size: 72px; block-size: 72px; border-radius: 36px; }
+.pipo-recorder.is-stop .pipo-rec-mark { inline-size: 42px; block-size: 42px; border-radius: 9px; }
+.pipo-recorder-label { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+.pipo-wait { display: flex; align-items: center; gap: 6px; block-size: 54px; }
+.pipo-wait i { display: block; inline-size: 6px; border-radius: 3px; background: var(--cover); }
+.pipo-wait i:nth-child(1), .pipo-wait i:nth-child(5) { block-size: 16px; }
+.pipo-wait i:nth-child(2), .pipo-wait i:nth-child(4) { block-size: 34px; }
+.pipo-wait i:nth-child(3) { block-size: 54px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pipo-wait i { animation: pipo-wave 1.1s ease-in-out infinite; }
+  .pipo-wait i:nth-child(2) { animation-delay: 0.15s; }
+  .pipo-wait i:nth-child(3) { animation-delay: 0.3s; }
+  .pipo-wait i:nth-child(4) { animation-delay: 0.45s; }
+  .pipo-wait i:nth-child(5) { animation-delay: 0.6s; }
+}
+@keyframes pipo-wave { 50% { transform: scaleY(0.45); } }
+
+/* ---------- Pipo / Session + Audio level ---------- */
+.pipo-session { display: grid; justify-items: center; padding: 30px 22px 27px; background: var(--ink); border-radius: 28px; color: #fff; }
+.pipo-session-status { margin: 0; font-size: 16px; line-height: 23px; font-weight: 600; color: var(--mint); }
+.pipo-session-clock { margin: 20px 0 4px; font-size: 60px; line-height: 87px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pipo-level { display: flex; align-items: center; justify-content: space-between; inline-size: 100%; max-inline-size: 342px; block-size: 94px; }
+.pipo-level i { display: block; inline-size: 4px; min-block-size: 4px; border-radius: 2px; background: var(--lilac); transition: block-size 0.08s linear; }
+.pipo-level i.is-accent { background: var(--butter); }
+.pipo-level.is-dim { opacity: 0.28; }
+
+/* ---------- Pipo / Weekly goal ---------- */
+.pipo-goal { padding: 16px 22px 22px; background: var(--cover-soft); border-radius: 24px; }
+.pipo-goal-head { display: flex; align-items: center; justify-content: space-between; }
+.pipo-goal h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+.pipo-goal-head strong { min-inline-size: 72px; text-align: center; font-size: 21px; line-height: 30px; font-weight: 700; color: var(--cover); }
+.pipo-goal-days { display: flex; justify-content: space-between; margin: 18px 0 0; padding: 0; list-style: none; }
+.pipo-goal-days li { display: grid; justify-items: center; gap: 11px; }
+.pipo-goal-days span:first-child { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
+.pipo-goal-days b { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 20px; background: #fff; font-size: 15px; font-weight: 600; }
+.pipo-goal-days .is-done b { background: var(--cover); color: #fff; }
+
+/* ---------- Pipo / Tempo history ---------- */
+.pipo-tempo, .pipo-bars { padding: 16px 18px 18px 22px; background: #fff; border-radius: 24px; }
+.pipo-tempo-head, .pipo-bars-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pipo-tempo h3 { margin: 0; font-size: 19px; line-height: 28px; font-weight: 700; }
+.pipo-tempo-detail { margin: 4px 0 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
+.pipo-tempo-plot { position: relative; display: flex; align-items: flex-end; justify-content: space-around; margin-block: 24px 30px; }
+.pipo-target { position: absolute; inset-inline: 0; border-block-start: 1.5px dashed var(--target); }
+.pipo-tempo-plot figure { position: relative; display: grid; justify-items: center; margin: 0; }
+.pipo-tempo-bar { display: block; inline-size: 78px; padding-block-start: 10px; border-radius: 13px; background: var(--lilac); text-align: center; }
+.pipo-tempo-plot .is-latest .pipo-tempo-bar { background: var(--mint); }
+.pipo-tempo-bar b { font-size: 20px; line-height: 29px; font-weight: 700; }
+.pipo-tempo-plot figcaption { position: absolute; inset-block-start: 100%; margin-block-start: 12px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
+
+/* ---------- Tempo per measure ---------- */
+.pipo-bars h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+.pipo-bars-head span { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); }
+.pipo-bars-plot { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin-block-start: 18px; overflow-x: auto; }
+.pipo-bars-plot figure { display: grid; justify-items: center; gap: 4px; flex: 1 0 56px; max-inline-size: 72px; margin: 0; }
+.pipo-bars-plot b { font-size: 15px; line-height: 22px; font-weight: 600; }
+.pipo-bars-plot span { display: block; inline-size: 100%; border-radius: 10px; background: var(--lilac); }
+.pipo-bars-plot .is-slow span { background: var(--butter); }
+.pipo-bars-plot figcaption { margin-block-start: 8px; font-size: 13px; line-height: 19px; font-weight: 500; }
+
+/* ---------- the analysis screen and the "sent" screen ---------- */
+.pipo-stage { display: grid; justify-items: center; gap: 14px; padding-block: 40px 8px; text-align: center; }
+.pipo-stage h2 { margin: 18px 0 0; font-size: 27px; line-height: 39px; font-weight: 700; }
+.pipo-stage p { margin: 0; font-size: 16px; line-height: 23px; font-weight: 500; color: var(--muted); }
+
+/* ---------- the student home (Figma "home"): avatar in place of the old image ---------- */
+.home-head .pipo-avatar { grid-column: 1; grid-row: 1; }
+.home-shortcuts { display: grid; gap: var(--gap); }
+
+@media (min-width: 720px) {
+  .pipo-screen { max-inline-size: 520px; }
+}
+
+/* "Recipients" on the new-task form */
+.pipo-recipients { display: flex; align-items: center; min-block-size: 77px; padding: 0 22px; background: var(--cover-soft); border-radius: 26px; font-size: 19px; line-height: 28px; font-weight: 600; }
+
+/* a whole card that opens something (the newest recording on the teacher's home) */
+.pipo-card-link { display: block; color: inherit; text-decoration: none; border-radius: 28px; }
+.pipo-card-link:hover .pipo-message { filter: brightness(0.98); }
+.pipo-card-link:focus-visible { outline: 3px solid var(--cover); outline-offset: 3px; }
+.pipo-screen.today .today-block { padding: 16px 20px; background: #fff; }
+.pipo-screen.today .today-block h2 { font-size: 19px; line-height: 28px; font-weight: 700; margin-block-end: 8px; }
+.app.is-focused { padding-block-end: 24px; }
+/* the round corner buttons (messages, payments, account) sit above the first line, not on it */
+.app:not(.is-focused) .pipo-screen { padding-block-start: 56px; }
+.pipo-inline select { inline-size: auto; }
+.pipo-inline label { display: inline-flex; align-items: baseline; gap: 6px; font-size: 15px; font-weight: 500; color: var(--muted); }

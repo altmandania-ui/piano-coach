@@ -136,6 +136,9 @@ class HomeworkIn(BaseModel):
     bar_to: int | None = Field(None, ge=1)
     tempo_bpm: int | None = Field(None, ge=20, le=300)
     goal_reps: int = Field(3, ge=1, le=50)
+    hand: str | None = Field(None, max_length=30)
+    directions: str | None = Field(None, max_length=600)
+    due_at: NaiveDatetime | None = None  # local Israel time
 
 
 class HomeworkPatch(BaseModel):
@@ -144,6 +147,9 @@ class HomeworkPatch(BaseModel):
     done_reps: int | None = Field(None, ge=0, le=100)
     completed: bool | None = None
     tempo_bpm: int | None = Field(None, ge=20, le=300)
+    hand: str | None = Field(None, max_length=30)
+    directions: str | None = Field(None, max_length=600)
+    due_at: NaiveDatetime | None = None  # local Israel time
 
 
 @router.get("/students/{student_id}/homework", response_model=list[HomeworkTask])

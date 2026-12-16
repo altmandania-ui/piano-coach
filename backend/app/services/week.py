@@ -32,6 +32,7 @@ class BeforeAfter(BaseModel):
 class Week(BaseModel):
     days: list[Day]  # Sunday to Saturday of this week
     practice_days: int
+    practice_goal_days: int  # the teacher's weekly goal, in days
     streak: int  # consecutive days with a recording, ending today (or yesterday, if today hasn't started)
     homework_open: int
     homework_reps_done: int
@@ -86,7 +87,8 @@ def week_summary(session: Session, student: Student, now: datetime) -> Week:
                 latest_session_id=latest.id, latest_at=latest.created_at, latest_accuracy=latest.accuracy_percent))
 
     return Week(
-        days=days, practice_days=sum(d.practised for d in days), streak=streak,
+        days=days, practice_days=sum(d.practised for d in days),
+        practice_goal_days=student.practice_goal_days, streak=streak,
         homework_open=len(open_tasks),
         homework_reps_done=sum(min(t.done_reps, t.goal_reps) for t in open_tasks),
         homework_reps_goal=sum(t.goal_reps for t in open_tasks),

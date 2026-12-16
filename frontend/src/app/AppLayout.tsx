@@ -54,8 +54,12 @@ function Side({ item }: { item: NavItem }) {
 export default function AppLayout() {
   const { user } = useAuth()
   const unread = useUnread(Boolean(user))
+  const { pathname } = useLocation()
   if (!user) return null
   const bar = BAR[user.role]
+  // The Figma flows (recording, reports, a new task) are full screens with their own way back: no tab bar there.
+  const focused = /^\/(practice\/record|report\/|students\/\d+\/tasks\/new)/.test(pathname)
+  if (focused) return <div className="app is-focused"><main><Outlet /></main></div>
   return (
     <div className="app">
       {/* The tab bar holds three things; the rest sit as small round buttons in the top corner. */}
