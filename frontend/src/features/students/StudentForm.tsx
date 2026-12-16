@@ -23,6 +23,7 @@ export default function StudentForm({ initial = EMPTY_STUDENT, submitLabel, onSu
   const [parentName, setParentName] = useState(initial.parent_name ?? '')
   const [parentPhone, setParentPhone] = useState(initial.parent_phone ?? '')
   const [notes, setNotes] = useState(initial.notes ?? '')
+  const [price, setPrice] = useState(initial.lesson_price?.toString() ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -39,6 +40,7 @@ export default function StudentForm({ initial = EMPTY_STUDENT, submitLabel, onSu
         parent_name: parentName.trim() || null,
         parent_phone: parentPhone.trim() || null,
         notes: notes.trim() || null,
+        lesson_price: price === '' ? null : Number(price),
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -74,6 +76,11 @@ export default function StudentForm({ initial = EMPTY_STUDENT, submitLabel, onSu
           <input type="tel" inputMode="tel" dir="ltr" maxLength={30} value={parentPhone} onChange={(e) => setParentPhone(e.target.value)} placeholder="050-0000000" />
         </label>
       </div>
+      <label className="field">
+        <span>מחיר לשיעור (₪)</span>
+        <input type="number" inputMode="numeric" min={0} max={5000} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="המחיר הרגיל" />
+        <small className="muted">ריק = מחיר השיעור הרגיל שקבעת בעמוד התשלומים</small>
+      </label>
       <label className="field">
         <span>הערות</span>
         <textarea rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="רקע מוזיקלי, מטרות, מה חשוב לזכור" />

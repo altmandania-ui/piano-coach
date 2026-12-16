@@ -21,9 +21,10 @@ from app import db, storage
 from app.analysis import analyze_recording
 from app.auth import hash_password
 from app.models import (
-    Assignment, AvailabilityWindow, Holiday, HomeworkTask, Lesson, ParentLink, PracticeSession, ProgramItem,
-    ScheduleSettings, Student, TeacherHours, User, WeeklySlot,
+    Assignment, AvailabilityWindow, Charge, Holiday, HomeworkTask, Lesson, ParentLink, Payment, PracticeSession,
+    ProgramItem, ScheduleSettings, Student, StudioSettings, TeacherHours, User, WeeklySlot,
 )
+from app.services import billing
 from app.services.timetable import generate_year
 
 PASSWORD = "piano1234"
@@ -93,6 +94,8 @@ class DemoStudent:
     piece: str | None = None
     takes: list[Take] = field(default_factory=list)
     email: str | None = None  # the student's own login, if they have signed up
+    lesson_price: int | None = None  # ₪; None = the studio's default
+    owes: int = 0  # what the family still owes after the payments the demo records (negative: paid ahead)
     parent_email: str | None = None
 
 
@@ -103,7 +106,7 @@ STUDENTS = [
         "נועה כהן", "שנה שנייה", 10, "רונית כהן", "050-1234567",
         "אוהבת לנגן שירים מסרטים. עובדים על קריאת תווים ועל יד שמאל.", lesson_minutes=45,
         available=[(SUN, 15, 18), (TUE, 16, 18)], slot=(SUN, 16),
-        email="noa@example.com", parent_email="parent@example.com", piece="c_major",
+        email="noa@example.com", parent_email="parent@example.com", piece="c_major", owes=150,
         lessons=[
             (DONE, "סולם דו מז'ור בשתי ידיים, שתי אוקטבות.", None),
             (DONE, "התחלנו את המנגינה בדו מז'ור: תיבות 1–2, יד ימין.", None),
@@ -128,7 +131,7 @@ STUDENTS = [
         "דן לוי", "מתחיל/ה", 8, "יעל לוי", "052-7654321",
         "התחיל השנה. אנרגטי, אוהב לנגן מהר. לעבוד על ישיבה נכונה.", lesson_minutes=30,
         available=[(MON, 15, 17), (WED, 15, 17)], slot=(MON, 15),
-        email="dan@example.com", parent_email="yael@example.com", piece="c_major",
+        email="dan@example.com", parent_email="yael@example.com", piece="c_major", lesson_price=110, owes=220,
         lessons=[
             (DONE, "הכרות עם הפסנתר: אוקטבות, דו אמצעי, אצבעות 1–5.", None),
             (DONE, "חמשת התווים הראשונים ביד ימין. שיר קצר על דו-רה-מי.", "קשה לו לשבת בשקט. שיעורים קצרים יותר?"),
@@ -149,7 +152,7 @@ STUDENTS = [
         "מאיה לוי", "שנה שלישית", 12, "יעל לוי", "052-7654321",
         "אחות של דן. מנגנת יפה מהתווים, רוצה לנסות לנגן מהשמיעה.", lesson_minutes=45,
         available=[(MON, 15, 18)], slot=(MON, 16),
-        email="maya@example.com", parent_email="yael@example.com", piece="a_minor",
+        email="maya@example.com", parent_email="yael@example.com", piece="a_minor", owes=150,
         lessons=[
             (DONE, "ריקוד בלה מינור: תיבות 1–2, דינמיקה פיאנו-פורטה.", None),
             (DONE, "סולם לה מינור הרמוני. סול דיאז בתיבה 3.", "שוכחת את הדיאז. לסמן בעיפרון."),
@@ -170,7 +173,7 @@ STUDENTS = [
         "איתי מזרחי", "מתקדם/ת", 14, "אבי מזרחי", "054-2223344",
         "מתכונן לרסיטל בסוף השנה. עובד לבד הרבה, צריך עזרה בקצב.", lesson_minutes=60,
         available=[(TUE, 16, 19)], slot=(TUE, 17),
-        email="itay@example.com", piece="g_major",
+        email="itay@example.com", piece="g_major", lesson_price=200, owes=-200,
         lessons=[
             (DONE, "בחירת יצירות לרסיטל. מרש בסול מז'ור כיצירת פתיחה.", None),
             (DONE, "מרש: קצב צועד, מטרונום על 80.", "נוטה להאיץ בתיבה 2."),
@@ -190,7 +193,7 @@ STUDENTS = [
         "תמר ביטון", "מתקדם/ת", 16, "סיגל ביטון", "053-9988776",
         "בגרות במוזיקה בשנה הבאה. רצינית מאוד, לפעמים לחוצה לפני הופעות.", lesson_minutes=60,
         available=[(WED, 17, 20)], slot=(WED, 18),
-        email="tamar@example.com", parent_email="sigal@example.com", piece="a_minor",
+        email="tamar@example.com", parent_email="sigal@example.com", piece="a_minor", lesson_price=200,
         lessons=[
             (DONE, "תוכנית הבגרות: שלוש יצירות מתקופות שונות.", None),
             (DONE, "ריקוד בלה מינור כתרגיל קריאה מהדף.", "קוראת מהר מאוד. לתת חומר קשה יותר."),
@@ -209,7 +212,7 @@ STUDENTS = [
         "יואב פרץ", "שנה ראשונה", 11, "מירב פרץ", "050-5566778",
         "אוהב מוזיקת משחקי מחשב. מוטיבציה עולה כשהוא בוחר את השירים.", lesson_minutes=45,
         available=[(THU, 15, 18)], slot=(THU, 16),
-        email="yoav@example.com", parent_email="merav@example.com", piece="g_major",
+        email="yoav@example.com", parent_email="merav@example.com", piece="g_major", owes=300,
         lessons=[
             (DONE, "קריאת תווים: סול, לה, סי ביד ימין.", None),
             (DONE, "מרש בסול מז'ור, תיבות 1–2, ידיים נפרדות.", None),
@@ -292,6 +295,32 @@ def _school_year(session: Session, today: date) -> None:
     ])
 
 
+def _money(session: Session, today: date) -> int:
+    """Charge every held lesson and late cancellation, then record payments so each family ends on its `owes`."""
+    session.add(StudioSettings(id=1, default_lesson_price=150))
+    session.flush()
+    for lesson in session.exec(select(Lesson)).all():
+        billing.sync_charge(session, lesson)
+    session.flush()
+
+    made = 0
+    methods = ["bit", "transfer", "cash"]
+    for i, family in enumerate(billing.families(session)):
+        specs = [s for s in STUDENTS if s.name in {st.name for st in family.students}]
+        charged = sum(session.exec(select(Charge.amount).where(Charge.student_id.in_(family.student_ids))).all())
+        to_pay = charged - sum(s.owes for s in specs)
+        # Usually paid in two parts: one a month ago, the rest more recently.
+        parts = [to_pay] if to_pay < 300 else [to_pay - to_pay // 2, to_pay // 2]
+        for k, amount in enumerate(parts):
+            if amount <= 0:
+                continue
+            session.add(Payment(student_id=family.student_ids[0], amount=amount, method=methods[(i + k) % 3],
+                                paid_on=today - timedelta(days=30 - 20 * k),
+                                note="תשלום על נובמבר" if k == 0 and len(parts) > 1 else None))
+            made += 1
+    return made
+
+
 def build_demo(session: Session, now: datetime | None = None, with_recordings: bool = True) -> dict[str, int]:
     """Add the demo studio to an empty database. Returns counts of what was made."""
     from app.analysis.synth import write_midi
@@ -309,7 +338,8 @@ def build_demo(session: Session, now: datetime | None = None, with_recordings: b
 
     for spec in STUDENTS:
         student = Student(name=spec.name, level=spec.level, age=spec.age, parent_name=spec.parent_name,
-                          parent_phone=spec.parent_phone, notes=spec.notes, lesson_minutes=spec.lesson_minutes)
+                          parent_phone=spec.parent_phone, notes=spec.notes, lesson_minutes=spec.lesson_minutes,
+                          lesson_price=spec.lesson_price)
         session.add(student)
         session.flush()
         counts["students"] += 1
@@ -369,6 +399,7 @@ def build_demo(session: Session, now: datetime | None = None, with_recordings: b
                     counts["recordings"] += 1
                     print(f"  recording: {spec.name}, {take.days_ago} days ago", flush=True)
 
+    counts["payments"] = _money(session, today)
     session.commit()
     counts["upcoming_lessons"] = generate_year(session, today)  # the rest of the year, from the weekly timetable
     return counts
@@ -393,7 +424,8 @@ def main(argv: list[str]) -> None:
         counts = build_demo(session)
     print(f"Done: {counts['students']} students, {counts['past_lessons']} past lessons, "
           f"{counts['upcoming_lessons']} upcoming lessons, {counts['homework']} homework steps, "
-          f"{counts['programme']} programme items, {counts['recordings']} analysed recordings.")
+          f"{counts['programme']} programme items, {counts['recordings']} analysed recordings, "
+          f"{counts['payments']} payments.")
     print(f"\nPassword for every account: {PASSWORD}")
     print(f"  teacher   {TEACHER_EMAIL}")
     for spec in STUDENTS:

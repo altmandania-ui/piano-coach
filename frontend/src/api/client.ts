@@ -5,6 +5,7 @@ export type StudentDetails = {
   parent_name: string | null
   parent_phone: string | null
   notes: string | null
+  lesson_price?: number | null // ₪; empty = the studio's default
 }
 export type Student = StudentDetails & { id: number; family_code: string }
 

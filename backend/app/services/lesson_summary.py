@@ -13,6 +13,7 @@ from sqlmodel import Session, select
 
 from app import config
 from app.models import HomeworkTask, Lesson, ProgramItem, Student
+from app.services import billing
 
 
 class HomeworkIdea(BaseModel):
@@ -125,6 +126,7 @@ def approve(session: Session, lesson: Lesson, draft: LessonDraft) -> None:
     lesson.summary_status = "approved"
     if lesson.status == "scheduled":
         lesson.status = "done"
+        billing.sync_charge(session, lesson)  # a held lesson is charged
     for idea in draft.homework:
         if idea.title.strip():
             session.add(HomeworkTask(student_id=lesson.student_id, lesson_id=lesson.id, title=idea.title.strip(),

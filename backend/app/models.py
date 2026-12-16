@@ -24,6 +24,7 @@ class StudentBase(SQLModel):
     parent_phone: str | None = Field(default=None, max_length=30)
     notes: str | None = Field(default=None, max_length=1000)  # goals, background, anything to remember
     lesson_minutes: int = Field(default=45, ge=15, le=180)  # length of the weekly lesson (timetable)
+    lesson_price: int | None = Field(default=None, ge=0, le=5000)  # ₪ per lesson; empty = the studio's default
 
 
 class StudentUpdate(SQLModel):
@@ -34,6 +35,7 @@ class StudentUpdate(SQLModel):
     parent_phone: str | None = Field(default=None, max_length=30)
     notes: str | None = Field(default=None, max_length=1000)
     lesson_minutes: int | None = Field(default=None, ge=15, le=180)
+    lesson_price: int | None = Field(default=None, ge=0, le=5000)
 
 
 class Student(StudentBase, table=True):
@@ -190,3 +192,34 @@ class WeeklySlot(SQLModel, table=True):
     start_min: int
     duration: int
     locked: bool = False  # set by hand: the solver keeps it
+
+
+# ---------- billing: tracking only, no real payments ----------
+
+
+class StudioSettings(SQLModel, table=True):
+    id: int = Field(default=1, primary_key=True)  # a single row
+    default_lesson_price: int = 150  # ₪, for students without their own price
+
+
+class Charge(SQLModel, table=True):
+    """What a lesson costs the family. Exists only for lessons that are charged: held, or cancelled on the day.
+    The amount is fixed when the charge is made, so a later price change doesn't rewrite history."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    lesson_id: int = Field(foreign_key="lesson.id", unique=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    amount: int
+    created_at: datetime = Field(default_factory=_now)
+
+
+class Payment(SQLModel, table=True):
+    """Money the teacher received, recorded by hand."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    amount: int
+    paid_on: date
+    method: str = "cash"  # cash | bit | transfer | other
+    note: str | None = None
+    created_at: datetime = Field(default_factory=_now)

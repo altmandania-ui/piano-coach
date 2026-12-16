@@ -60,3 +60,19 @@ def test_demo_studio_works_through_the_app(client):
 
     # Every past lesson in the demo sits on a teaching day (Sunday to Thursday).
     assert all(l.starts_at.weekday() in (6, 0, 1, 2, 3) for l in session.exec(select(Lesson)).all())
+
+
+def test_demo_has_balances_to_show(client):
+    session: Session = next(app.dependency_overrides[get_session]())
+    build_demo(session, now=datetime(2026, 12, 16, 12, 0), with_recordings=False)
+    teacher = login(client, "teacher@example.com")
+    families = {tuple(s["name"] for s in f["students"]): f for f in
+                client.get("/api/billing/families", headers=teacher).json()}
+    assert families[("דן לוי", "מאיה לוי")]["balance"] == 370  # siblings: one family, one balance
+    assert families[("איתי מזרחי",)]["balance"] == -200  # paid ahead
+    assert families[("תמר ביטון",)]["balance"] == 0
+    assert families[("נועה כהן",)]["charged"] > 0
+    # The parent sees the same numbers, with payments in the ledger.
+    yael = login(client, "yael@example.com")
+    entries = client.get(f"/api/billing/students/{families[('דן לוי', 'מאיה לוי')]['key']}/ledger", headers=yael).json()["entries"]
+    assert any(e["kind"] == "payment" for e in entries) and any(e["description"] == "שיעור" for e in entries)

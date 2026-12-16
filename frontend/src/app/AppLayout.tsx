@@ -11,11 +11,12 @@ const FIGMA_ICON: Partial<Record<IconName, string>> = { practice: pianoKeys, stu
 type NavItem = { to: string; label: string; icon: IconName }
 
 const SCHEDULE: NavItem = { to: '/schedule', label: 'לו״ז', icon: 'calendar' }
+const PAYMENTS: NavItem = { to: '/payments', label: 'תשלומים', icon: 'wallet' }
 
 const NAV: Record<string, NavItem[]> = {
-  teacher: [{ to: '/today', label: 'היום', icon: 'today' }, { to: '/students', label: 'תלמידים', icon: 'students' }, SCHEDULE],
+  teacher: [{ to: '/today', label: 'היום', icon: 'today' }, { to: '/students', label: 'תלמידים', icon: 'students' }, SCHEDULE, PAYMENTS],
   student: [{ to: '/practice', label: 'תרגול', icon: 'practice' }, { to: '/progress', label: 'התקדמות', icon: 'progress' }, SCHEDULE],
-  parent: [{ to: '/children', label: 'הילדים', icon: 'children' }, SCHEDULE],
+  parent: [{ to: '/children', label: 'הילדים', icon: 'children' }, SCHEDULE, PAYMENTS],
 }
 
 export default function AppLayout() {

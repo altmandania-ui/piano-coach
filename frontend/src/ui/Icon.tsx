@@ -37,6 +37,13 @@ const PATHS = {
       <path d="M4 10h16M8.5 3v4M15.5 3v4" />
     </>
   ),
+  wallet: (
+    <>
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3" />
+      <rect x="4" y="8" width="16" height="11" rx="2.5" />
+      <path d="M16 13.5h2" />
+    </>
+  ),
   account: (
     <>
       <circle cx="12" cy="8.5" r="3.5" />
