@@ -1,0 +1,16 @@
+# OS / IDE
+.DS_Store
+.idea/workspace.xml
+
+# Backend
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+backend/.pytest_cache/
+backend/*.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Frontend
+node_modules/
+frontend/dist/
