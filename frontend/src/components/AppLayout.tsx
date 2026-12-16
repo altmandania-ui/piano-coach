@@ -3,9 +3,9 @@ import { useAuth } from '../useAuth'
 import BrandMark from './BrandMark'
 
 const NAV = {
-  teacher: [{ to: '/students', label: 'תלמידים' }],
-  student: [{ to: '/practice', label: 'תרגול' }, { to: '/progress', label: 'התקדמות' }],
-  parent: [{ to: '/children', label: 'הילדים' }],
+  teacher: [{ to: '/students', label: 'תלמידים' }, { to: '/schedule', label: 'לו״ז' }],
+  student: [{ to: '/practice', label: 'תרגול' }, { to: '/progress', label: 'התקדמות' }, { to: '/schedule', label: 'לו״ז' }],
+  parent: [{ to: '/children', label: 'הילדים' }, { to: '/schedule', label: 'לו״ז' }],
 }
 
 export default function AppLayout() {

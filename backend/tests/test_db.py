@@ -18,3 +18,4 @@ def test_old_database_gets_new_student_columns(tmp_path, monkeypatch):
     assert {"age", "parent_name", "parent_phone", "notes"} <= columns
     with engine.connect() as conn:
         assert conn.execute(text("SELECT name FROM student")).scalar() == "נועה"
+        assert conn.execute(text("SELECT lesson_minutes FROM student")).scalar() == 45

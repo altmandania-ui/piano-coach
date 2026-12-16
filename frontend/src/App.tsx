@@ -11,6 +11,8 @@ import Register from './pages/Register'
 import StudentDetail from './pages/StudentDetail'
 import StudentList from './pages/StudentList'
 import StudentPractice from './pages/StudentPractice'
+import FamilySchedule from './pages/FamilySchedule'
+import TeacherSchedule from './pages/TeacherSchedule'
 
 const HOME: Record<Role, string> = { teacher: '/students', student: '/practice', parent: '/children' }
 
@@ -41,6 +43,7 @@ export default function App() {
         <Route path="practice" element={<RequireRole roles={['student']}><StudentPractice /></RequireRole>} />
         <Route path="progress" element={<RequireRole roles={['student']}><MyProgress /></RequireRole>} />
         <Route path="children/:id?" element={<RequireRole roles={['parent']}><Children /></RequireRole>} />
+        <Route path="schedule" element={user?.role === 'teacher' ? <TeacherSchedule /> : <FamilySchedule />} />
         <Route path="account" element={<Account />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

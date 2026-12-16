@@ -22,6 +22,7 @@ function nowLocalInput(): string {
 export default function LessonsTab({ studentId, canEdit }: { studentId: number; canEdit: boolean }) {
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [now] = useState(() => new Date())
   const [open, setOpen] = useState(false)
   const [startsAt, setStartsAt] = useState(nowLocalInput)
   const [learned, setLearned] = useState('')
@@ -52,6 +53,11 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
       fail(err)
     }
   }
+
+  // Future lessons that are only scheduled go in a short "coming up" list; the timeline is the log.
+  const isUpcoming = (l: Lesson) => l.status === 'scheduled' && new Date(l.starts_at) >= now
+  const upcoming = lessons.filter(isUpcoming).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3)
+  const past = lessons.filter((l) => !isUpcoming(l))
 
   return (
     <div className="tab-body">
@@ -94,9 +100,15 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
         </form>
       )}
 
-      {lessons.length === 0 && <p className="muted">עוד אין שיעורים מתועדים.</p>}
+      {upcoming.length > 0 && (
+        <div className="upcoming">
+          <h4>השיעורים הקרובים</h4>
+          <ul className="plain-list">{upcoming.map((l) => <li key={l.id}>{fmtDate(l.starts_at)}</li>)}</ul>
+        </div>
+      )}
+      {past.length === 0 && <p className="muted">עוד אין שיעורים מתועדים.</p>}
       <ol className="timeline">
-        {lessons.map((l) => (
+        {past.map((l) => (
           <li key={l.id} className={`lesson ${l.status}`}>
             <header>
               <time>{fmtDate(l.starts_at)}</time>

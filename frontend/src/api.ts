@@ -134,7 +134,7 @@ function errorMessage(detail: unknown, status: number): string {
   return `השרת החזיר שגיאה (${status}). נסו שוב.`
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
   const token = tokenStore.get()
   const headers = new Headers(init?.headers)
