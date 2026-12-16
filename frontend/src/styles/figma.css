@@ -1,0 +1,117 @@
+/* ---------- the Figma look ----------
+   Loaded last. Turns the dark blue surfaces of earlier versions into the Figma style:
+   lavender cards with 30px corners, black text, Pipo, and a floating pill tab bar. */
+
+body { background: var(--paper); }
+.panel { box-shadow: var(--lift); border: 1px solid var(--rule); }
+.btn { border-radius: 999px; }
+.btn.primary { box-shadow: 0 8px 18px -10px rgb(67 49 176 / 0.7); }
+.brand-name { color: var(--ink); font-weight: 700; }
+
+/* ---------- student home (Figma "home") ---------- */
+.home-head {
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--s-3);
+  padding-block-start: var(--s-2);
+}
+.home-hello { display: grid; gap: 2px; padding-block-end: var(--s-3); }
+.home-hello h1 { font-size: var(--t-lg); font-weight: 500; }
+.home-hello p { font-size: 0.9375rem; font-weight: 500; }
+/* Pipo waves from the inline start, as in the design (103 × 109 there). */
+.home-pipo { grid-column: 1; grid-row: 1; inline-size: 103px; block-size: 109px; object-fit: contain; }
+.home-head .home-hello { grid-column: 2; grid-row: 1; }
+[dir='rtl'] .home-head { grid-template-columns: auto 1fr; }
+[dir='rtl'] .home-pipo { grid-column: 1; }
+[dir='rtl'] .home-head .home-hello { grid-column: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-pipo { animation: pipo-hop 2.4s ease-in-out 0.3s 1; }
+}
+
+/* ---------- the big lilac card: recording ---------- */
+.stand {
+  --staff-line: rgb(22 19 31 / 0.22);
+  --staff-wave: var(--cover-deep);
+  color: var(--ink);
+  background: var(--lilac);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  padding: var(--s-5);
+}
+.stand.is-live { --staff-wave: var(--pencil); }
+.stand-says { margin: 0; font-size: var(--t-lg); font-weight: 600; line-height: 1.4; }
+.stand-title { font-size: var(--t-sm); font-weight: 600; color: var(--ink-soft); }
+.stand .field > span, .stand .hint, .stage-tip { color: var(--ink-soft); }
+.stand :focus-visible { outline-color: var(--ink); }
+.stand select:focus-visible { outline-color: var(--ink); }
+.stand .teacher-note { color: var(--ink-soft); }
+.stand .teacher-note span { color: var(--cover-deep); font-weight: 700; }
+.piece-chips button { border-color: rgb(22 19 31 / 0.28); color: var(--ink); background: rgb(255 255 255 / 0.35); }
+.piece-chips button[aria-checked='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.mode-switch { background: rgb(255 255 255 / 0.5); }
+.mode-switch button { color: var(--ink-soft); }
+.mode-switch button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.record-btn { border-color: #fff; box-shadow: 0 14px 28px -14px rgb(67 49 176 / 0.8); }
+.record-btn:focus-visible { outline-color: var(--ink); }
+.record-btn:disabled { background-color: #8D84A8; }
+.timer { color: #9E1D28; }
+.stand .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.stand .btn.primary:hover:not(:disabled) { background: var(--cover-deep); border-color: var(--cover-deep); }
+.stand .btn.ghost { color: var(--ink); }
+.stand .btn.ghost:hover:not(:disabled) { background: rgb(255 255 255 / 0.4); }
+/* The performance mode keeps its dark stage: it is a different moment. */
+.stand.is-stage { color: #fff; }
+.stand.is-stage .stand-title, .stand.is-stage .stand-says, .stand.is-stage .stage-tip { color: #fff; }
+.stand.is-stage .piece-chips button { color: #fff; border-color: rgb(255 255 255 / 0.45); background: none; }
+.stand.is-stage .piece-chips button[aria-checked='true'] { background: #fff; color: var(--ink); }
+.stand.is-stage :focus-visible { outline-color: #fff; }
+
+/* Today's exercises: a white card under the lilac one. */
+.checklist-rows { border: 1px solid var(--rule); }
+.rep-add { background: var(--cover); }
+
+/* ---------- student page header (teacher and parents) ---------- */
+.student-head { color: var(--ink); background: var(--lilac); box-shadow: none; }
+.student-head::before, .student-head::after { display: none; }
+.student-name { color: var(--ink); }
+.family-code { color: var(--ink-soft); }
+.family-code strong { color: var(--ink); background: rgb(255 255 255 / 0.6); }
+.student-head .muted { color: var(--ink-soft); }
+.tabs-strip { background: var(--cover-soft); border-radius: 999px; }
+.tabs-strip button { border-radius: 999px; }
+
+/* ---------- login and sign-up ---------- */
+.auth-hero { color: var(--ink); background: linear-gradient(180deg, var(--lilac) 0%, var(--cover-soft) 100%); }
+.cover-frame { border: 0; outline: 0; }
+.cover-sub { color: var(--ink-soft); }
+.hero-pipo { background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, var(--cover-soft) 72%); box-shadow: 0 12px 28px -14px rgb(67 49 176 / 0.6); }
+.hero-key { box-shadow: inset 0 -4px 0 rgb(67 49 176 / 0.12); }
+
+/* ---------- the tab bar ---------- */
+.main-nav { background: var(--cover-soft); box-shadow: none; }
+.main-nav a { color: var(--ink); }
+.main-nav a:hover { background: rgb(255 255 255 / 0.6); color: var(--ink); }
+.main-nav a.active { background: var(--lilac); color: var(--ink); box-shadow: inset 0 0 0 2px var(--cover-deep); }
+.nav-img { inline-size: 24px; block-size: 24px; object-fit: contain; flex: none; }
+
+/* Phones: a floating lavender pill, icons only (Figma: 347 × 75, 40px corners). */
+@media (max-width: 759px) {
+  /* As in the design, phones have no top bar: each page opens with its own heading, and the tabs sit at the bottom. */
+  .topbar { display: contents; }
+  .topbar .brand { display: none; }
+  main { padding-block-start: var(--s-4); }
+  .app { padding-block-end: calc(120px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-block-end: calc(110px + env(safe-area-inset-bottom)); }
+  .main-nav {
+    inset: auto 16px calc(16px + env(safe-area-inset-bottom)) 16px;
+    min-block-size: 75px; padding: 0 var(--s-4);
+    border-radius: var(--radius-pill);
+    background: var(--cover-soft);
+    box-shadow: 0 12px 30px -16px rgb(67 49 176 / 0.45);
+    align-items: center;
+  }
+  .main-nav a { flex: none; inline-size: 56px; block-size: 56px; min-block-size: 0; padding: 0; border-radius: 50%; justify-content: center; }
+  .main-nav a > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .main-nav a .icon { inline-size: 28px; block-size: 28px; padding: 0; background: none; color: var(--ink); stroke-width: 2; }
+  .main-nav a .nav-img { inline-size: 30px; block-size: 30px; }
+  .main-nav a.active { background: var(--lilac); }
+  .main-nav a.active .icon { background: none; color: var(--ink); }
+}
