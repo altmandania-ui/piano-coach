@@ -40,3 +40,11 @@
 .location.compact { margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--rule); }
 .location-address { margin: 0; font-weight: 600; }
 .location .form-actions .btn { text-decoration: none; }
+
+/* Messages, payments and account: round buttons together in the top corner (the tab bar has three slots). */
+.corner-actions {
+  position: fixed; z-index: 15; display: flex; gap: var(--s-2);
+  inset-block-start: calc(14px + env(safe-area-inset-top)); inset-inline-end: max(14px, calc(50% - 215px + 14px));
+}
+.corner-actions .account-corner { position: relative; inset: auto; }
+.corner-badge { position: absolute; inset-block-start: -4px; inset-inline-end: -4px; }

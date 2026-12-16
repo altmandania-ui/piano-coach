@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, parseAnalysis, type Assignment, type HomeworkTask, type PracticeSession, type RecordingMode } from '../../api/client'
+import { api, parseAnalysis, type Assignment, type HomeworkTask, type Lesson, type PracticeSession, type RecordingMode } from '../../api/client'
 import PracticeChecklist from './PracticeChecklist'
 import { useAuth } from '../auth/useAuth'
 import AnalysisView from './AnalysisView'
@@ -10,6 +10,9 @@ import WeekDots from '../../ui/WeekDots'
 import { weekApi, type Week } from '../../api/week'
 import LiveStaff from '../../ui/LiveStaff'
 import pipoWave from '../../assets/figma/pipo-wave.png'
+import playCircle from '../../assets/figma/play-circle.svg'
+import playTriangle from '../../assets/figma/play-triangle.svg'
+import replayIcon from '../../assets/figma/replay.svg'
 import type { PipoMood } from '../../ui/Pipo'
 
 function micError(e: unknown): string {
@@ -36,7 +39,7 @@ function nextLessonLine(startsAt: string, now: number): string {
   const day = d.toLocaleDateString('he-IL', { weekday: 'long' })
   const time = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })
   const far = d.getTime() - now > 6 * 24 * 3600 * 1000
-  const date = far ? ` ${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}` : ''
+  const date = far ? ` ${d.getDate()}.${d.getMonth() + 1}` : ''
   return `השיעור הבא ב${day}${date} בשעה ${time}`
 }
 
@@ -67,6 +70,11 @@ export default function StudentPractice() {
   const [historyKey, setHistoryKey] = useState(0)
   const [finished, setFinished] = useState<string | null>(null)
   const [nextLesson, setNextLesson] = useState<string | null>(null)
+  const [sessions, setSessions] = useState<PracticeSession[]>([])
+  const [lastLesson, setLastLesson] = useState<Lesson | null>(null)
+  const [showLesson, setShowLesson] = useState(false)
+  // Home lists the pieces; tapping one opens the recorder for it.
+  const [view, setView] = useState<'home' | 'record'>('home')
   const [now] = useState(() => Date.now())
   const countdownTimer = useRef<number | undefined>(undefined)
   const recorder = useRef<MediaRecorder | null>(null)
@@ -78,11 +86,14 @@ export default function StudentPractice() {
     if (studentId) {
       api.listAssignments(studentId).then(setAssignments).catch(fail)
       api.listHomework(studentId).then(setHomework).catch(fail)
+      api.listSessions(studentId).then(setSessions).catch(() => setSessions([]))
       api.listLessons(studentId).then((lessons) => {
         const upcoming = lessons
           .filter((l) => l.status === 'scheduled' && new Date(l.starts_at).getTime() > Date.now())
           .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
         setNextLesson(upcoming[0]?.starts_at ?? null)
+        const done = lessons.filter((l) => l.status === 'done').sort((a, b) => b.starts_at.localeCompare(a.starts_at))
+        setLastLesson(done[0] ?? null)
       }).catch(() => setNextLesson(null))
     }
     return () => {
@@ -173,6 +184,7 @@ export default function StudentPractice() {
       setResult(await api.uploadRecording(studentId, assignmentId, take, mode))
       setBlob(null)
       setHistoryKey((k) => k + 1)
+      api.listSessions(studentId).then(setSessions).catch(() => undefined)
     } catch (e) {
       fail(e)
     } finally {
@@ -234,11 +246,18 @@ export default function StudentPractice() {
     return { mood: 'happy', text: openHomework.length === 1 ? 'יש תרגיל אחד להיום. מתחילים בהקלטה קצרה?' : `יש ${openHomework.length} תרגילים להיום. מתחילים בהקלטה קצרה?` }
   }
   const busy = recording || sending || countdown !== null
+  function openRecorder(id: number | null) {
+    setAssignmentId(id)
+    setMode('practice')
+    setResult(null)
+    setView('record')
+    window.scrollTo({ top: 0 })
+  }
   const pieces = mode === 'concert' ? assignments : [{ id: 0, piece_title: 'חופשי' }, ...assignments]
 
   return (
     <div className="practice">
-      <header className="home-head">
+      {view === 'home' && <header className="home-head">
         <img className={`home-pipo pipo is-${pipo.mood}`} src={pipoWave} width={103} height={109} alt="" draggable={false} />
         <div className="home-hello">
           <h1>{greetingFor(new Date(now).getHours())} {firstName}</h1>
@@ -250,8 +269,57 @@ export default function StudentPractice() {
             </div>
           )}
         </div>
-      </header>
+      </header>}
 
+      {view === 'home' && (
+        <>
+          <section className="pieces-card" aria-labelledby="pieces-title">
+            <h2 id="pieces-title">{assignments.length === 0 ? 'עוד אין קטעים לתרגול' : assignments.length === 1 ? 'מחכה לך קטע אחד לתרגול:' : `מחכים לך ${assignments.length} קטעים לתרגול:`}</h2>
+            <ul>
+              {assignments.map((a) => {
+                const played = sessions.some((x) => x.assignment_id === a.id)
+                return (
+                  <li key={a.id}>
+                    <button type="button" className={`piece-row ${played ? 'is-played' : ''}`} onClick={() => openRecorder(a.id)}>
+                      <span className="piece-name">{a.piece_title}</span>
+                      {played
+                        ? <img className="piece-replay" src={replayIcon} width={37} height={37} alt="" />
+                        : <span className="piece-play" aria-hidden="true"><img src={playCircle} width={45} height={45} alt="" /><img className="piece-play-tri" src={playTriangle} width={25} height={20} alt="" /></span>}
+                      <span className="visually-hidden">{played ? 'לנגן שוב' : 'להתחיל לנגן'}</span>
+                    </button>
+                  </li>
+                )
+              })}
+              <li>
+                <button type="button" className="piece-row" onClick={() => openRecorder(null)}>
+                  <span className="piece-name">לנגן משהו חופשי</span>
+                  <span className="piece-play" aria-hidden="true"><img src={playCircle} width={45} height={45} alt="" /><img className="piece-play-tri" src={playTriangle} width={25} height={20} alt="" /></span>
+                </button>
+              </li>
+            </ul>
+          </section>
+
+          {lastLesson && (
+            <section className={`lesson-card ${showLesson ? 'is-open' : ''}`}>
+              <button type="button" aria-expanded={showLesson} onClick={() => setShowLesson((v) => !v)}>
+                {showLesson ? 'מה היה בשיעור האחרון' : 'בוא תראה מה היה בשיעור האחרון'}
+              </button>
+              {showLesson && (
+                <div className="lesson-body">
+                  <p>{lastLesson.learned || 'המורה עוד לא כתבה סיכום לשיעור הזה.'}</p>
+                  {lastLesson.homework.length > 0 && (
+                    <ul>{lastLesson.homework.map((h) => <li key={h.id}>{h.title}</li>)}</ul>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+
+        </>
+      )}
+
+      {view === 'record' && (<>
+      <button type="button" className="back-home" onClick={() => setView('home')} disabled={busy}>‹ חזרה</button>
       <section className={`stand ${recording ? 'is-live' : ''} ${mode === 'concert' ? 'is-stage' : ''}`} aria-labelledby="stand-title">
         <p className="stand-says" role="status">{pipo.text}</p>
         <div className="stand-head">
@@ -262,7 +330,8 @@ export default function StudentPractice() {
           </div>
         </div>
 
-        {studentId && pieces.length > 0 && (
+        <p className="record-piece">{assignment ? assignment.piece_title : 'נגינה חופשית'}</p>
+        {studentId && mode === 'concert' && !assignmentId && pieces.length > 0 && (
           <div className="piece-chips" role="radiogroup" aria-label="מה מנגנים?">
             {pieces.map((a) => {
               const selected = (assignmentId ?? 0) === a.id
@@ -353,13 +422,14 @@ export default function StudentPractice() {
         <ConcertHistory key={`${assignmentId}-${historyKey}`} studentId={studentId} assignmentId={assignmentId} />
       )}
 
-      {/* On stage there is one piece and nothing else: homework waits until after the performance. */}
-      {mode === 'practice' && openHomework.length > 0 && (
-        <section className="checklist" aria-labelledby="hw-title">
-          <h2 id="hw-title">התרגילים של היום</h2>
-          <PracticeChecklist tasks={openHomework} onRep={rep} />
-        </section>
-      )}
+      {mode === 'practice' && (
+        openHomework.length > 0 && (
+            <section className="checklist" aria-labelledby="hw-title">
+              <h2 id="hw-title">התרגילים של היום</h2>
+              <PracticeChecklist tasks={openHomework} onRep={rep} />
+            </section>
+      ))}
+      </>)}
     </div>
   )
 }
