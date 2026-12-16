@@ -1,41 +1,57 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../features/auth/useAuth'
-import Pipo from '../ui/Pipo'
 import Icon, { type IconName } from '../ui/Icon'
-import pianoKeys from '../assets/figma/piano-keys.svg'
-import people from '../assets/figma/people.svg'
+import pianoTuts from '../assets/figma/piano-tuts.svg'
+import people from '../assets/figma/people-v2.svg'
+import pipoIcon from '../assets/figma/pipo-icon.svg'
 
-/** Icons drawn in the Figma design are used as they are; the rest are the app's line icons. */
-const FIGMA_ICON: Partial<Record<IconName, string>> = { practice: pianoKeys, students: people, children: people }
+/** A side slot of the tab bar: a Figma image icon, or one of the app's line icons. */
+type NavItem = { to: string; label: string; img?: string; icon?: IconName }
 
-type NavItem = { to: string; label: string; icon: IconName }
+/** The Figma tab bar: one item on each side and Pipo in the middle, who always takes you home. */
+const BAR: Record<string, { home: NavItem; start: NavItem; end: NavItem }> = {
+  student: {
+    home: { to: '/practice', label: 'בית' },
+    start: { to: '/schedule', label: 'השיעורים שלי', img: people },
+    end: { to: '/progress', label: 'ההקלטות שלי', img: pianoTuts },
+  },
+  teacher: {
+    home: { to: '/today', label: 'היום' },
+    start: { to: '/students', label: 'תלמידים', img: people },
+    end: { to: '/schedule', label: 'לו״ז', icon: 'calendar' },
+  },
+  parent: {
+    home: { to: '/children', label: 'הילדים' },
+    start: { to: '/account', label: 'החשבון', icon: 'account' },
+    end: { to: '/schedule', label: 'לו״ז', icon: 'calendar' },
+  },
+}
 
-const SCHEDULE: NavItem = { to: '/schedule', label: 'לו״ז', icon: 'calendar' }
-
-const NAV: Record<string, NavItem[]> = {
-  teacher: [{ to: '/today', label: 'היום', icon: 'today' }, { to: '/students', label: 'תלמידים', icon: 'students' }, SCHEDULE],
-  student: [{ to: '/practice', label: 'תרגול', icon: 'practice' }, { to: '/progress', label: 'התקדמות', icon: 'progress' }, SCHEDULE],
-  parent: [{ to: '/children', label: 'הילדים', icon: 'children' }, SCHEDULE],
+function Side({ item }: { item: NavItem }) {
+  return (
+    <NavLink to={item.to} className="nav-side" aria-label={item.label}>
+      {item.img ? <img className="nav-img" src={item.img} alt="" /> : item.icon && <Icon name={item.icon} />}
+    </NavLink>
+  )
 }
 
 export default function AppLayout() {
   const { user } = useAuth()
   if (!user) return null
-  const items: NavItem[] = [...NAV[user.role], { to: '/account', label: 'החשבון', icon: 'account' }]
+  const bar = BAR[user.role]
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand"><Pipo size={44} /><span className="brand-name">פיפו</span></div>
-        <nav className="main-nav" aria-label="ניווט ראשי">
-          {items.map((i) => (
-            <NavLink key={i.to} to={i.to}>
-              {FIGMA_ICON[i.icon] ? <img className="nav-img" src={FIGMA_ICON[i.icon]} alt="" /> : <Icon name={i.icon} />}
-              <span>{i.label}</span>
-            </NavLink>
-          ))}
-        </nav>
-      </header>
+      {user.role !== 'parent' && (
+        <NavLink to="/account" className="account-corner" aria-label="החשבון"><Icon name="account" /></NavLink>
+      )}
       <main><Outlet /></main>
+      <nav className="main-nav" aria-label="ניווט ראשי">
+        <Side item={bar.start} />
+        <NavLink to={bar.home.to} className="nav-home" aria-label={bar.home.label}>
+          <img src={pipoIcon} width={91} height={91} alt="" draggable={false} />
+        </NavLink>
+        <Side item={bar.end} />
+      </nav>
     </div>
   )
 }

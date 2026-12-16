@@ -93,25 +93,157 @@ body { background: var(--paper); }
 .nav-img { inline-size: 24px; block-size: 24px; object-fit: contain; flex: none; }
 
 /* Phones: a floating lavender pill, icons only (Figma: 347 × 75, 40px corners). */
-@media (max-width: 759px) {
-  /* As in the design, phones have no top bar: each page opens with its own heading, and the tabs sit at the bottom. */
-  .topbar { display: contents; }
-  .topbar .brand { display: none; }
-  main { padding-block-start: var(--s-4); }
-  .app { padding-block-end: calc(120px + env(safe-area-inset-bottom)); }
-  html { scroll-padding-block-end: calc(110px + env(safe-area-inset-bottom)); }
-  .main-nav {
-    inset: auto 16px calc(16px + env(safe-area-inset-bottom)) 16px;
-    min-block-size: 75px; padding: 0 var(--s-4);
-    border-radius: var(--radius-pill);
-    background: var(--cover-soft);
-    box-shadow: 0 12px 30px -16px rgb(67 49 176 / 0.45);
-    align-items: center;
-  }
-  .main-nav a { flex: none; inline-size: 56px; block-size: 56px; min-block-size: 0; padding: 0; border-radius: 50%; justify-content: center; }
-  .main-nav a > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .main-nav a .icon { inline-size: 28px; block-size: 28px; padding: 0; background: none; color: var(--ink); stroke-width: 2; }
-  .main-nav a .nav-img { inline-size: 30px; block-size: 30px; }
-  .main-nav a.active { background: var(--lilac); }
-  .main-nav a.active .icon { background: none; color: var(--ink); }
+/* Phone layout at every width (Figma: 347 × 75 tab bar, 40px corners). */
+/* As in the design, phones have no top bar: each page opens with its own heading, and the tabs sit at the bottom. */
+.topbar { display: contents; }
+.topbar .brand { display: none; }
+main { padding-block-start: var(--s-4); }
+.app { padding-block-end: calc(120px + env(safe-area-inset-bottom)); }
+html { scroll-padding-block-end: calc(110px + env(safe-area-inset-bottom)); }
+.main-nav {
+  inset: auto 16px calc(16px + env(safe-area-inset-bottom)) 16px;
+  min-block-size: 75px; padding: 0 var(--s-4);
+  border-radius: var(--radius-pill);
+  background: var(--cover-soft);
+  box-shadow: 0 12px 30px -16px rgb(67 49 176 / 0.45);
+  align-items: center;
 }
+.main-nav a { flex: none; inline-size: 56px; block-size: 56px; min-block-size: 0; padding: 0; border-radius: 50%; justify-content: center; }
+.main-nav a > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.main-nav a .icon { inline-size: 28px; block-size: 28px; padding: 0; background: none; color: var(--ink); stroke-width: 2; }
+.main-nav a .nav-img { inline-size: 30px; block-size: 30px; }
+.main-nav a.active { background: var(--lilac); }
+.main-nav a.active .icon { background: none; color: var(--ink); }
+
+/* ---------- the phone ----------
+   Pipo is a phone app. On a wide screen the app stays phone-sized, centred like a phone on a lavender table. */
+:root { background: linear-gradient(160deg, #EFE9FF 0%, #E2D8FF 100%) fixed; }
+body { background: none; }
+.app, .auth-page {
+  max-inline-size: 430px; margin-inline: auto; min-block-size: 100dvh;
+  background: var(--paper);
+}
+@media (min-width: 480px) {
+  .app, .auth-page { box-shadow: 0 0 0 1px rgb(67 49 176 / 0.06), 0 30px 80px -30px rgb(67 49 176 / 0.45); }
+}
+.app { padding-inline: 20px; }
+.auth-page { grid-template-columns: none; }
+/* The tab bar floats inside the phone column, not across the whole window. */
+.main-nav { inset-inline: max(16px, calc(50% - 215px + 16px)); }
+
+/* ---------- depth ---------- */
+.stand {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(255 255 255 / 0.55), transparent 55%),
+    linear-gradient(160deg, #D9CCFF 0%, var(--lilac) 45%, #B7A2FF 100%);
+  box-shadow: 0 2px 0 rgb(255 255 255 / 0.6) inset, 0 24px 40px -22px rgb(67 49 176 / 0.65);
+}
+.panel, .checklist-rows, .today-list, .roster-list, .upcoming, .learned {
+  box-shadow: 0 1px 2px rgb(67 49 176 / 0.06), 0 14px 32px -18px rgb(67 49 176 / 0.35);
+}
+.student-head {
+  background: linear-gradient(160deg, #D9CCFF 0%, var(--lilac) 55%, #B7A2FF 100%);
+  box-shadow: 0 24px 40px -24px rgb(67 49 176 / 0.6);
+}
+.main-nav { box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 18px 36px -14px rgb(67 49 176 / 0.55); }
+/* The active tab: a filled purple circle with a white icon, the strongest cue on the bar. */
+.main-nav a.active { background: var(--cover); box-shadow: 0 8px 16px -8px rgb(67 49 176 / 0.8); }
+.main-nav a.active .icon { color: #fff; }
+.main-nav a.active .nav-img { filter: brightness(0) invert(1); }
+
+/* ---------- home tiles: three pastel numbers, colour-coded ---------- */
+.home-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; }
+.home-tile {
+  display: grid; align-content: space-between; gap: var(--s-2);
+  min-block-size: 108px; padding: 14px; border-radius: 24px;
+  box-shadow: 0 14px 26px -18px rgb(67 49 176 / 0.55);
+}
+.home-tile dt { font-size: var(--t-xs); font-weight: 600; color: var(--ink-soft); }
+.home-tile dd { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.home-tile dd small { font-size: var(--t-xs); font-weight: 600; margin-inline-start: 4px; color: var(--ink-soft); }
+.home-tile.is-butter { background: linear-gradient(160deg, #FFF0C4, var(--butter)); }
+.home-tile.is-mint { background: linear-gradient(160deg, #E3F8EA, var(--mint)); }
+.home-tile.is-blush { background: linear-gradient(160deg, #FFE9EE, var(--blush)); }
+.practice { gap: 20px; }
+
+/* ---------- Figma home v2 ---------- */
+.practice { gap: 40px; padding-block-end: 40px; }
+.home-head { padding-block-start: 16px; }
+.home-hello h1 { font-size: 20px; font-weight: 500; }
+.home-hello p { font-size: 15px; font-weight: 500; color: var(--ink); }
+
+/* The lilac card: the pieces the teacher set, each a yellow pill with a green play button. */
+.pieces-card { background: var(--lilac); border-radius: 30px; padding: 23px 26px 26px; display: grid; gap: 24px; }
+.pieces-card h2 { font-size: 15px; font-weight: 500; color: #000; }
+.pieces-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.piece-row {
+  inline-size: 100%; min-block-size: 64px; padding: 0 19px 0 23px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 0; border-radius: 25px; background: #FFDC7B; color: #000;
+  font: inherit; font-size: 15px; font-weight: 500; text-align: start; cursor: pointer;
+  transition: transform 0.12s;
+}
+.piece-row:active { transform: scale(0.98); }
+.piece-row.is-played, .piece-row.is-free { background: #FFF5D9; }
+.piece-name { flex: 1; }
+.piece-play { position: relative; inline-size: 41px; block-size: 41px; flex: none; display: grid; place-items: center; }
+.piece-play > img:first-child { position: absolute; inset: -2px; inline-size: 45px; block-size: 45px; }
+/* The triangle is drawn pointing up; turned a quarter it points the way Hebrew reads. */
+.piece-play-tri { position: relative; inline-size: 25px; block-size: 20px; transform: rotate(-90deg) translateY(-2px); }
+.piece-replay { inline-size: 37px; block-size: 37px; flex: none; }
+
+/* The green card: what happened at the last lesson. */
+.lesson-card { background: #BAECCE; border-radius: 20px; overflow: hidden; }
+.lesson-card > button {
+  inline-size: 100%; min-block-size: 97px; padding: 0 34px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 500; color: #000; text-align: start;
+}
+.lesson-card.is-open > button { min-block-size: 0; padding-block: 22px 8px; font-weight: 700; }
+.lesson-body { padding: 0 34px 24px; font-size: 15px; }
+.lesson-body p { margin: 0 0 8px; }
+.lesson-body ul { margin: 0; padding-inline-start: 18px; }
+
+.back-home { justify-self: start; border: 0; background: var(--cover-soft); color: var(--ink); font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.stand-says { font-size: 18px; }
+
+/* Account: a small circle in the top corner, out of the tab bar. */
+.account-corner {
+  position: fixed; inset-block-start: calc(14px + env(safe-area-inset-top)); inset-inline-end: max(14px, calc(50% - 215px + 14px)); z-index: 15;
+  inline-size: 40px; block-size: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--cover-soft); color: var(--ink);
+}
+.account-corner .icon { inline-size: 22px; block-size: 22px; }
+.account-corner.active { background: var(--lilac); }
+
+/* ---------- the tab bar, Figma v2: 291 × 59 pill, Pipo raised in the middle ---------- */
+.main-nav {
+  position: fixed; z-index: 20; inset: auto auto calc(24px + env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  inline-size: 291px; min-block-size: 59px; block-size: 59px; padding: 0 36px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 40px; background: #EBE4FD;
+  box-shadow: 0 14px 30px -16px rgb(67 49 176 / 0.45);
+}
+.main-nav a.nav-side {
+  inline-size: 48px; block-size: 48px; min-block-size: 0; padding: 0; flex: none;
+  display: grid; place-items: center; border-radius: 50%; background: none; box-shadow: none;
+}
+.main-nav a.nav-side .nav-img { inline-size: 32px; block-size: 32px; }
+.main-nav a.nav-side .icon { inline-size: 28px; block-size: 28px; color: #A89BE8; background: none; padding: 0; }
+.main-nav a.nav-side.active { background: #fff; box-shadow: none; }
+/* The active side icon is darkened so it stands out from the faint idle ones. */
+.main-nav a.nav-side.active .nav-img { filter: brightness(0.55) saturate(1.8); }
+.main-nav a.nav-side.active .icon { color: var(--cover-deep); }
+.main-nav a.nav-home {
+  position: absolute; inset-inline-start: 50%; inset-block-start: -19px; transform: translateX(50%);
+  inline-size: 91px; block-size: 91px; padding: 0; border-radius: 50%; background: none; box-shadow: none;
+  filter: drop-shadow(0 10px 14px rgb(67 49 176 / 0.35));
+  transition: transform 0.15s;
+}
+[dir='ltr'] .main-nav a.nav-home { transform: translateX(-50%); }
+.main-nav a.nav-home img { inline-size: 91px; block-size: 91px; display: block; }
+.main-nav a.nav-home.active { background: none; box-shadow: none; }
+.main-nav a.nav-home:active { transform: translateX(50%) scale(0.95); }
+.app { padding-block-end: calc(130px + env(safe-area-inset-bottom)); }
+.record-piece { margin: 0; font-size: 22px; font-weight: 700; color: var(--ink); }
+.stand.is-stage .record-piece { color: #fff; }

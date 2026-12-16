@@ -1,46 +1,32 @@
 /* ---------- phones ---------- */
-@media (max-width: 759px) {
-  html { scroll-padding-block-end: calc(88px + env(safe-area-inset-bottom)); }
-  .tabs-strip button { font-size: 0.875rem; padding: 0 8px; }
-  .app { padding-block-end: calc(112px + env(safe-area-inset-bottom)); }
-  /* backdrop-filter would make the top bar the containing block of the fixed tab bar. */
-  .topbar { backdrop-filter: none; background: var(--paper); margin-block-end: var(--s-4); }
-  .main-nav {
-    position: fixed; inset: auto 0 0 0; z-index: 20;
-    justify-content: space-around; gap: 0;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: var(--sheet); border-radius: 0;
-    box-shadow: 0 -1px 0 var(--rule), 0 -10px 24px -18px rgb(20 42 77 / 0.35);
-  }
-  .main-nav a {
-    flex: 1; flex-direction: column; justify-content: center; gap: 2px;
-    min-block-size: 56px; padding: 4px 6px; border-radius: var(--radius-md);
-    font-size: var(--t-xs); color: var(--muted); white-space: nowrap;
-  }
-  .main-nav a:hover { background: none; }
-  .main-nav a.active { background: none; color: var(--cover); font-weight: 700; }
-  /* The active tab's icon sits in a soft pill, so it reads at a glance without relying on colour alone. */
-  .main-nav a .icon { inline-size: 52px; block-size: 30px; padding: 4px 15px; border-radius: 999px; }
-  .main-nav a.active .icon { background: var(--cover); color: #fff; }
-  .stats dd { font-size: var(--t-lg); }
-  .program li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; }
-  .program-title { grid-column: 2 / -1; }
-  .program .status-chip { grid-column: 2; justify-self: start; }
-  .program .danger-text { grid-column: 3; }
+/* Pipo is a phone app: these layout rules apply at every screen size. */
+html { scroll-padding-block-end: calc(88px + env(safe-area-inset-bottom)); }
+.tabs-strip button { font-size: 0.875rem; padding: 0 8px; }
+.app { padding-block-end: calc(112px + env(safe-area-inset-bottom)); }
+/* backdrop-filter would make the top bar the containing block of the fixed tab bar. */
+.topbar { backdrop-filter: none; background: var(--paper); margin-block-end: var(--s-4); }
+.main-nav {
+  position: fixed; inset: auto 0 0 0; z-index: 20;
+  justify-content: space-around; gap: 0;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--sheet); border-radius: 0;
+  box-shadow: 0 -1px 0 var(--rule), 0 -10px 24px -18px rgb(20 42 77 / 0.35);
 }
-
-@media (min-width: 760px) {
-  .auth-page { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
-  .auth-hero { min-block-size: 100dvh; align-content: center; padding: var(--s-7) var(--s-7) 200px; }
-  .cover-frame { padding: var(--s-7) var(--s-6); gap: var(--s-3); inline-size: min(100%, 440px); justify-self: center; }
-  .cover-title { font-size: var(--t-3xl); }
-  .cover-sub { font-size: var(--t-md); }
-  .hero-keys { block-size: 150px; }
-  .auth-card { align-content: center; padding-block: var(--s-7); }
-  .auth-card h1 { font-size: var(--t-3xl); }
-  .student-head { padding: var(--s-7) var(--s-6) var(--s-6); }
-  .student-name { font-size: var(--t-3xl); }
+.main-nav a {
+  flex: 1; flex-direction: column; justify-content: center; gap: 2px;
+  min-block-size: 56px; padding: 4px 6px; border-radius: var(--radius-md);
+  font-size: var(--t-xs); color: var(--muted); white-space: nowrap;
 }
+.main-nav a:hover { background: none; }
+.main-nav a.active { background: none; color: var(--cover); font-weight: 700; }
+/* The active tab's icon sits in a soft pill, so it reads at a glance without relying on colour alone. */
+.main-nav a .icon { inline-size: 52px; block-size: 30px; padding: 4px 15px; border-radius: 999px; }
+.main-nav a.active .icon { background: var(--cover); color: #fff; }
+.stats dd { font-size: var(--t-lg); }
+.program li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; }
+.program-title { grid-column: 2 / -1; }
+.program .status-chip { grid-column: 2; justify-self: start; }
+.program .danger-text { grid-column: 3; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
