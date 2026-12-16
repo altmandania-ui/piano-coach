@@ -165,3 +165,85 @@ body { background: none; }
 .home-tile.is-mint { background: linear-gradient(160deg, #E3F8EA, var(--mint)); }
 .home-tile.is-blush { background: linear-gradient(160deg, #FFE9EE, var(--blush)); }
 .practice { gap: 20px; }
+
+/* ---------- Figma home v2 ---------- */
+.practice { gap: 40px; padding-block-end: 40px; }
+.home-head { padding-block-start: 16px; }
+.home-hello h1 { font-size: 20px; font-weight: 500; }
+.home-hello p { font-size: 15px; font-weight: 500; color: var(--ink); }
+
+/* The lilac card: the pieces the teacher set, each a yellow pill with a green play button. */
+.pieces-card { background: var(--lilac); border-radius: 30px; padding: 23px 26px 26px; display: grid; gap: 24px; }
+.pieces-card h2 { font-size: 15px; font-weight: 500; color: #000; }
+.pieces-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.piece-row {
+  inline-size: 100%; min-block-size: 64px; padding: 0 19px 0 23px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 0; border-radius: 25px; background: #FFDC7B; color: #000;
+  font: inherit; font-size: 15px; font-weight: 500; text-align: start; cursor: pointer;
+  transition: transform 0.12s;
+}
+.piece-row:active { transform: scale(0.98); }
+.piece-row.is-played, .piece-row.is-free { background: #FFF5D9; }
+.piece-name { flex: 1; }
+.piece-play { position: relative; inline-size: 41px; block-size: 41px; flex: none; display: grid; place-items: center; }
+.piece-play > img:first-child { position: absolute; inset: -2px; inline-size: 45px; block-size: 45px; }
+/* The triangle is drawn pointing up; turned a quarter it points the way Hebrew reads. */
+.piece-play-tri { position: relative; inline-size: 25px; block-size: 20px; transform: rotate(-90deg) translateY(-2px); }
+.piece-replay { inline-size: 37px; block-size: 37px; flex: none; }
+
+/* The green card: what happened at the last lesson. */
+.lesson-card { background: #BAECCE; border-radius: 20px; overflow: hidden; }
+.lesson-card > button {
+  inline-size: 100%; min-block-size: 97px; padding: 0 34px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 500; color: #000; text-align: start;
+}
+.lesson-card.is-open > button { min-block-size: 0; padding-block: 22px 8px; font-weight: 700; }
+.lesson-body { padding: 0 34px 24px; font-size: 15px; }
+.lesson-body p { margin: 0 0 8px; }
+.lesson-body ul { margin: 0; padding-inline-start: 18px; }
+
+.back-home { justify-self: start; border: 0; background: var(--cover-soft); color: var(--ink); font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.stand-says { font-size: 18px; }
+
+/* Account: a small circle in the top corner, out of the tab bar. */
+.account-corner {
+  position: fixed; inset-block-start: calc(14px + env(safe-area-inset-top)); inset-inline-end: max(14px, calc(50% - 215px + 14px)); z-index: 15;
+  inline-size: 40px; block-size: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--cover-soft); color: var(--ink);
+}
+.account-corner .icon { inline-size: 22px; block-size: 22px; }
+.account-corner.active { background: var(--lilac); }
+
+/* ---------- the tab bar, Figma v2: 291 × 59 pill, Pipo raised in the middle ---------- */
+.main-nav {
+  position: fixed; z-index: 20; inset: auto auto calc(24px + env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  inline-size: 291px; min-block-size: 59px; block-size: 59px; padding: 0 36px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 40px; background: #EBE4FD;
+  box-shadow: 0 14px 30px -16px rgb(67 49 176 / 0.45);
+}
+.main-nav a.nav-side {
+  inline-size: 48px; block-size: 48px; min-block-size: 0; padding: 0; flex: none;
+  display: grid; place-items: center; border-radius: 50%; background: none; box-shadow: none;
+}
+.main-nav a.nav-side .nav-img { inline-size: 32px; block-size: 32px; }
+.main-nav a.nav-side .icon { inline-size: 28px; block-size: 28px; color: #A89BE8; background: none; padding: 0; }
+.main-nav a.nav-side.active { background: #fff; box-shadow: none; }
+/* The active side icon is darkened so it stands out from the faint idle ones. */
+.main-nav a.nav-side.active .nav-img { filter: brightness(0.55) saturate(1.8); }
+.main-nav a.nav-side.active .icon { color: var(--cover-deep); }
+.main-nav a.nav-home {
+  position: absolute; inset-inline-start: 50%; inset-block-start: -19px; transform: translateX(50%);
+  inline-size: 91px; block-size: 91px; padding: 0; border-radius: 50%; background: none; box-shadow: none;
+  filter: drop-shadow(0 10px 14px rgb(67 49 176 / 0.35));
+  transition: transform 0.15s;
+}
+[dir='ltr'] .main-nav a.nav-home { transform: translateX(-50%); }
+.main-nav a.nav-home img { inline-size: 91px; block-size: 91px; display: block; }
+.main-nav a.nav-home.active { background: none; box-shadow: none; }
+.main-nav a.nav-home:active { transform: translateX(50%) scale(0.95); }
+.app { padding-block-end: calc(130px + env(safe-area-inset-bottom)); }
+.record-piece { margin: 0; font-size: 22px; font-weight: 700; color: var(--ink); }
+.stand.is-stage .record-piece { color: #fff; }
