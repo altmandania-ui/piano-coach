@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.routers.schedule import generate_year
+from app.services.timetable import generate_year
 
 from .conftest import register
 

@@ -3,7 +3,6 @@
 The teacher writes everything. Students and parents read, and can tick off homework repetitions.
 """
 
-import json
 from datetime import datetime
 from typing import Literal
 
@@ -11,10 +10,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, NaiveDatetime
 from sqlmodel import Session, select
 
-from app.analysis.score import load_score
 from app.auth import current_user, ensure_can_view, require_teacher
 from app.db import get_session
-from app.models import Assignment, HomeworkTask, Lesson, PracticeSession, ProgramItem, Student, User
+from app.services import drills
+from app.models import HomeworkTask, Lesson, PracticeSession, ProgramItem, Student, User
 
 router = APIRouter(tags=["lessons"])
 
@@ -179,10 +178,6 @@ def delete_homework(task_id: int, _: User = Depends(require_teacher), session: S
     session.commit()
 
 
-def _bar_label(a: int, b: int) -> str:
-    return f"תיבה {a}" if a == b else f"תיבות {a}–{b}"
-
-
 @router.post("/sessions/{session_id}/drill", response_model=HomeworkTask, status_code=201)
 def drill_from_recording(session_id: int, user: User = Depends(current_user), session: Session = Depends(get_session)):
     """'Fix this spot': turn the bars a recording got wrong into a focused homework step."""
@@ -190,36 +185,7 @@ def drill_from_recording(session_id: int, user: User = Depends(current_user), se
     ensure_can_view(session, user, practice.student_id)
     if user.role == "parent":
         raise HTTPException(403, "התלמיד/ה או המורה יוצרים תרגול ממוקד")
-    bars = json.loads(practice.analysis_json or "{}").get("problem_bars") or []
-    if not bars:
-        raise HTTPException(400, "בהקלטה הזאת לא נמצאו תיבות בעייתיות")
-
-    # The longest run of consecutive problem bars is the spot to work on, with one bar of lead-in.
-    bars = sorted(bars)
-    runs, start = [], bars[0]
-    for prev, cur in zip(bars, bars[1:] + [None]):
-        if cur != prev + 1:
-            runs.append((start, prev))
-            start = cur
-    lo, hi = max(runs, key=lambda r: (r[1] - r[0], -r[0]))
-    lo = max(1, lo - 1)
-
-    tempo = None
-    assignment = session.get(Assignment, practice.assignment_id) if practice.assignment_id else None
-    if assignment and assignment.reference_midi_path:
-        try:
-            tempo = round(load_score(assignment.reference_midi_path).tempo_bpm * 0.6)
-        except Exception:
-            tempo = None
-    title = f"{_bar_label(lo, hi)} לאט" + (f" (מטרונום {tempo})" if tempo else "") + ", עד שזה יוצא נקי"
-    if assignment:
-        title = f"{assignment.piece_title}: {title}"
-    task = HomeworkTask(student_id=practice.student_id, assignment_id=practice.assignment_id,
-                        title=title, bar_from=lo, bar_to=hi, tempo_bpm=tempo, goal_reps=3)
-    session.add(task)
-    session.commit()
-    session.refresh(task)
-    return task
+    return drills.drill_from_recording(session, practice)
 
 
 # ---------- yearly programme ----------

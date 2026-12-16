@@ -24,7 +24,7 @@ from app.models import (
     Assignment, AvailabilityWindow, Holiday, HomeworkTask, Lesson, ParentLink, PracticeSession, ProgramItem,
     ScheduleSettings, Student, TeacherHours, User, WeeklySlot,
 )
-from app.routers.schedule import generate_year
+from app.services.timetable import generate_year
 
 PASSWORD = "piano1234"
 TEACHER_EMAIL = "teacher@example.com"
@@ -265,7 +265,7 @@ def _past_lessons(weekday: int, hour: int, count: int, today: date) -> list[date
 
 def _record(session: Session, student: Student, assignment: Assignment, piece: dict, take: Take,
             now: datetime) -> None:
-    from tests.synth import synthesize  # dev-only helper that renders notes to piano-like audio
+    from app.analysis.synth import synthesize  # dev-only helper that renders notes to piano-like audio
 
     path = storage.UPLOAD_DIR / DEMO_DIR_NAME / f"take-{student.id}-{take.days_ago}.wav"
     synthesize(path, notes=_wrong_notes(piece["notes"], take.wrong_bars), bpm=piece["bpm"] * take.speed,
@@ -294,7 +294,7 @@ def _school_year(session: Session, today: date) -> None:
 
 def build_demo(session: Session, now: datetime | None = None, with_recordings: bool = True) -> dict[str, int]:
     """Add the demo studio to an empty database. Returns counts of what was made."""
-    from tests.synth import write_midi
+    from app.analysis.synth import write_midi
 
     now = now or datetime.now()
     today = now.date()
