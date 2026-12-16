@@ -1,4 +1,4 @@
-from .conftest import register
+from .conftest import enrolled_student, register
 from .synth import PIECE, synthesize, write_midi
 
 
@@ -45,7 +45,7 @@ def test_homework_reps_by_student_complete_the_task(client, teacher):
 def test_other_family_cannot_touch_homework(client, teacher):
     sid, _, _ = setup_family(client, teacher)
     task = client.post(f"/api/students/{sid}/homework", headers=teacher, json={"title": "x"}).json()
-    stranger, _ = register(client, "student", "other@example.com", "דן")
+    stranger, _ = enrolled_student(client, teacher, "other@example.com", "דן")
     assert client.patch(f"/api/homework/{task['id']}", headers=stranger, json={"done_reps": 3}).status_code == 404
     assert client.get(f"/api/students/{sid}/homework", headers=stranger).status_code == 404
 

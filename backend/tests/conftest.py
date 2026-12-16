@@ -36,3 +36,9 @@ def register(client, role, email, name="Test", family_code=None, password="secre
 def teacher(client):
     headers, _ = register(client, "teacher", "teacher@example.com", "המורה")
     return headers
+
+
+def enrolled_student(client, teacher, email, name="Test"):
+    """The teacher onboards a student, then the student signs up with the family code."""
+    record = client.post("/api/students", json={"name": name}, headers=teacher).json()
+    return register(client, "student", email, name, family_code=record["family_code"])
