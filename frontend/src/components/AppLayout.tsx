@@ -1,23 +1,31 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../useAuth'
 import BrandMark from './BrandMark'
+import Icon, { type IconName } from './Icon'
 
-const NAV = {
-  teacher: [{ to: '/students', label: 'תלמידים' }],
-  student: [{ to: '/practice', label: 'תרגול' }, { to: '/progress', label: 'התקדמות' }],
-  parent: [{ to: '/children', label: 'הילדים' }],
+type NavItem = { to: string; label: string; icon: IconName }
+
+const NAV: Record<string, NavItem[]> = {
+  teacher: [{ to: '/students', label: 'תלמידים', icon: 'students' }],
+  student: [{ to: '/practice', label: 'תרגול', icon: 'practice' }, { to: '/progress', label: 'התקדמות', icon: 'progress' }],
+  parent: [{ to: '/children', label: 'הילדים', icon: 'children' }],
 }
 
 export default function AppLayout() {
   const { user } = useAuth()
   if (!user) return null
-  const items = [...NAV[user.role], { to: '/account', label: 'החשבון' }]
+  const items: NavItem[] = [...NAV[user.role], { to: '/account', label: 'החשבון', icon: 'account' }]
   return (
     <div className="app">
       <header className="topbar">
         <div className="brand"><BrandMark /><span className="brand-name">מאמן פסנתר</span></div>
         <nav className="main-nav" aria-label="ניווט ראשי">
-          {items.map((i) => <NavLink key={i.to} to={i.to}>{i.label}</NavLink>)}
+          {items.map((i) => (
+            <NavLink key={i.to} to={i.to}>
+              <Icon name={i.icon} />
+              <span>{i.label}</span>
+            </NavLink>
+          ))}
         </nav>
       </header>
       <main><Outlet /></main>
