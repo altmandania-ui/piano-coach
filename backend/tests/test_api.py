@@ -54,3 +54,23 @@ def test_reference_rejects_non_midi(client, teacher):
     res = client.post(f"/api/assignments/{assignment['id']}/reference",
                       files={"midi": ("x.mid", b"not midi", "audio/midi")}, headers=teacher)
     assert res.status_code == 400
+
+
+def test_score_notes_for_the_guide(client, teacher, tmp_path):
+    noa = client.post("/api/students", json={"name": "Noa", "level": "beginner"}, headers=teacher).json()
+    student, _ = register(client, "student", "s@example.com", "Noa", family_code=noa["family_code"])
+    assignment = client.post("/api/students/assignments",
+                             json={"student_id": noa["id"], "piece_title": "Scale study"}, headers=teacher).json()
+    assert client.get(f"/api/assignments/{assignment['id']}/notes", headers=student).status_code == 404
+
+    notes = [(1, 0, 60, 1), (1, 1, 64, 1), (1, 0, 48, 4), (2, 0, 67, 2)]
+    midi = write_midi(tmp_path / "piece.mid", notes=notes).read_bytes()
+    client.post(f"/api/assignments/{assignment['id']}/reference",
+                files={"midi": ("piece.mid", midi, "audio/midi")}, headers=teacher)
+
+    res = client.get(f"/api/assignments/{assignment['id']}/notes", headers=student)
+    assert res.status_code == 200
+    bars = res.json()["bars"]
+    assert [n["pitch"] for n in bars[0]["right"]] == [60, 64]
+    assert [n["pitch"] for n in bars[0]["left"]] == [48]
+    assert bars[1]["right"][0] == {"pitch": 67, "beats": 2.0}

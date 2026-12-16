@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import Avatar from '../../ui/pipo/Avatar'
 import { PipoButton } from '../../ui/pipo/Controls'
 import { useTeacherName } from '../../ui/pipo/useTeacherName'
-import { api, parseAnalysis, type Assignment, type HomeworkTask, type Lesson, type PracticeSession, type RecordingMode } from '../../api/client'
+import { api, parseAnalysis, type Assignment, type HomeworkTask, type Lesson, type PracticeSession, type RecordingMode, type ScoreNotes } from '../../api/client'
 import PracticeChecklist from './PracticeChecklist'
 import { useAuth } from '../auth/useAuth'
 import AnalysisView from './AnalysisView'
@@ -16,6 +16,7 @@ import LiveStaff from '../../ui/LiveStaff'
 import playCircle from '../../assets/figma/play-circle.svg'
 import playTriangle from '../../assets/figma/play-triangle.svg'
 import replayIcon from '../../assets/figma/replay.svg'
+import GuidedPractice from './GuidedPractice'
 import type { PipoMood } from '../../ui/Pipo'
 
 function micError(e: unknown): string {
@@ -79,7 +80,8 @@ export default function StudentPractice() {
   const [lastLesson, setLastLesson] = useState<Lesson | null>(null)
   const [showLesson, setShowLesson] = useState(false)
   // Home lists the pieces; tapping one opens the recorder for it.
-  const [view, setView] = useState<'home' | 'record'>('home')
+  const [view, setView] = useState<'home' | 'record' | 'guide'>('home')
+  const [guide, setGuide] = useState<{ id: number; title: string; score: ScoreNotes } | null>(null)
   const [now] = useState(() => Date.now())
   const countdownTimer = useRef<number | undefined>(undefined)
   const recorder = useRef<MediaRecorder | null>(null)
@@ -251,7 +253,19 @@ export default function StudentPractice() {
     return { mood: 'happy', text: openHomework.length === 1 ? 'יש תרגיל אחד להיום. מתחילים בהקלטה קצרה?' : `יש ${openHomework.length} תרגילים להיום. מתחילים בהקלטה קצרה?` }
   }
   const busy = recording || sending || countdown !== null
-  /** A piece opens the Pipo recording flow, with its newest open task when there is one. */
+  /** A piece with a score opens the step-by-step guide; one without opens the recorder. */
+  function openPiece(a: Assignment) {
+    api.scoreNotes(a.id)
+      .then((score) => {
+        if (score.bars.length === 0) throw new Error('empty')
+        setGuide({ id: a.id, title: a.piece_title, score })
+        setView('guide')
+        window.scrollTo({ top: 0 })
+      })
+      .catch(() => openRecorder(a.id))
+  }
+
+  /** The Pipo recording flow, with the piece's newest open task when there is one. */
   function openRecorder(id: number | null) {
     const task = openHomework.filter((h) => id !== null && h.assignment_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
     const q = new URLSearchParams()
@@ -268,6 +282,14 @@ export default function StudentPractice() {
     window.scrollTo({ top: 0 })
   }
   const pieces = mode === 'concert' ? assignments : [{ id: 0, piece_title: 'חופשי' }, ...assignments]
+
+  if (view === 'guide' && guide) {
+    return (
+      <GuidedPractice key={guide.id} pieceTitle={guide.title} score={guide.score} firstName={firstName}
+        nextLesson={nextLesson ? nextLessonLine(nextLesson, now) : null}
+        onExit={() => setView('home')} onRecord={() => openRecorder(guide.id)} />
+    )
+  }
 
   return (
     <div className="practice">
@@ -294,7 +316,7 @@ export default function StudentPractice() {
                 const played = sessions.some((x) => x.assignment_id === a.id)
                 return (
                   <li key={a.id}>
-                    <button type="button" className={`piece-row ${played ? 'is-played' : ''}`} onClick={() => openRecorder(a.id)}>
+                    <button type="button" className={`piece-row ${played ? 'is-played' : ''}`} onClick={() => openPiece(a)}>
                       <span className="piece-name">{a.piece_title}</span>
                       {played
                         ? <img className="piece-replay" src={replayIcon} width={37} height={37} alt="" />
