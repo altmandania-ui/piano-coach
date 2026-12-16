@@ -8,8 +8,9 @@ from sqlmodel import Session, select
 
 from app import storage
 from app.analysis import analyze_recording
+from app.auth import current_user, ensure_can_view, visible_student_ids
 from app.db import get_session
-from app.models import Assignment, PracticeSession, Student
+from app.models import Assignment, PracticeSession, Student, User
 
 router = APIRouter(prefix="/sessions", tags=["practice sessions"])
 
@@ -19,9 +20,11 @@ async def upload_recording(
     student_id: int = Form(...),
     assignment_id: int | None = Form(None),
     audio: UploadFile = File(...),
+    user: User = Depends(current_user),
     session: Session = Depends(get_session),
 ):
     """The student app uploads a recording; we store it and analyse it against the score."""
+    ensure_can_view(session, user, student_id)
     if not session.get(Student, student_id):
         raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
     reference: Path | None = None
@@ -59,8 +62,15 @@ async def upload_recording(
 
 
 @router.get("", response_model=list[PracticeSession])
-def list_sessions(student_id: int | None = None, session: Session = Depends(get_session)):
+def list_sessions(
+    student_id: int | None = None,
+    user: User = Depends(current_user),
+    session: Session = Depends(get_session),
+):
     query = select(PracticeSession).order_by(PracticeSession.created_at.desc())
     if student_id is not None:
+        ensure_can_view(session, user, student_id)
         query = query.where(PracticeSession.student_id == student_id)
+    elif (allowed := visible_student_ids(session, user)) is not None:
+        query = query.where(PracticeSession.student_id.in_(allowed))
     return session.exec(query).all()

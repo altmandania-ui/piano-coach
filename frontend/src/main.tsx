@@ -6,10 +6,16 @@ import '@fontsource/assistant/400.css'
 import '@fontsource/assistant/600.css'
 import '@fontsource/assistant/700.css'
 import './index.css'
+import { BrowserRouter } from 'react-router'
 import App from './App.tsx'
+import { AuthProvider } from './auth.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </BrowserRouter>
   </StrictMode>,
 )

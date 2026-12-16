@@ -1,5 +1,7 @@
 # Piano Coach 🎹
 
+> A college project (a study exercise, not a real business). Payments are tracked only, and all data is demo data.
+
 A college project: an app that helps a piano teacher follow and manage what their students practise.
 
 - **Student** records practice sessions in the app (from the browser microphone).
@@ -38,7 +40,16 @@ npm run dev
 # (Phones allow the microphone only on https; accept the certificate warning once.)
 ```
 
+Demo accounts: `cd backend && uv run python -m app.seed` creates a teacher, a student and a parent (password `piano1234`):
+`teacher@example.com`, `noa@example.com`, `parent@example.com`.
+
 Tests: `cd backend && uv run pytest`
+
+### Accounts and roles
+
+- **Teacher** (one per app): the first account can sign up as the teacher. She manages students, assignments and scores.
+- **Student**: records practice and sees their own progress. Signs up with the family code from the teacher, or without one (then joins the teacher's student list as a new student).
+- **Parent**: signs up with their child's family code and sees the child's assignments and recordings (read only). More children can be added with their codes.
 
 ## How the analysis works
 
@@ -71,4 +82,4 @@ Two of us work on this in parallel:
 - [x] Hebrew (RTL) interface, mobile-first design
 - [ ] Tune the analysis on real piano recordings; MusicXML scores
 - [ ] Full transcription (e.g. basic-pitch) for extra/wrong-note detection
-- [ ] Logins and roles (teacher / student)
+- [x] Logins and roles (teacher / student / parent)

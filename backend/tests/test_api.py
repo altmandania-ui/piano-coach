@@ -1,52 +1,31 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlmodel import Session, SQLModel, create_engine
-from sqlmodel.pool import StaticPool
-
-from app import storage
-from app.db import get_session
-from app.main import app
-
+from .conftest import register
 from .synth import PIECE, synthesize, write_midi
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(storage, "UPLOAD_DIR", tmp_path)
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    SQLModel.metadata.create_all(engine)
-
-    def override():
-        with Session(engine) as s:
-            yield s
-
-    app.dependency_overrides[get_session] = override
-    yield TestClient(app)
-    app.dependency_overrides.clear()
 
 
 def test_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
 
 
-def test_recording_without_score(client, tmp_path):
-    student = client.post("/api/students", json={"name": "Noa"}).json()
+def test_recording_without_score(client, teacher, tmp_path):
+    student, user = register(client, "student", "s@example.com", "נועה")
+    sid = user["students"][0]["id"]
     wav = synthesize(tmp_path / "take.wav").read_bytes()
-    res = client.post("/api/sessions", data={"student_id": str(student["id"])},
-                      files={"audio": ("take.wav", wav, "audio/wav")})
+    res = client.post("/api/sessions", data={"student_id": str(sid)},
+                      files={"audio": ("take.wav", wav, "audio/wav")}, headers=student)
     assert res.status_code == 201
     assert res.json()["status"] == "analyzed"
     assert "לא צורף תו" in res.json()["summary"]
 
 
-def test_full_flow_teacher_report(client, tmp_path):
-    student = client.post("/api/students", json={"name": "Noa", "level": "beginner"}).json()
+def test_full_flow_teacher_report(client, teacher, tmp_path):
+    noa = client.post("/api/students", json={"name": "Noa", "level": "beginner"}, headers=teacher).json()
+    student, _ = register(client, "student", "s@example.com", "Noa", family_code=noa["family_code"])
     assignment = client.post("/api/students/assignments",
-                             json={"student_id": student["id"], "piece_title": "Scale study"}).json()
+                             json={"student_id": noa["id"], "piece_title": "Scale study"}, headers=teacher).json()
 
     midi = write_midi(tmp_path / "piece.mid").read_bytes()
     res = client.post(f"/api/assignments/{assignment['id']}/reference",
-                      files={"midi": ("piece.mid", midi, "audio/midi")})
+                      files={"midi": ("piece.mid", midi, "audio/midi")}, headers=teacher)
     assert res.status_code == 200 and res.json()["reference_midi_path"]
 
     # Two takes, both with wrong notes in bar 3 -> bar 3 is a recurring problem.
@@ -54,13 +33,13 @@ def test_full_flow_teacher_report(client, tmp_path):
     for i in range(2):
         wav = synthesize(tmp_path / f"take{i}.wav", notes=wrong).read_bytes()
         res = client.post("/api/sessions",
-                          data={"student_id": str(student["id"]), "assignment_id": str(assignment["id"])},
-                          files={"audio": (f"take{i}.wav", wav, "audio/wav")})
+                          data={"student_id": str(noa["id"]), "assignment_id": str(assignment["id"])},
+                          files={"audio": (f"take{i}.wav", wav, "audio/wav")}, headers=student)
         assert res.status_code == 201
         assert res.json()["status"] == "analyzed", res.json()
         assert res.json()["accuracy_percent"] < 100
 
-    report = client.get(f"/api/students/{student['id']}/report").json()
+    report = client.get(f"/api/students/{noa['id']}/report", headers=teacher).json()
     piece = report["pieces"][0]
     assert report["total_recordings"] == 2
     assert piece["piece_title"] == "Scale study"
@@ -68,10 +47,10 @@ def test_full_flow_teacher_report(client, tmp_path):
     assert piece["latest_suggestions"]
 
 
-def test_reference_rejects_non_midi(client):
-    student = client.post("/api/students", json={"name": "Noa"}).json()
+def test_reference_rejects_non_midi(client, teacher):
+    noa = client.post("/api/students", json={"name": "Noa"}, headers=teacher).json()
     assignment = client.post("/api/students/assignments",
-                             json={"student_id": student["id"], "piece_title": "X"}).json()
+                             json={"student_id": noa["id"], "piece_title": "X"}, headers=teacher).json()
     res = client.post(f"/api/assignments/{assignment['id']}/reference",
-                      files={"midi": ("x.mid", b"not midi", "audio/midi")})
+                      files={"midi": ("x.mid", b"not midi", "audio/midi")}, headers=teacher)
     assert res.status_code == 400
