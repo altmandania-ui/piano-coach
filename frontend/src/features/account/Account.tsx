@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, ROLE_LABEL } from '../../api/client'
 import { useAuth } from '../auth/useAuth'
+import { LocationForm } from '../studio/LocationCard'
 
 export default function Account() {
   const { user, logout, setUser } = useAuth()
@@ -45,6 +46,8 @@ export default function Account() {
           {error && <p className="error" role="alert">{error}</p>}
         </section>
       )}
+
+      {user.role === 'teacher' && <LocationForm />}
 
       <button className="btn block" onClick={async () => { await logout(); navigate('/login') }}>יציאה מהחשבון</button>
     </div>
