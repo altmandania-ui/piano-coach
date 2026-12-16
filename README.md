@@ -40,15 +40,16 @@ npm run dev
 # (Phones allow the microphone only on https; accept the certificate warning once.)
 ```
 
-Demo accounts: `cd backend && uv run python -m app.seed` creates a teacher, a student and a parent (password `piano1234`):
-`teacher@example.com`, `noa@example.com`, `parent@example.com`.
+Demo studio: `cd backend && uv run python -m app.seed --reset` loads a full demo (9 students, lessons, homework,
+timetable, analysed recordings). Accounts and a class walkthrough are in [docs/demo.md](docs/demo.md).
+`--reset` wipes the local database first.
 
 Tests: `cd backend && uv run pytest`
 
 ### Accounts and roles
 
 - **Teacher** (one per app): the first account can sign up as the teacher. She manages students, assignments and scores.
-- **Student**: records practice and sees their own progress. Signs up with the family code from the teacher, or without one (then joins the teacher's student list as a new student).
+- **Student**: records practice and sees their own progress. Signs up with the family code the teacher gives when she onboards them.
 - **Parent**: signs up with their child's family code and sees the child's assignments and recordings (read only). More children can be added with their codes.
 
 ## How the analysis works
