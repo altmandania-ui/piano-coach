@@ -1,0 +1,20 @@
+.phone-stage {
+  min-block-size: 100vh; display: flex; align-items: center; justify-content: center; gap: 64px;
+  padding: 32px; background: linear-gradient(160deg, #f3f0ff, #e6e0ff); font-family: 'Noto Sans Hebrew Variable', sans-serif;
+}
+.phone-side { max-inline-size: 300px; color: #1d1838; }
+.phone-side h1 { font-size: 44px; margin: 0 0 12px; color: #4f3fc9; }
+.phone-side p { font-size: 18px; line-height: 1.6; margin: 0 0 12px; }
+.phone-side-note { font-size: 15px !important; color: #5d5878; }
+.phone {
+  position: relative; flex: none; inline-size: 390px; block-size: min(844px, calc(100vh - 64px));
+  padding: 40px 14px 14px; border-radius: 54px; background: #15121f;
+  box-shadow: 0 30px 60px -20px rgb(40 30 110 / 0.45), inset 0 0 0 2px #3a3550;
+}
+.phone-notch {
+  position: absolute; inset-block-start: 12px; inset-inline-start: 50%; translate: -50% 0; z-index: 1;
+  inline-size: 90px; block-size: 18px; border-radius: 12px; background: #000;
+}
+[dir='rtl'] .phone-notch { translate: 50% 0; }
+.phone-screen { display: block; inline-size: 100%; block-size: 100%; border: 0; border-radius: 8px 8px 40px 40px; background: #fcfbff; }
+@media (max-width: 900px) { .phone-side { display: none; } }
