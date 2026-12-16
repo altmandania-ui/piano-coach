@@ -38,7 +38,7 @@ Every account's password is **piano1234**.
 
 עומר, ליה and שירה have no accounts yet: their family codes are still waiting to be used.
 
-## A 5-minute walkthrough
+## A walkthrough (about 10 minutes)
 
 1. **Teacher → תלמידים.** The student bank, each student with level and family code.
 2. **Onboard a new student live.** Press "תלמיד/ה חדש/ה", fill in name, level, age and parent details, and
@@ -58,6 +58,21 @@ Every account's password is **piano1234**.
 8. **Log in as yael@example.com.** One parent and two children: switch between דן and מאיה and see
    upcoming lessons (the Hanukkah break is skipped), what was learned, and homework. Under לו״ז, the studio
    address with Waze and Google Maps buttons.
-9. **Log in as noa@example.com.** The student's side: practise, record, and see her progress.
+9. **Reminders and calendar, as רונית (parent@example.com).** On לו״ז press "הוספה ליומן בטלפון ותזכורות"
+   (or go to החשבון → תזכורות ויומן):
+   - Pick **תזכורת לפני שיעור** (an hour before is the default).
+   - Under **תזכורת לתרגל**, tap practice days on the little piano keys (say א, ג, ה) and set a time.
+   - Press **הוספה ליומן בטלפון**. The Mac's Calendar app opens and asks to subscribe: accept, and נועה's
+     lessons appear in the real calendar with the alert, the studio address, and the weekly practice reminder.
+   - Show that it stays in sync: cancel one of נועה's upcoming lessons in the app, then in Calendar choose
+     View → Refresh Calendars (⌘R). The lesson shows as cancelled.
+   - Log in as the teacher and subscribe the same way: her calendar has every lesson, each with the
+     student's name. Families only ever get their own.
+10. **Log in as noa@example.com.** The student's side: practise, record, and see her progress. Under
+   החשבון she can set her own practice reminder.
 
 The holiday dates in the demo are examples, not an official school calendar.
+
+**About the calendar in class:** while the app runs on the laptop, only the laptop's own Calendar app can
+subscribe. The Google Calendar button and phones need the app to be online, and the screen says so. After
+class, remove the demo calendar from the Mac: in Calendar, right-click "פיפו: שיעורי פסנתר" → Unsubscribe.
