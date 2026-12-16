@@ -88,11 +88,9 @@ def register(data: RegisterIn, session: Session = Depends(get_session)):
     linked = _student_by_code(session, data.family_code)
 
     if data.role == "student":
-        if linked is None:  # a new student joins the teacher's student bank
-            linked = Student(name=user.name)
-            session.add(linked)
-            session.flush()
-        elif session.exec(select(User).where(User.student_id == linked.id)).first():
+        if linked is None:  # the teacher onboards every student first and hands over the code
+            raise HTTPException(400, "תלמידים נרשמים עם קוד המשפחה שהמורה נותנת.")
+        if session.exec(select(User).where(User.student_id == linked.id)).first():
             raise HTTPException(400, "לתלמיד/ה הזה/ו כבר יש חשבון. נסו להתחבר.")
         user.student_id = linked.id
     elif data.role == "parent" and linked is None:

@@ -13,9 +13,10 @@ from sqlmodel import Session, select
 from app import storage
 from app.auth import hash_password
 from app.db import engine, init_db
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
-from app.models import Assignment, HomeworkTask, Lesson, ParentLink, ProgramItem, Student, User
+from app.models import (Assignment, AvailabilityWindow, Holiday, HomeworkTask, Lesson, ParentLink, ProgramItem,
+                        ScheduleSettings, Student, TeacherHours, User)
 
 PASSWORD = "piano1234"
 
@@ -26,8 +27,9 @@ def main() -> None:
         if s.exec(select(User).where(User.email == "teacher@example.com")).first():
             print("Demo data already exists.")
             return
-        noa = Student(name="נועה כהן", level="שנה שנייה")
-        dan = Student(name="דן לוי", level="מתחיל")
+        noa = Student(name="נועה כהן", level="שנה שנייה", age=10, parent_name="רונית כהן",
+                      parent_phone="050-1234567", notes="אוהבת לנגן שירים מסרטים. עובדים על קריאת תווים.")
+        dan = Student(name="דן לוי", level="מתחיל", age=8, parent_name="יעל לוי", parent_phone="052-7654321")
         s.add_all([noa, dan])
         s.flush()
         teacher = User(email="teacher@example.com", name="מיכל המורה", role="teacher", password_hash=hash_password(PASSWORD))
@@ -68,6 +70,17 @@ def main() -> None:
             ("קונצרט סוף שנה", "performance", "סמסטר ב", "planned"),
         ]):
             s.add(ProgramItem(student_id=noa.id, title=title, kind=kind, term=term, status=status, position=i))
+        # Timetable demo: the teacher works Sun–Thu 14:00–19:00; both students entered availability.
+        H = 60
+        s.add_all([TeacherHours(weekday=d, start_min=14 * H, end_min=19 * H) for d in range(5)])
+        s.add_all([
+            AvailabilityWindow(student_id=noa.id, weekday=1, start_min=16 * H, end_min=17 * H),
+            AvailabilityWindow(student_id=noa.id, weekday=3, start_min=15 * H, end_min=18 * H),
+            AvailabilityWindow(student_id=dan.id, weekday=1, start_min=15 * H, end_min=17 * H),
+        ])
+        year = today.year if today.month >= 9 else today.year - 1
+        s.add(ScheduleSettings(id=1, year_start=date(year, 9, 1), year_end=date(year + 1, 6, 20), buffer_minutes=0))
+        s.add(Holiday(name="חופשת חנוכה (לדוגמה)", start_date=date(year, 12, 27), end_date=date(year + 1, 1, 2)))
         s.commit()
         print(f"Demo data created. Password for all accounts: {PASSWORD}")
 

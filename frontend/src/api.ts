@@ -1,4 +1,12 @@
-export type Student = { id: number; name: string; level: string | null; family_code: string }
+export type StudentDetails = {
+  name: string
+  level: string | null
+  age: number | null
+  parent_name: string | null
+  parent_phone: string | null
+  notes: string | null
+}
+export type Student = StudentDetails & { id: number; family_code: string }
 
 export type Role = 'teacher' | 'student' | 'parent'
 export const ROLE_LABEL: Record<Role, string> = { teacher: 'מורה', student: 'תלמיד/ה', parent: 'הורה' }
@@ -126,7 +134,7 @@ function errorMessage(detail: unknown, status: number): string {
   return `השרת החזיר שגיאה (${status}). נסו שוב.`
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
   const token = tokenStore.get()
   const headers = new Headers(init?.headers)
@@ -170,7 +178,9 @@ export const api = {
   linkChild: (family_code: string) => request<Me>('/auth/link-child', json({ family_code })),
 
   listStudents: () => request<Student[]>('/students'),
-  createStudent: (name: string, level?: string) => request<Student>('/students', json({ name, level: level || null })),
+  createStudent: (details: StudentDetails) => request<Student>('/students', json(details)),
+  updateStudent: (id: number, details: Partial<StudentDetails>) =>
+    request<Student>(`/students/${id}`, { ...json(details), method: 'PATCH' }),
 
   getStudent: (id: number) => request<Student>(`/students/${id}`),
   listAssignments: (studentId: number) => request<Assignment[]>(`/students/${studentId}/assignments`),

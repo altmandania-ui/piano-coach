@@ -1,4 +1,4 @@
-from .conftest import register
+from .conftest import enrolled_student, register
 
 
 def test_first_account_can_be_teacher_only_once(client):
@@ -26,16 +26,45 @@ def test_endpoints_require_login(client):
 
 
 def test_only_teacher_adds_students(client, teacher):
-    student_headers, _ = register(client, "student", "s@example.com", "נועה")
+    student_headers, _ = enrolled_student(client, teacher, "s@example.com", "נועה")
     assert client.post("/api/students", json={"name": "x"}, headers=student_headers).status_code == 403
     assert client.post("/api/students", json={"name": "x"}, headers=teacher).status_code == 201
 
 
-def test_new_student_joins_the_teachers_bank(client, teacher):
-    _, user = register(client, "student", "s@example.com", "נועה")
-    assert user["students"][0]["name"] == "נועה"
-    names = [s["name"] for s in client.get("/api/students", headers=teacher).json()]
-    assert "נועה" in names
+def test_student_cannot_sign_up_without_a_code(client, teacher):
+    res = client.post("/api/auth/register", json={
+        "name": "נועה", "email": "s@example.com", "password": "secret-pass-1", "role": "student"})
+    assert res.status_code == 400
+    assert client.get("/api/students", headers=teacher).json() == []
+
+
+def test_teacher_onboards_a_student(client, teacher):
+    res = client.post("/api/students", headers=teacher, json={
+        "name": "  נועה כהן ", "level": "מתחיל", "age": 9, "parent_name": "רונית",
+        "parent_phone": "050-1234567", "notes": "רוצה לנגן שירים מסרטים", })
+    assert res.status_code == 201, res.json()
+    noa = res.json()
+    assert noa["name"] == "נועה כהן" and noa["age"] == 9 and noa["parent_phone"] == "050-1234567"
+    assert len(noa["family_code"]) == 6
+
+    # The student signs up with the code and lands on the record the teacher made.
+    _, user = register(client, "student", "s@example.com", "נועה", family_code=noa["family_code"])
+    assert user["students"][0]["id"] == noa["id"] and user["students"][0]["level"] == "מתחיל"
+
+
+def test_onboarding_validates_input(client, teacher):
+    assert client.post("/api/students", headers=teacher, json={"name": "   "}).status_code == 422
+    assert client.post("/api/students", headers=teacher, json={"name": "x", "age": 200}).status_code == 422
+
+
+def test_teacher_edits_student_details(client, teacher):
+    noa = client.post("/api/students", headers=teacher, json={"name": "נועה", "level": "מתחיל"}).json()
+    res = client.patch(f"/api/students/{noa['id']}", headers=teacher, json={"level": "שנה שנייה", "notes": " "})
+    assert res.status_code == 200
+    assert res.json()["level"] == "שנה שנייה" and res.json()["notes"] is None and res.json()["name"] == "נועה"
+
+    student, _ = register(client, "student", "s@example.com", "נועה", family_code=noa["family_code"])
+    assert client.patch(f"/api/students/{noa['id']}", headers=student, json={"level": "x"}).status_code == 403
 
 
 def test_parent_sees_only_their_own_child(client, teacher):
@@ -72,7 +101,7 @@ def test_student_with_code_links_once(client, teacher):
 
 def test_student_cannot_upload_for_another_student(client, teacher):
     other = client.post("/api/students", json={"name": "דן"}, headers=teacher).json()
-    student, _ = register(client, "student", "s@example.com", "נועה")
+    student, _ = enrolled_student(client, teacher, "s@example.com", "נועה")
     res = client.post("/api/sessions", data={"student_id": str(other["id"])},
                       files={"audio": ("a.wav", b"x", "audio/wav")}, headers=student)
     assert res.status_code == 404

@@ -6,7 +6,7 @@ from sqlmodel import Session, select
 
 from app.auth import current_user, ensure_can_view, require_teacher, visible_student_ids
 from app.db import get_session
-from app.models import Assignment, AssignmentBase, PracticeSession, Student, StudentBase, User
+from app.models import Assignment, AssignmentBase, PracticeSession, Student, StudentBase, StudentUpdate, User
 
 router = APIRouter(prefix="/students", tags=["students"])
 
@@ -22,7 +22,10 @@ def list_students(user: User = Depends(current_user), session: Session = Depends
 
 @router.post("", response_model=Student, status_code=201)
 def create_student(data: StudentBase, _: User = Depends(require_teacher), session: Session = Depends(get_session)):
-    student = Student.model_validate(data)
+    fields = {k: _clean(v) for k, v in data.model_dump().items()}
+    if not fields["name"]:
+        raise HTTPException(422, "חסר שם לתלמיד/ה")
+    student = Student.model_validate(fields)
     session.add(student)
     session.commit()
     session.refresh(student)
@@ -35,6 +38,28 @@ def get_student(student_id: int, user: User = Depends(current_user), session: Se
     student = session.get(Student, student_id)
     if not student:
         raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
+    return student
+
+
+def _clean(value):
+    return (value.strip() or None) if isinstance(value, str) else value
+
+
+@router.patch("/{student_id}", response_model=Student)
+def update_student(student_id: int, data: StudentUpdate, _: User = Depends(require_teacher),
+                   session: Session = Depends(get_session)):
+    """The teacher edits a student's onboarding details."""
+    student = session.get(Student, student_id)
+    if not student:
+        raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
+    for key, value in data.model_dump(exclude_unset=True).items():
+        value = _clean(value)
+        if key == "name" and not value:
+            continue  # a student always keeps a name
+        setattr(student, key, value)
+    session.add(student)
+    session.commit()
+    session.refresh(student)
     return student
 
 
