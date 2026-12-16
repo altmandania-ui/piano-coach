@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import { api, type Lesson, type Student } from '../../api/client'
 import AvailabilityEditor from './AvailabilityEditor'
@@ -37,6 +38,7 @@ function ChildSchedule({ student, slot }: { student: Student; slot: Slot | undef
       <section className="panel next-lesson">
         <h3>השיעור הקבוע</h3>
         {slot ? <p className="big-slot">{slot.label}</p> : <p className="muted">המורה עוד לא קבעה זמן קבוע. הזינו מתי נוח לכם, והיא תבנה את הלו״ז.</p>}
+        <Link className="link-btn schedule-calendar-link" to="/account#reminders">הוספה ליומן בטלפון ותזכורות</Link>
         {upcoming.length > 0 && (
           <>
             <h4 className="sub">השיעורים הקרובים</h4>
