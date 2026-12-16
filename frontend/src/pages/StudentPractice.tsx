@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, parseAnalysis, type Assignment, type PracticeSession, type Student } from '../api'
+import { api, parseAnalysis, type Assignment, type PracticeSession } from '../api'
+import { useAuth } from '../useAuth'
 import AnalysisView from '../components/AnalysisView'
 
 function micError(e: unknown): string {
@@ -13,8 +14,8 @@ function micError(e: unknown): string {
 const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 export default function StudentPractice() {
-  const [students, setStudents] = useState<Student[]>([])
-  const [studentId, setStudentId] = useState<number | null>(null)
+  const { user } = useAuth()
+  const studentId = user?.students[0]?.id ?? null
   const [assignments, setAssignments] = useState<Assignment[]>([])
   const [assignmentId, setAssignmentId] = useState<number | null>(null)
   const [recording, setRecording] = useState(false)
@@ -30,17 +31,9 @@ export default function StudentPractice() {
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
 
   useEffect(() => {
-    api.listStudents().then(setStudents).catch(fail)
+    if (studentId) api.listAssignments(studentId).then(setAssignments).catch(fail)
     return () => window.clearInterval(timer.current)
-  }, [])
-
-  function chooseStudent(id: number | null) {
-    setStudentId(id)
-    setAssignments([])
-    setAssignmentId(null)
-    setResult(null)
-    if (id) api.listAssignments(id).then(setAssignments).catch(fail)
-  }
+  }, [studentId])
 
   async function start() {
     setError(null)
@@ -97,13 +90,7 @@ export default function StudentPractice() {
   return (
     <div className="practice">
       <section className="panel setup">
-        <label className="field">
-          <span>מי מנגן/ת?</span>
-          <select value={studentId ?? ''} onChange={(e) => chooseStudent(Number(e.target.value) || null)}>
-            <option value="">בחרו את השם שלכם</option>
-            {students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-        </label>
+        <h2>שלום {user?.name}</h2>
         {studentId && (
           <label className="field">
             <span>מה מתרגלים?</span>
@@ -132,7 +119,7 @@ export default function StudentPractice() {
         </button>
         <p className="recorder-status">
           {!studentId
-            ? 'בחרו שם כדי להתחיל'
+            ? 'החשבון לא מקושר לתלמיד/ה'
             : recording
               ? <>מקליט <span className="timer">{formatTime(seconds)}</span></>
               : blob

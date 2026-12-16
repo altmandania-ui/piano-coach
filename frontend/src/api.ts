@@ -1,4 +1,16 @@
-export type Student = { id: number; name: string; level: string | null }
+export type Student = { id: number; name: string; level: string | null; family_code: string }
+
+export type Role = 'teacher' | 'student' | 'parent'
+export const ROLE_LABEL: Record<Role, string> = { teacher: 'מורה', student: 'תלמיד/ה', parent: 'הורה' }
+export type Me = { id: number; name: string; email: string; role: Role; students: Student[] }
+type AuthResponse = { token: string; user: Me }
+
+const TOKEN_KEY = 'piano-coach-token'
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+}
 
 export type Assignment = {
   id: number
@@ -55,16 +67,42 @@ export function parseAnalysis(s: PracticeSession): Analysis | null {
   return s.analysis_json ? (JSON.parse(s.analysis_json) as Analysis) : null
 }
 
+const FIELD_LABEL: Record<string, string> = {
+  email: 'כתובת האימייל לא תקינה',
+  password: 'הסיסמה צריכה להיות לפחות 8 תווים',
+  name: 'חסר שם',
+}
+
+function errorMessage(detail: unknown, status: number): string {
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    // FastAPI validation errors: [{ loc: ['body', 'email'], msg: ... }]
+    const fields = detail.map((d: { loc?: string[] }) => d.loc?.at(-1) ?? '')
+    const known = fields.map((f) => FIELD_LABEL[f]).filter(Boolean)
+    if (known.length) return [...new Set(known)].join('. ')
+    return 'חלק מהפרטים לא תקינים. בדקו ונסו שוב.'
+  }
+  return `השרת החזיר שגיאה (${status}). נסו שוב.`
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
+  const token = tokenStore.get()
+  const headers = new Headers(init?.headers)
+  if (token) headers.set('Authorization', `Bearer ${token}`)
   try {
-    res = await fetch(`/api${path}`, init)
+    res = await fetch(`/api${path}`, { ...init, headers })
   } catch {
     throw new Error('אין חיבור לשרת. בדקו שהשרת פועל ונסו שוב.')
   }
+  if (res.status === 401 && token) {
+    tokenStore.clear()
+    window.dispatchEvent(new Event('auth:expired'))
+  }
+  if (res.status === 204) return undefined as T
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new Error(typeof body?.detail === 'string' ? body.detail : `השרת החזיר שגיאה (${res.status}). נסו שוב.`)
+    throw new Error(errorMessage(body?.detail, res.status))
   }
   return res.json() as Promise<T>
 }
@@ -76,9 +114,18 @@ const json = (body: unknown): RequestInit => ({
 })
 
 export const api = {
+  authStatus: () => request<{ teacher_exists: boolean }>('/auth/status'),
+  register: (data: { name: string; email: string; password: string; role: Role; family_code?: string }) =>
+    request<AuthResponse>('/auth/register', json(data)),
+  login: (email: string, password: string) => request<AuthResponse>('/auth/login', json({ email, password })),
+  me: () => request<Me>('/auth/me'),
+  logout: () => request<void>('/auth/logout', { method: 'POST' }),
+  linkChild: (family_code: string) => request<Me>('/auth/link-child', json({ family_code })),
+
   listStudents: () => request<Student[]>('/students'),
   createStudent: (name: string, level?: string) => request<Student>('/students', json({ name, level: level || null })),
 
+  getStudent: (id: number) => request<Student>(`/students/${id}`),
   listAssignments: (studentId: number) => request<Assignment[]>(`/students/${studentId}/assignments`),
   createAssignment: (studentId: number, pieceTitle: string, notes?: string) =>
     request<Assignment>('/students/assignments', json({ student_id: studentId, piece_title: pieceTitle, notes: notes || null })),

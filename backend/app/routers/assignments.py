@@ -5,8 +5,9 @@ import mido
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlmodel import Session
 
+from app.auth import require_teacher
 from app.db import get_session
-from app.models import Assignment
+from app.models import Assignment, User
 from app import storage
 
 router = APIRouter(prefix="/assignments", tags=["assignments"])
@@ -16,6 +17,7 @@ router = APIRouter(prefix="/assignments", tags=["assignments"])
 async def upload_reference_score(
     assignment_id: int,
     midi: UploadFile = File(...),
+    _: User = Depends(require_teacher),
     session: Session = Depends(get_session),
 ):
     """The teacher attaches the piece's score as a MIDI file; recordings are compared against it."""

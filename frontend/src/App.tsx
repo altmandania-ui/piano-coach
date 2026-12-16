@@ -1,28 +1,49 @@
-import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { Navigate, Route, Routes, useParams } from 'react-router'
+import type { Role } from './api'
+import { useAuth } from './useAuth'
+import AppLayout from './components/AppLayout'
+import Account from './pages/Account'
+import Children from './pages/Children'
+import Login from './pages/Login'
+import MyProgress from './pages/MyProgress'
+import Register from './pages/Register'
+import StudentDetail from './pages/StudentDetail'
+import StudentList from './pages/StudentList'
 import StudentPractice from './pages/StudentPractice'
-import TeacherDashboard from './pages/TeacherDashboard'
 
-type View = 'teacher' | 'student'
+const HOME: Record<Role, string> = { teacher: '/students', student: '/practice', parent: '/children' }
+
+function RequireRole({ roles, children }: { roles?: Role[]; children: ReactNode }) {
+  const { user } = useAuth()
+  if (!user) return <Navigate to="/login" replace />
+  if (roles && !roles.includes(user.role)) return <Navigate to={HOME[user.role]} replace />
+  return children
+}
+
+function TeacherStudentPage() {
+  const { id } = useParams()
+  return <StudentDetail key={id} studentId={Number(id)} canEdit backTo="/students" showCode />
+}
 
 export default function App() {
-  const [view, setView] = useState<View>('student')
+  const { user, loading } = useAuth()
+  if (loading) return <div className="splash" aria-busy="true" />
+
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <svg viewBox="0 0 32 32" aria-hidden="true" className="brand-mark">
-            <rect width="32" height="32" rx="7" />
-            <g className="keys"><rect x="5" y="7" width="6" height="18" rx="1.5" /><rect x="13" y="7" width="6" height="18" rx="1.5" /><rect x="21" y="7" width="6" height="18" rx="1.5" /></g>
-            <g className="sharps"><rect x="9" y="7" width="4" height="11" rx="1" /><rect x="17" y="7" width="4" height="11" rx="1" /></g>
-          </svg>
-          <h1>מאמן פסנתר</h1>
-        </div>
-        <nav className="tabs" aria-label="תצוגה">
-          <button aria-pressed={view === 'student'} onClick={() => setView('student')}>תלמיד/ה</button>
-          <button aria-pressed={view === 'teacher'} onClick={() => setView('teacher')}>מורה</button>
-        </nav>
-      </header>
-      <main>{view === 'teacher' ? <TeacherDashboard /> : <StudentPractice />}</main>
-    </div>
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+      <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
+      <Route element={<RequireRole><AppLayout /></RequireRole>}>
+        <Route index element={user ? <Navigate to={HOME[user.role]} replace /> : null} />
+        <Route path="students" element={<RequireRole roles={['teacher']}><StudentList /></RequireRole>} />
+        <Route path="students/:id" element={<RequireRole roles={['teacher']}><TeacherStudentPage /></RequireRole>} />
+        <Route path="practice" element={<RequireRole roles={['student']}><StudentPractice /></RequireRole>} />
+        <Route path="progress" element={<RequireRole roles={['student']}><MyProgress /></RequireRole>} />
+        <Route path="children/:id?" element={<RequireRole roles={['parent']}><Children /></RequireRole>} />
+        <Route path="account" element={<Account />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }

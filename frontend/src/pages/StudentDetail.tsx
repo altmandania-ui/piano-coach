@@ -1,74 +1,56 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { api, parseAnalysis, type Assignment, type PracticeSession, type Student, type StudentReport } from '../api'
 import AnalysisView from '../components/AnalysisView'
 
 const STATUS_LABEL: Record<PracticeSession['status'], string> = { analyzed: 'נותח', failed: 'הניתוח נכשל', pending: 'בניתוח' }
 
-export default function TeacherDashboard() {
-  const [students, setStudents] = useState<Student[]>([])
-  const [selected, setSelected] = useState<Student | null>(null)
+type Props = { studentId: number; canEdit: boolean; backTo?: string; showCode?: boolean }
+
+/** Everything about one student. The teacher can edit; the student and parents read. */
+export default function StudentDetail({ studentId, canEdit, backTo, showCode }: Props) {
+  const [student, setStudent] = useState<Student | null>(null)
   const [assignments, setAssignments] = useState<Assignment[]>([])
   const [sessions, setSessions] = useState<PracticeSession[]>([])
   const [report, setReport] = useState<StudentReport | null>(null)
-  const [name, setName] = useState('')
   const [pieceTitle, setPieceTitle] = useState('')
   const [pieceNotes, setPieceNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
 
-  useEffect(() => {
-    api.listStudents().then(setStudents).catch(fail)
-  }, [])
-
-  const loadStudent = useCallback((s: Student) => {
-    setError(null)
-    Promise.all([api.listAssignments(s.id), api.listSessions(s.id), api.getReport(s.id)])
-      .then(([a, ss, r]) => {
+  const load = useCallback(() => {
+    Promise.all([api.getStudent(studentId), api.listAssignments(studentId), api.listSessions(studentId), api.getReport(studentId)])
+      .then(([st, a, ss, r]) => {
+        setStudent(st)
         setAssignments(a)
         setSessions(ss)
         setReport(r)
+        setError(null)
       })
       .catch(fail)
-  }, [])
+  }, [studentId])
 
-  function selectStudent(s: Student) {
-    setSelected(s)
-    setReport(null)
-    loadStudent(s)
-    window.scrollTo({ top: 0 })
-  }
-
-  async function addStudent(e: React.FormEvent) {
-    e.preventDefault()
-    if (!name.trim()) return
-    try {
-      const s = await api.createStudent(name.trim())
-      setStudents((prev) => [...prev, s])
-      setName('')
-    } catch (err) {
-      fail(err)
-    }
-  }
+  useEffect(load, [load])
 
   async function addAssignment(e: React.FormEvent) {
     e.preventDefault()
-    if (!selected || !pieceTitle.trim()) return
+    if (!pieceTitle.trim()) return
     try {
-      await api.createAssignment(selected.id, pieceTitle.trim(), pieceNotes.trim())
+      await api.createAssignment(studentId, pieceTitle.trim(), pieceNotes.trim())
       setPieceTitle('')
       setPieceNotes('')
-      loadStudent(selected)
+      load()
     } catch (err) {
       fail(err)
     }
   }
 
   async function attachScore(a: Assignment, file: File | undefined) {
-    if (!file || !selected) return
+    if (!file) return
     try {
       await api.uploadReference(a.id, file)
-      loadStudent(selected)
+      load()
     } catch (err) {
       fail(err)
     }
@@ -77,41 +59,20 @@ export default function TeacherDashboard() {
   const pieceTitleOf = (id: number | null) => assignments.find((a) => a.id === id)?.piece_title ?? 'תרגול חופשי'
 
   return (
-    <div className={`teacher ${selected ? 'has-selection' : ''}`}>
-      <aside className="roster">
-        <h2>התלמידים שלי</h2>
-        {students.length === 0 && <p className="muted">עוד אין תלמידים. הוסיפו את התלמיד/ה הראשון/ה.</p>}
-        <ul className="roster-list">
-          {students.map((s) => (
-            <li key={s.id}>
-              <button aria-current={selected?.id === s.id} onClick={() => selectStudent(s)}>
-                <span className="avatar" aria-hidden="true">{s.name.trim().charAt(0)}</span>
-                {s.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <form onSubmit={addStudent} className="inline-form">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="שם התלמיד/ה" aria-label="שם תלמיד/ה חדש/ה" />
-          <button type="submit" className="btn">הוספה</button>
-        </form>
-      </aside>
-
-      <section className="detail">
-        {error && <p className="error" role="alert">{error}</p>}
-        {!selected ? (
-          <div className="empty-state">
-            <h2>בחרו תלמיד/ה</h2>
-            <p className="muted">כאן יופיעו התרגילים, ההקלטות והסיכום של כל תלמיד/ה.</p>
-          </div>
-        ) : (
-          <>
-            <button className="back" onClick={() => setSelected(null)}>חזרה לרשימה</button>
-            <h2 className="student-name">{selected.name}</h2>
-
+    <div className="page detail">
+      {backTo && <Link className="back" to={backTo}>חזרה לרשימה</Link>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {student && (
+        <div className="student-head">
+          <h2 className="student-name">{student.name}</h2>
+          {showCode && (
+            <p className="family-code">קוד משפחה להרשמה: <strong dir="ltr">{student.family_code}</strong></p>
+          )}
+        </div>
+      )}
             {report && report.total_recordings > 0 && (
               <section className="panel summary">
-                <h3>סיכום למורה</h3>
+                <h3>{canEdit ? 'סיכום למורה' : 'סיכום'}</h3>
                 <p className="muted">
                   {report.total_recordings} הקלטות, {report.total_practice_minutes} דקות נגינה
                 </p>
@@ -139,7 +100,7 @@ export default function TeacherDashboard() {
 
             <section className="panel">
               <h3>תרגילים</h3>
-              {assignments.length === 0 && <p className="muted">עוד אין תרגילים. הוסיפו יצירה וצרפו את התווים שלה כקובץ MIDI.</p>}
+              {assignments.length === 0 && <p className="muted">{canEdit ? 'עוד אין תרגילים. הוסיפו יצירה וצרפו את התווים שלה כקובץ MIDI.' : 'עוד אין תרגילים.'}</p>}
               <ul className="assignments">
                 {assignments.map((a) => (
                   <li key={a.id}>
@@ -147,23 +108,25 @@ export default function TeacherDashboard() {
                       <strong>{a.piece_title}</strong>
                       {a.notes && <p className="muted">{a.notes}</p>}
                     </div>
-                    <label className={`file ${a.reference_midi_path ? 'attached' : ''}`}>
-                      {a.reference_midi_path ? 'התווים צורפו (החלפה)' : 'צירוף תווים (MIDI)'}
-                      <input type="file" accept=".mid,.midi,audio/midi" onChange={(e) => attachScore(a, e.target.files?.[0])} />
-                    </label>
+                    {canEdit && (
+                      <label className={`file ${a.reference_midi_path ? 'attached' : ''}`}>
+                        {a.reference_midi_path ? 'התווים צורפו (החלפה)' : 'צירוף תווים (MIDI)'}
+                        <input type="file" accept=".mid,.midi,audio/midi" onChange={(e) => attachScore(a, e.target.files?.[0])} />
+                      </label>
+                    )}
                   </li>
                 ))}
               </ul>
-              <form onSubmit={addAssignment} className="stack-form">
+              {canEdit && <form onSubmit={addAssignment} className="stack-form">
                 <input value={pieceTitle} onChange={(e) => setPieceTitle(e.target.value)} placeholder="שם היצירה" aria-label="שם היצירה" />
                 <input value={pieceNotes} onChange={(e) => setPieceNotes(e.target.value)} placeholder="הנחיות לתלמיד/ה (לא חובה)" aria-label="הנחיות" />
                 <button type="submit" className="btn">הוספת תרגיל</button>
-              </form>
+              </form>}
             </section>
 
             <section className="panel">
               <h3>הקלטות</h3>
-              {sessions.length === 0 && <p className="muted">עוד אין הקלטות. ההקלטות שהתלמיד/ה שולח/ת יופיעו כאן.</p>}
+              {sessions.length === 0 && <p className="muted">עוד אין הקלטות.</p>}
               {sessions.map((s) => {
                 const analysis = parseAnalysis(s)
                 return (
@@ -178,9 +141,6 @@ export default function TeacherDashboard() {
                 )
               })}
             </section>
-          </>
-        )}
-      </section>
     </div>
   )
 }

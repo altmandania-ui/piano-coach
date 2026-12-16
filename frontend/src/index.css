@@ -81,12 +81,21 @@ input:focus, select:focus { border-color: var(--cover); outline: none; box-shado
 .brand-mark .keys rect { fill: var(--paper); }
 .brand-mark .sharps rect { fill: var(--cover); }
 
-.tabs { display: flex; padding: 4px; gap: 4px; background: var(--cover-soft); border-radius: 999px; }
-.tabs button {
-  min-block-size: 40px; padding: 0 16px; border: 0; border-radius: 999px;
-  background: transparent; color: var(--cover); font-weight: 600; cursor: pointer;
+.brand-name { font-family: var(--serif); font-weight: 700; font-size: 1.3rem; color: var(--cover); }
+
+/* Top navigation on larger screens, a bottom tab bar on phones (thumb reach). */
+.main-nav { display: flex; gap: 4px; }
+.main-nav a {
+  display: inline-flex; align-items: center; min-block-size: 44px; padding: 0 14px;
+  border-radius: 999px; color: var(--cover); font-weight: 600; text-decoration: none;
 }
-.tabs button[aria-pressed='true'] { background: var(--cover); color: #fff; }
+.main-nav a.active { background: var(--cover); color: #fff; }
+
+.page { display: grid; gap: 20px; align-content: start; }
+.narrow-page { max-inline-size: 560px; margin: 0 auto; inline-size: 100%; }
+.small { font-size: 0.9rem; }
+.plain-list { margin: 0 0 12px; padding-inline-start: 20px; }
+.splash { min-block-size: 100dvh; }
 
 .panel {
   background: var(--sheet);
@@ -184,16 +193,16 @@ input:focus, select:focus { border-color: var(--cover); outline: none; box-shado
 .tips ul, .tips-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
 
 /* ---------- teacher ---------- */
-.teacher { display: grid; gap: 24px; }
-.roster h2 { font-size: 1.3rem; margin-block-end: 12px; }
 .roster-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
-.roster-list button {
-  inline-size: 100%; min-block-size: 56px; padding: 0 12px;
+.roster-list a {
+  inline-size: 100%; min-block-size: 60px; padding: 0 14px;
   display: flex; align-items: center; gap: 12px;
   border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--sheet);
-  font-weight: 600; text-align: start; cursor: pointer;
+  font-weight: 600; color: inherit; text-decoration: none;
 }
-.roster-list button[aria-current='true'] { border-color: var(--cover); border-inline-start-width: 5px; }
+.roster-list a:hover { border-color: var(--cover); }
+.roster-name { flex: 1; }
+.roster-code { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
 .avatar {
   inline-size: 36px; block-size: 36px; border-radius: 50%;
   display: grid; place-items: center; flex: none;
@@ -241,18 +250,66 @@ input:focus, select:focus { border-color: var(--cover); outline: none; box-shado
 .status { font-size: 0.85rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--cover-soft); }
 .status.failed { background: #FBECEE; color: #8E1F29; }
 
-/* Phone: the roster and the student detail are two separate screens. */
-@media (max-width: 759px) {
-  .teacher.has-selection .roster { display: none; }
-  .teacher:not(.has-selection) .detail { display: none; }
-  .brand h1 { font-size: 1.15rem; }
-  .tabs button { padding: 0 12px; }
+.detail { max-inline-size: 760px; margin: 0 auto; inline-size: 100%; }
+.student-head { display: grid; gap: 4px; }
+.family-code { color: var(--muted); }
+.family-code strong { color: var(--ink); letter-spacing: 0.12em; font-size: 1.05em; }
+.back { text-decoration: none; }
+.child-switch { display: flex; gap: 6px; margin-block-end: 16px; overflow-x: auto; }
+.child-switch a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--rule); color: var(--cover); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.child-switch a.active { background: var(--cover); border-color: var(--cover); color: #fff; }
+.account-name { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; }
+.account { display: grid; gap: 4px; }
+.btn.block { inline-size: 100%; }
+.code-input { letter-spacing: 0.25em; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+
+/* ---------- login / sign-up ---------- */
+.auth-page { min-block-size: 100dvh; display: grid; }
+.auth-hero { position: relative; overflow: hidden; background: var(--cover); min-block-size: 120px; }
+/* A keyboard seen from above: the one decorative moment, on the entry screens only. */
+.hero-keys { position: absolute; inset: auto 0 0 0; block-size: 100%; display: flex; gap: 3px; padding: 0 3px; direction: ltr; }
+.hero-key { flex: 1; background: var(--paper); border-radius: 0 0 6px 6px; position: relative; }
+.hero-key:nth-child(7n+1)::after, .hero-key:nth-child(7n+2)::after, .hero-key:nth-child(7n+4)::after,
+.hero-key:nth-child(7n+5)::after, .hero-key:nth-child(7n+6)::after {
+  content: ''; position: absolute; inset-block-start: 0; inset-inline-end: -32%; z-index: 1;
+  inline-size: 60%; block-size: 60%; background: var(--ink); border-radius: 0 0 4px 4px;
 }
-/* Larger screens: roster beside the detail. */
+.auth-card { padding: 28px var(--pad) 40px; display: grid; gap: 10px; align-content: start; max-inline-size: 460px; inline-size: 100%; margin: 0 auto; }
+.auth-brand { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-weight: 700; color: var(--cover); }
+.auth-card h1 { font-size: 2.2rem; }
+.auth-form { display: grid; gap: 16px; margin-block-start: 12px; }
+.field small { font-size: 0.85rem; }
+.auth-switch { text-align: center; margin-block-start: 8px; }
+.auth-switch a { color: var(--cover); font-weight: 700; }
+.role-picker { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.role-picker legend { font-weight: 600; margin-block-end: 6px; }
+.role-option {
+  position: relative; display: grid; gap: 2px; padding: 12px 16px; cursor: pointer;
+  border: 1.5px solid var(--rule); border-radius: var(--radius-sm); background: var(--sheet);
+}
+.role-option input { position: absolute; opacity: 0; }
+.role-option span { color: var(--muted); font-size: 0.9rem; }
+.role-option.checked { border-color: var(--cover); background: var(--cover-soft); }
+.role-option:focus-within { outline: 3px solid var(--cover); outline-offset: 2px; }
+
+@media (max-width: 759px) {
+  .app { padding-block-end: calc(88px + env(safe-area-inset-bottom)); }
+  /* backdrop-filter would make the top bar the containing block of the fixed tab bar. */
+  .topbar { backdrop-filter: none; background: var(--paper); }
+  .main-nav {
+    position: fixed; inset: auto 0 0 0; z-index: 20;
+    justify-content: space-around; gap: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--sheet); border-block-start: 1px solid var(--rule);
+  }
+  .main-nav a { flex: 1; justify-content: center; border-radius: var(--radius-sm); min-block-size: 52px; }
+  .brand-name { font-size: 1.15rem; }
+}
 @media (min-width: 760px) {
-  .teacher { grid-template-columns: 280px 1fr; align-items: start; }
-  .roster { position: sticky; top: 84px; }
-  .back { display: none; }
+  .auth-page { grid-template-columns: 1fr 1fr; }
+  .auth-hero { min-block-size: 100dvh; }
+  .hero-keys { block-size: 46%; }
+  .auth-card { align-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
