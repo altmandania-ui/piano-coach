@@ -71,14 +71,14 @@ export default function Register() {
         </label>
         {role !== 'teacher' && (
           <label className="field">
-            <span>קוד משפחה{role === 'student' ? ' (אם קיבלתם מהמורה)' : ''}</span>
+            <span>קוד משפחה</span>
             <input
               dir="ltr" autoCapitalize="characters" autoComplete="off" maxLength={6}
-              required={role === 'parent'} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
+              required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
               className="code-input" placeholder="ABC234"
             />
             <small className="muted">
-              {role === 'parent' ? 'הקוד של הילד/ה, מהמורה. אפשר להוסיף עוד ילדים אחר כך.' : 'בלי קוד תצטרפו כתלמיד/ה חדש/ה אצל המורה.'}
+              {role === 'parent' ? 'הקוד של הילד/ה, מהמורה. אפשר להוסיף עוד ילדים אחר כך.' : 'הקוד שקיבלתם מהמורה. אין קוד? בקשו אותו מהמורה.'}
             </small>
           </label>
         )}

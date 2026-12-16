@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from pydantic import NaiveDatetime
 from sqlmodel import Field, SQLModel
@@ -16,8 +16,24 @@ def new_family_code() -> str:
 
 
 class StudentBase(SQLModel):
-    name: str
-    level: str | None = None  # e.g. "beginner", "grade 3"
+    """What the teacher fills in when she onboards a new student."""
+    name: str = Field(min_length=1, max_length=80)
+    level: str | None = Field(default=None, max_length=40)  # e.g. "מתחיל", "שנה שנייה"
+    age: int | None = Field(default=None, ge=3, le=99)
+    parent_name: str | None = Field(default=None, max_length=80)
+    parent_phone: str | None = Field(default=None, max_length=30)
+    notes: str | None = Field(default=None, max_length=1000)  # goals, background, anything to remember
+    lesson_minutes: int = Field(default=45, ge=15, le=180)  # length of the weekly lesson (timetable)
+
+
+class StudentUpdate(SQLModel):
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    level: str | None = Field(default=None, max_length=40)
+    age: int | None = Field(default=None, ge=3, le=99)
+    parent_name: str | None = Field(default=None, max_length=80)
+    parent_phone: str | None = Field(default=None, max_length=30)
+    notes: str | None = Field(default=None, max_length=1000)
+    lesson_minutes: int | None = Field(default=None, ge=15, le=180)
 
 
 class Student(StudentBase, table=True):
@@ -123,3 +139,47 @@ class ProgramItem(SQLModel, table=True):
     notes: str | None = None
     position: int = 0
     created_at: datetime = Field(default_factory=_now)
+
+
+# ---------- timetable ----------
+# Weekdays: 0=Sunday … 6=Saturday. Times: minutes from midnight, local Israel time.
+
+
+class AvailabilityWindow(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    weekday: int
+    start_min: int
+    end_min: int
+
+
+class TeacherHours(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    weekday: int
+    start_min: int
+    end_min: int
+
+
+class ScheduleSettings(SQLModel, table=True):
+    id: int = Field(default=1, primary_key=True)  # a single row
+    year_start: date | None = None
+    year_end: date | None = None
+    buffer_minutes: int = 0
+
+
+class Holiday(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    name: str
+    start_date: date
+    end_date: date
+
+
+class WeeklySlot(SQLModel, table=True):
+    """A student's fixed weekly lesson time, as approved by the teacher."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", unique=True)
+    weekday: int
+    start_min: int
+    duration: int
+    locked: bool = False  # set by hand: the solver keeps it

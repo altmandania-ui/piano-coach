@@ -19,25 +19,10 @@ function nowLocalInput(): string {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
 
-function LessonItem({ lesson: l, label }: { lesson: Lesson; label?: string }) {
-  return (
-    <li className={`lesson ${l.status}`}>
-      <header>
-        {label && <span className="lesson-label">{label}</span>}
-        <time>{fmtDate(l.starts_at)}</time>
-        {l.status !== 'done' && l.status !== 'scheduled' && <span className="status">{LESSON_STATUS[l.status]}</span>}
-      </header>
-      {l.learned && <p className="learned">{l.learned}</p>}
-      <HomeworkList tasks={l.homework} />
-      {l.private_note && <p className="private-note">{l.private_note}</p>}
-    </li>
-  )
-}
-
 export default function LessonsTab({ studentId, canEdit }: { studentId: number; canEdit: boolean }) {
   const [lessons, setLessons] = useState<Lesson[]>([])
-  const [now] = useState(() => Date.now())
   const [error, setError] = useState<string | null>(null)
+  const [now] = useState(() => new Date())
   const [open, setOpen] = useState(false)
   const [startsAt, setStartsAt] = useState(nowLocalInput)
   const [learned, setLearned] = useState('')
@@ -69,12 +54,10 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
     }
   }
 
-  // Planned lessons still ahead: show the nearest one, fold the rest away; then what already happened.
-  const upcoming = lessons
-    .filter((l) => l.status === 'scheduled' && new Date(l.starts_at).getTime() >= now)
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
-  const [next, ...later] = upcoming
-  const past = lessons.filter((l) => !upcoming.includes(l))
+  // Future lessons that are only scheduled go in a short "coming up" list; the timeline is the log.
+  const isUpcoming = (l: Lesson) => l.status === 'scheduled' && new Date(l.starts_at) >= now
+  const upcoming = lessons.filter(isUpcoming).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).slice(0, 3)
+  const past = lessons.filter((l) => !isUpcoming(l))
 
   return (
     <div className="tab-body">
@@ -117,25 +100,26 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
         </form>
       )}
 
-      {lessons.length === 0 && <p className="muted">עוד אין שיעורים מתועדים.</p>}
-      {next && (
-        <ol className="timeline">
-          <LessonItem lesson={next} label="השיעור הבא" />
-        </ol>
+      {upcoming.length > 0 && (
+        <div className="upcoming">
+          <h4>השיעורים הקרובים</h4>
+          <ul className="plain-list">{upcoming.map((l) => <li key={l.id}>{fmtDate(l.starts_at)}</li>)}</ul>
+        </div>
       )}
-      {later.length > 0 && (
-        <details className="done-list later-lessons">
-          <summary>עוד {later.length} שיעורים מתוכננים</summary>
-          <ol className="timeline">
-            {later.map((l) => <LessonItem key={l.id} lesson={l} />)}
-          </ol>
-        </details>
-      )}
-      {past.length > 0 && (
-        <ol className="timeline">
-          {past.map((l) => <LessonItem key={l.id} lesson={l} />)}
-        </ol>
-      )}
+      {past.length === 0 && <p className="muted">עוד אין שיעורים מתועדים.</p>}
+      <ol className="timeline">
+        {past.map((l) => (
+          <li key={l.id} className={`lesson ${l.status}`}>
+            <header>
+              <time>{fmtDate(l.starts_at)}</time>
+              {l.status !== 'done' && <span className="status">{LESSON_STATUS[l.status]}</span>}
+            </header>
+            {l.learned && <p className="learned">{l.learned}</p>}
+            <HomeworkList tasks={l.homework} />
+            {l.private_note && <p className="private-note">{l.private_note}</p>}
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

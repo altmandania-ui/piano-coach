@@ -5,10 +5,12 @@ import Icon, { type IconName } from './Icon'
 
 type NavItem = { to: string; label: string; icon: IconName }
 
+const SCHEDULE: NavItem = { to: '/schedule', label: 'לו״ז', icon: 'calendar' }
+
 const NAV: Record<string, NavItem[]> = {
-  teacher: [{ to: '/students', label: 'תלמידים', icon: 'students' }],
-  student: [{ to: '/practice', label: 'תרגול', icon: 'practice' }, { to: '/progress', label: 'התקדמות', icon: 'progress' }],
-  parent: [{ to: '/children', label: 'הילדים', icon: 'children' }],
+  teacher: [{ to: '/students', label: 'תלמידים', icon: 'students' }, SCHEDULE],
+  student: [{ to: '/practice', label: 'תרגול', icon: 'practice' }, { to: '/progress', label: 'התקדמות', icon: 'progress' }, SCHEDULE],
+  parent: [{ to: '/children', label: 'הילדים', icon: 'children' }, SCHEDULE],
 }
 
 export default function AppLayout() {
