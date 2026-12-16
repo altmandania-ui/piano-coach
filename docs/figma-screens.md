@@ -1,6 +1,6 @@
 # Figma "Pipo" ↔ code
 
-Figma file key `ONIkys3aSggOzkI7j5I7OZ`, page `0:1`. Last synced: 2026-12-16.
+Figma file key `ONIkys3aSggOzkI7j5I7OZ`, page `0:1`. Page 2 (`14:402`) is not used: the student plays from the printed score, the app only records. Last synced: 2026-12-16.
 To check for design changes, compare the page's frames and components with the lists below; fetch only what changed.
 
 ## Components (src/ui/pipo)
@@ -48,6 +48,11 @@ Styles: `src/styles/pipo-ui.css` (loaded last; also retunes the shared colour to
 | Parent 2 · משימה מילנה (24:557, 24:972) | `/children/:id/tasks/:taskId` | `features/homework/TaskView.tsx` (family) |
 | Parent 3 · מעקב שבועי (24:569, 24:1008) | `/children/:id/week` | StudentProgress (parent) |
 | Student · משימה מילנה (24:777, 24:1141) | `/practice/tasks/:taskId` | TaskView (student) |
+
+
+Not in Figma (asked for in chat, styled to match): the faces for how practising felt (`ui/pipo/Mood.tsx`): a picker
+after practising (RecordFlow summary), the faces in the week strip, and a month calendar on the parent
+home and the week page. API: `GET/PUT /api/students/:id/moods`.
 
 Screens with no Figma frame (schedule, payments, messages, account, programme, lessons, the full student card at
 `/students/:id` and `/children/:id/details`) keep their layout and take the Pipo colours from the tokens.

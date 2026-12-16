@@ -298,3 +298,50 @@ a.pipo-row:hover { filter: brightness(0.98); }
 .app:not(.is-focused) .pipo-screen { padding-block-start: 56px; }
 .pipo-inline select { inline-size: auto; }
 .pipo-inline label { display: inline-flex; align-items: baseline; gap: 6px; font-size: 15px; font-weight: 500; color: var(--muted); }
+
+/* ---------- how practising felt: faces ---------- */
+.pipo-face { display: block; flex: none; }
+.pipo-face path, .pipo-face circle { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pipo-face .is-fill { fill: var(--ink); stroke: none; }
+.pipo-face .is-white { fill: #fff; stroke-width: 1.6; }
+.pipo-face .pipo-face-tile { stroke: none; }
+.pipo-face.is-great .pipo-face-tile { fill: var(--mint); }
+.pipo-face.is-happy .pipo-face-tile { fill: var(--butter); }
+.pipo-face.is-tired .pipo-face-tile { fill: #C7D8FF; }
+.pipo-face.is-confused .pipo-face-tile { fill: var(--lilac); }
+.pipo-face.is-hard .pipo-face-tile { fill: #FFBFA3; }
+.pipo-face.is-none .pipo-face-tile { fill: #ECEAF2; }
+.pipo-face.is-none path { stroke: #C9C5D3; }
+
+.pipo-mood { inline-size: 100%; margin-block-start: 26px; padding: 18px 16px 10px; background: #fff; border-radius: 26px; text-align: center; }
+.pipo-mood h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+.pipo-mood-faces { display: flex; justify-content: space-between; gap: 4px; margin-block-start: 14px; }
+.pipo-mood-faces button {
+  display: grid; justify-items: center; gap: 6px; flex: 1; padding: 6px 0 4px;
+  background: none; border: 0; border-radius: 16px; font: inherit; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
+}
+.pipo-mood-faces button .pipo-face { transition: transform 0.15s ease; }
+.pipo-mood-faces button:hover .pipo-face { transform: translateY(-2px); }
+.pipo-mood-faces button[aria-checked='true'] { color: var(--ink); font-weight: 700; }
+.pipo-mood-faces button[aria-checked='true'] .pipo-face { transform: scale(1.12); filter: drop-shadow(0 3px 0 var(--cover)); }
+.pipo-mood-faces button:focus-visible { outline: 3px solid var(--cover); outline-offset: 2px; }
+.pipo-mood-note { min-block-size: 22px; margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--cover); }
+.pipo-screen:not(.is-centered) .pipo-mood { margin-block-start: 0; }
+
+.pipo-goal-days .pipo-face { inline-size: 40px; block-size: 40px; }
+
+.pipo-moods { padding: 16px 18px 20px; background: #fff; border-radius: 24px; }
+.pipo-moods-head { display: flex; align-items: center; justify-content: space-between; text-align: center; }
+.pipo-moods-head h3 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+.pipo-moods-head p { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+.pipo-moods-nav { inline-size: 40px; block-size: 40px; border: 0; border-radius: 20px; background: var(--cover-soft); color: var(--cover); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.pipo-moods-nav:disabled { opacity: 0.35; cursor: default; }
+.pipo-moods-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.pipo-moods-grid li { display: grid; place-items: center; aspect-ratio: 1; }
+.pipo-moods-grid li.is-weekday { aspect-ratio: auto; font-size: 13px; color: var(--muted); font-weight: 500; }
+.pipo-moods-grid .pipo-face { inline-size: 100%; block-size: auto; }
+.pipo-moods-grid li.is-today .pipo-face { outline: 2px solid var(--cover); outline-offset: 2px; border-radius: 11px; }
+.pipo-moods-date { font-size: 13px; color: #B8B3C6; }
+.pipo-moods-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+.pipo-moods-legend li { display: flex; align-items: center; gap: 6px; }
+.pipo-moods-legend b { color: var(--ink); }

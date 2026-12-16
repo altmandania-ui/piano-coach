@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.db import init_db
 from app.errors import AppError
 from app.routers import (
-    assignments, auth, billing, calendar, lesson_recording, lessons, messages, schedule, sessions, students, studio, today,
+    assignments, auth, billing, calendar, lesson_recording, lessons, messages, moods, schedule, sessions, students,
+    studio, today,
 )
 
 
@@ -38,6 +39,7 @@ app.include_router(schedule.router, prefix="/api")
 app.include_router(today.router, prefix="/api")
 app.include_router(lesson_recording.router, prefix="/api")
 app.include_router(calendar.router, prefix="/api")
+app.include_router(moods.router, prefix="/api")
 
 
 

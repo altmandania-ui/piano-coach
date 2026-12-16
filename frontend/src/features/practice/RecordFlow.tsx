@@ -7,6 +7,7 @@ import Avatar from '../../ui/pipo/Avatar'
 import { Feedback, InfoCard, Instruction, Metric, MetricPair, RowCard, SectionTitle, TeacherMessage } from '../../ui/pipo/Cards'
 import { PipoButton, Recorder, ScreenHeader } from '../../ui/pipo/Controls'
 import { Session } from '../../ui/pipo/Session'
+import { MoodPicker } from '../../ui/pipo/Mood'
 import { andToPerson, barsPlayed, formatClock, firstName, ofPerson, sessionBpm, taskLine, toPerson } from '../../ui/pipo/format'
 import { useTeacherName } from '../../ui/pipo/useTeacherName'
 
@@ -134,6 +135,7 @@ export default function RecordFlow() {
           : <Metric tone="butter" label="דיוק" value={analysis?.accuracy_percent != null ? `${Math.round(analysis.accuracy_percent)}%` : '—'} />}
       </MetricPair>
       {next && <Feedback tone="white" title="בפעם הבאה"><p>{next}</p></Feedback>}
+      <MoodPicker studentId={studentId} />
       {result && (
         <>
           <SectionTitle>הדוחות נשלחו</SectionTitle>

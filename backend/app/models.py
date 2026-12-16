@@ -2,6 +2,7 @@ import secrets
 from datetime import date, datetime, timezone
 
 from pydantic import NaiveDatetime
+from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 
@@ -277,3 +278,18 @@ class CalendarFeed(SQLModel, table=True):
     practice_days: str = ""  # weekdays for a practice reminder, "0,2,4" (0 = Sunday)
     practice_time: str | None = None  # "17:30", local Israel time
     created_at: datetime = Field(default_factory=_now)
+
+
+MOODS = ("great", "happy", "tired", "confused", "hard")  # how practising felt, as the child marks it
+
+
+class PracticeMood(SQLModel, table=True):
+    """How practising felt on one day, in the child's own words: one face per day, the latest choice wins."""
+
+    __table_args__ = (UniqueConstraint("student_id", "day"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    day: date  # local Israel date
+    mood: str = Field(max_length=20)
+    updated_at: datetime = Field(default_factory=_now)
