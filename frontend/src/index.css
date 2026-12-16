@@ -13,7 +13,8 @@
   --paper: #F3F5F9;        /* page */
   --sheet: #FFFFFF;        /* panels */
   --rule: #DDE3EB;         /* dividers, staff lines */
-  --rule-strong: #B7C1CF;  /* bar lines, input borders */
+  --rule-strong: #B7C1CF;  /* bar lines, dashed empty states */
+  --field-edge: #76808F;   /* input and radio edges: 3:1 or more on every surface */
   --pencil: #C2303B;       /* mistakes, recording */
   --pencil-soft: #FBEBED;
   --good: #26664D;
@@ -72,7 +73,7 @@ input, select, textarea {
   min-block-size: 48px;
   padding: 0 14px;
   background-color: var(--sheet);
-  border: 1.5px solid var(--rule-strong);
+  border: 1.5px solid var(--field-edge);
   border-radius: var(--radius-sm);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -243,7 +244,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cover); outline:
 .role-option::before {
   content: ''; position: absolute; inset-inline-start: 16px; inset-block-start: 17px;
   inline-size: 20px; block-size: 20px; border-radius: 50%;
-  border: 2px solid var(--rule-strong); background: var(--sheet);
+  border: 2px solid var(--field-edge); background: var(--sheet);
 }
 .role-option:hover { border-color: var(--rule-strong); }
 .role-option input { position: absolute; opacity: 0; }
@@ -332,7 +333,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cover); outline:
   transition: background-color 0.15s, color 0.15s;
 }
 .tabs-strip button:hover { color: var(--cover); }
-.tabs-strip button[aria-selected='true'] { background: var(--sheet); color: var(--cover); font-weight: 700; box-shadow: 0 1px 3px rgb(20 42 77 / 0.14); }
+.tabs-strip button[aria-selected='true'] { background: var(--sheet); color: var(--cover); font-weight: 700; box-shadow: inset 0 -3px 0 var(--cover), 0 1px 3px rgb(20 42 77 / 0.14); }
 .tab-body { display: grid; gap: var(--s-4); align-content: start; }
 .tab-body > .btn { justify-self: start; }
 /* Empty tabs: an invitation, not a blank page. */
@@ -368,7 +369,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cover); outline:
 .lesson[class*='cancelled'] time { color: var(--muted); }
 /* Planned lessons are quieter than the ones that happened: hollow dot, lighter date. */
 .lesson.scheduled { padding-block-end: var(--s-3); }
-.lesson.scheduled::before { background: var(--sheet); border: 2px solid var(--rule-strong); inline-size: 14px; block-size: 14px; inset-inline-start: -8px; }
+.lesson.scheduled::before { background: var(--sheet); border: 2px solid var(--field-edge); inline-size: 14px; block-size: 14px; inset-inline-start: -8px; }
 .lesson.scheduled time { font-weight: 600; color: var(--ink-soft); }
 /* Homework written into a lesson reads as a checklist under it, not as more cards. */
 .lesson .homework { gap: 0; }
@@ -435,7 +436,7 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 .piece-report { padding-block: var(--s-4); border-block-start: 1px solid var(--rule); display: grid; gap: var(--s-2); }
 .summary > .muted + .piece-report { margin-block-start: var(--s-3); }
 .trend { display: flex; align-items: flex-end; gap: 4px; block-size: 52px; }
-.trend-bar { inline-size: 12px; border-radius: 4px 4px 1px 1px; background: var(--cover); opacity: 0.3; }
+.trend-bar { inline-size: 12px; border-radius: 4px 4px 1px 1px; background: var(--cover); opacity: 0.6; }
 .trend-bar:nth-last-child(2) { opacity: 1; }
 /* A trend needs at least three recordings to mean anything. */
 .trend:not(:has(.trend-bar:nth-of-type(3))) .trend-bar { display: none; }
@@ -495,7 +496,9 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 .stand-title { margin: 0; font-size: var(--t-lg); }
 .stand .field > span { color: rgb(255 255 255 / 0.85); }
 .stand select { border-color: transparent; color: var(--ink); }
-.stand select:focus { box-shadow: 0 0 0 4px rgb(255 255 255 / 0.35); }
+.stand :focus-visible { outline-color: #fff; }
+.stand select:focus { box-shadow: none; }
+.stand select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .stand select:disabled { opacity: 0.75; }
 .teacher-note {
   margin: 0; padding: 12px 16px; border-radius: var(--radius-sm);
@@ -509,7 +512,7 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 .record-btn {
   position: relative;
   inline-size: 112px; block-size: 112px; border-radius: 50%;
-  border: 6px solid rgb(255 255 255 / 0.16);
+  border: 4px solid #fff;
   background-color: var(--pencil);
   display: grid; place-items: center; cursor: pointer;
   box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.55);
@@ -596,6 +599,7 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 
 /* ---------- phones ---------- */
 @media (max-width: 759px) {
+  html { scroll-padding-block-end: calc(88px + env(safe-area-inset-bottom)); }
   .tabs-strip button { font-size: 0.875rem; padding: 0 8px; }
   .app { padding-block-end: calc(112px + env(safe-area-inset-bottom)); }
   /* backdrop-filter would make the top bar the containing block of the fixed tab bar. */
@@ -616,7 +620,7 @@ button.status-chip:hover { border-color: var(--rule-strong); }
   .main-nav a.active { background: none; color: var(--cover); font-weight: 700; }
   /* The active tab's icon sits in a soft pill, so it reads at a glance without relying on colour alone. */
   .main-nav a .icon { inline-size: 52px; block-size: 30px; padding: 4px 15px; border-radius: 999px; }
-  .main-nav a.active .icon { background: var(--cover-soft); }
+  .main-nav a.active .icon { background: var(--cover); color: #fff; }
   .stats dd { font-size: var(--t-lg); }
   .program li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; }
   .program-title { grid-column: 2 / -1; }

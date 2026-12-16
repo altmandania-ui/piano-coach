@@ -25,7 +25,7 @@ export default function HomeworkList({ tasks, onRep, onDelete }: Props) {
             ))}
           </div>
           {onRep && !t.completed && (
-            <button className="btn rep-btn" onClick={() => onRep(t, 1)} aria-label={`עוד פעם נקייה: ${t.title}`}>
+            <button className="btn rep-btn" onClick={() => onRep(t, 1)} aria-label={`עוד פעם נקי: ${t.title}`}>
               ✓ עוד פעם נקי
             </button>
           )}

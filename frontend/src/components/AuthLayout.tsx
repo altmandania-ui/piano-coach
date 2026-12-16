@@ -5,7 +5,7 @@ import BrandMark from './BrandMark'
 export default function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
     <div className="auth-page">
-      <div className="auth-hero">
+      <header className="auth-hero">
         <div className="cover-frame">
           <BrandMark />
           <p className="cover-title">מאמן פסנתר</p>
@@ -14,7 +14,7 @@ export default function AuthLayout({ title, subtitle, children }: { title: strin
         <div className="hero-keys" aria-hidden="true">
           {Array.from({ length: 15 }, (_, i) => <span key={i} className="hero-key" />)}
         </div>
-      </div>
+      </header>
       <main className="auth-card">
         <h1>{title}</h1>
         <p className="muted">{subtitle}</p>
