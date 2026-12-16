@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "dev:phone": "PHONE=1 vite --host"
+    "dev:phone": "PHONE=1 vite --host",
+    "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo && cp dist-demo/index.html dist-demo/404.html"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-hebrew": "^5.3.1",
