@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Navigate, Route, Routes, useParams } from 'react-router'
+import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router'
 import type { Role } from '../api/client'
 import { useAuth } from '../features/auth/useAuth'
 import AppLayout from './AppLayout'
@@ -13,8 +13,9 @@ import StudentList from '../features/students/StudentList'
 import StudentPractice from '../features/practice/StudentPractice'
 import FamilySchedule from '../features/schedule/FamilySchedule'
 import TeacherSchedule from '../features/schedule/TeacherSchedule'
+import TeacherToday from '../features/today/TeacherToday'
 
-const HOME: Record<Role, string> = { teacher: '/students', student: '/practice', parent: '/children' }
+const HOME: Record<Role, string> = { teacher: '/today', student: '/practice', parent: '/children' }
 
 function RequireRole({ roles, children }: { roles?: Role[]; children: ReactNode }) {
   const { user } = useAuth()
@@ -25,7 +26,9 @@ function RequireRole({ roles, children }: { roles?: Role[]; children: ReactNode 
 
 function TeacherStudentPage() {
   const { id } = useParams()
-  return <StudentDetail key={id} studentId={Number(id)} canEdit backTo="/students" showCode />
+  const [params] = useSearchParams()
+  const tab = params.get('tab') === 'recordings' ? 'recordings' : undefined
+  return <StudentDetail key={id} studentId={Number(id)} canEdit backTo="/students" showCode initialTab={tab} />
 }
 
 export default function App() {
@@ -38,6 +41,7 @@ export default function App() {
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
       <Route element={<RequireRole><AppLayout /></RequireRole>}>
         <Route index element={user ? <Navigate to={HOME[user.role]} replace /> : null} />
+        <Route path="today" element={<RequireRole roles={['teacher']}><TeacherToday /></RequireRole>} />
         <Route path="students" element={<RequireRole roles={['teacher']}><StudentList /></RequireRole>} />
         <Route path="students/:id" element={<RequireRole roles={['teacher']}><TeacherStudentPage /></RequireRole>} />
         <Route path="practice" element={<RequireRole roles={['student']}><StudentPractice /></RequireRole>} />

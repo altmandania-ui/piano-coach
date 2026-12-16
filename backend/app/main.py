@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import init_db
 from app.errors import AppError
-from app.routers import assignments, auth, lessons, schedule, sessions, students
+from app.routers import assignments, auth, lessons, schedule, sessions, students, today
 
 
 @asynccontextmanager
@@ -30,6 +30,7 @@ app.include_router(sessions.router, prefix="/api")
 app.include_router(assignments.router, prefix="/api")
 app.include_router(lessons.router, prefix="/api")
 app.include_router(schedule.router, prefix="/api")
+app.include_router(today.router, prefix="/api")
 
 
 

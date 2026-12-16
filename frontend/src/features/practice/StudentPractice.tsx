@@ -121,7 +121,7 @@ export default function StudentPractice() {
 
   return (
     <div className="practice">
-      <h2 className="greeting">שלום {user?.name}</h2>
+      <h1 className="greeting">שלום {user?.name}</h1>
 
       {openHomework.length > 0 && (
         <section className="panel today">

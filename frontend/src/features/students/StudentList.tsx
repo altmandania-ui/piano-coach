@@ -62,7 +62,7 @@ export default function StudentList() {
   return (
     <div className="page narrow-page">
       <div className="page-head">
-        <h2>התלמידים שלי</h2>
+        <h1>התלמידים שלי</h1>
         {!adding && !added && <button className="btn primary" onClick={() => setAdding(true)}>תלמיד/ה חדש/ה</button>}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
@@ -96,12 +96,10 @@ export default function StudentList() {
                 {s.name}
                 {s.level && <small className="roster-level">{s.level}</small>}
               </span>
-              <span className="roster-code" dir="ltr">{s.family_code}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <p className="muted small">ליד כל שם מופיע קוד המשפחה. התלמיד/ה וההורים נרשמים איתו.</p>
     </div>
   )
 }

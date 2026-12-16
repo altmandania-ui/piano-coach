@@ -8,7 +8,7 @@ type NavItem = { to: string; label: string; icon: IconName }
 const SCHEDULE: NavItem = { to: '/schedule', label: 'לו״ז', icon: 'calendar' }
 
 const NAV: Record<string, NavItem[]> = {
-  teacher: [{ to: '/students', label: 'תלמידים', icon: 'students' }, SCHEDULE],
+  teacher: [{ to: '/today', label: 'היום', icon: 'today' }, { to: '/students', label: 'תלמידים', icon: 'students' }, SCHEDULE],
   student: [{ to: '/practice', label: 'תרגול', icon: 'practice' }, { to: '/progress', label: 'התקדמות', icon: 'progress' }, SCHEDULE],
   parent: [{ to: '/children', label: 'הילדים', icon: 'children' }, SCHEDULE],
 }

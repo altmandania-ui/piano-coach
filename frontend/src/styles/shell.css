@@ -48,3 +48,6 @@
 }
 .back::before { content: '›'; margin-inline-end: 8px; font-size: 1.4em; line-height: 0; }
 .back:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Each page has one h1; it is set at the size page titles always had. */
+.page h1:not(.student-name) { font-size: var(--t-2xl); }

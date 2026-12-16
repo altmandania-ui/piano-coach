@@ -23,7 +23,7 @@ export default function Account() {
 
   return (
     <div className="page narrow-page">
-      <h2>החשבון</h2>
+      <h1>החשבון</h1>
       <section className="panel account">
         <p className="account-name">{user.name}</p>
         <p className="muted" dir="ltr">{user.email}</p>

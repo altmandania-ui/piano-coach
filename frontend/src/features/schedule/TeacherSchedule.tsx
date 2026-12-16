@@ -120,7 +120,7 @@ export default function TeacherSchedule() {
 
   return (
     <div className="page schedule-page">
-      <h2>לו״ז שנתי</h2>
+      <h1>לו״ז שנתי</h1>
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="notice" role="status">{message}</p>}
 

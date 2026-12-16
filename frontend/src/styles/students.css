@@ -214,3 +214,14 @@ button.status-chip:hover { border-color: var(--rule-strong); }
 .recording time { color: var(--muted); font-size: var(--t-sm); }
 .status { font-size: var(--t-xs); font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--cover-soft); color: var(--cover); }
 .status.failed { background: var(--pencil-soft); color: #8E1F29; }
+
+/* Personal details stay one tap away, folded, so the lessons come first. */
+.student-details > summary {
+  cursor: pointer; font-weight: 600; color: var(--cover); min-block-size: 44px; display: flex; align-items: center;
+  list-style: none;
+}
+.student-details > summary::-webkit-details-marker { display: none; }
+.student-details > summary::after { content: '+'; margin-inline-start: auto; font-size: 1.3rem; color: var(--muted); }
+.student-details[open] > summary { margin-block-end: var(--s-3); }
+.student-details[open] > summary::after { content: '−'; }
+.code-chip { padding: 2px 10px; border-radius: var(--radius-sm); background: var(--cover-soft); color: var(--cover); letter-spacing: 0.15em; }
