@@ -76,3 +76,15 @@ def test_demo_has_balances_to_show(client):
     yael = login(client, "yael@example.com")
     entries = client.get(f"/api/billing/students/{families[('דן לוי', 'מאיה לוי')]['key']}/ledger", headers=yael).json()["entries"]
     assert any(e["kind"] == "payment" for e in entries) and any(e["description"] == "שיעור" for e in entries)
+
+
+def test_demo_has_conversations_and_an_address(client):
+    session: Session = next(app.dependency_overrides[get_session]())
+    build_demo(session, now=datetime(2026, 12, 16, 12, 0), with_recordings=False)
+    teacher = login(client, "teacher@example.com")
+    assert client.get("/api/messages/unread", headers=teacher).json()["count"] == 2  # Noa's parent and Itay
+    threads = client.get("/api/messages/threads", headers=teacher).json()
+    assert {threads[0]["student_name"], threads[1]["student_name"]} == {"נועה כהן", "איתי מזרחי"}
+    parent = login(client, "parent@example.com")
+    assert client.get("/api/messages/unread", headers=parent).json()["count"] == 0
+    assert client.get("/api/studio/location", headers=parent).json()["waze_url"]

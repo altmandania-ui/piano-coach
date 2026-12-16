@@ -52,8 +52,12 @@ Every account's password is **piano1234**.
    איתי paid ahead, תמר is paid up. Open a family to see the statement and record a payment (Bit, cash...).
 6. **Log in as sigal@example.com** (תמר's mother) on a Wednesday: תמר has a lesson today, so pressing
    "ביטול" warns that cancelling on the day itself is charged. Cancelling a later lesson is free.
-7. **Log in as yael@example.com.** One parent and two children: switch between דן and מאיה and see
-   upcoming lessons (the Hanukkah break is skipped), what was learned, and homework.
-8. **Log in as noa@example.com.** The student's side: practise, record, and see her progress.
+7. **Teacher → הודעות.** The red badge: רונית (נועה's mother) asked about Hanukkah and איתי sent a recording
+   note. Open נועה's conversation and reply live; the family sees it within seconds. The teacher's address is
+   under החשבון.
+8. **Log in as yael@example.com.** One parent and two children: switch between דן and מאיה and see
+   upcoming lessons (the Hanukkah break is skipped), what was learned, and homework. Under לו״ז, the studio
+   address with Waze and Google Maps buttons.
+9. **Log in as noa@example.com.** The student's side: practise, record, and see her progress.
 
 The holiday dates in the demo are examples, not an official school calendar.

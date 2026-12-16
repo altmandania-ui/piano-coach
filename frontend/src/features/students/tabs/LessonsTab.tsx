@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { api, type Lesson, type LessonStatus } from '../../../api/client'
 import { billingApi, israelToday, shekels } from '../../../api/billing'
 import HomeworkList from '../../practice/HomeworkList'
+import LocationCard from '../../studio/LocationCard'
 
 const LESSON_STATUS: Record<LessonStatus, string> = {
   scheduled: 'מתוכנן',
@@ -168,6 +169,7 @@ export default function LessonsTab({ studentId, canEdit }: { studentId: number; 
               )
             })}
           </ul>
+          {!canEdit && <LocationCard compact />}
         </div>
       )}
       {past.length === 0 && <p className="muted">עוד אין שיעורים מתועדים.</p>}

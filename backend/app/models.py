@@ -200,6 +200,8 @@ class WeeklySlot(SQLModel, table=True):
 class StudioSettings(SQLModel, table=True):
     id: int = Field(default=1, primary_key=True)  # a single row
     default_lesson_price: int = 150  # ₪, for students without their own price
+    address: str | None = None  # where lessons happen, shown to families with map links
+    address_note: str | None = None  # e.g. "קומה 2, הדלת השמאלית"
 
 
 class Charge(SQLModel, table=True):
@@ -223,3 +225,24 @@ class Payment(SQLModel, table=True):
     method: str = "cash"  # cash | bit | transfer | other
     note: str | None = None
     created_at: datetime = Field(default_factory=_now)
+
+
+# ---------- messages between the teacher and a student's family ----------
+
+
+class Message(SQLModel, table=True):
+    """One message in a student's conversation. The teacher, the student and their parents all see it."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    student_id: int = Field(foreign_key="student.id", index=True)
+    sender_id: int = Field(foreign_key="user.id")
+    body: str
+    created_at: datetime = Field(default_factory=_now)
+
+
+class MessageRead(SQLModel, table=True):
+    """How far each person has read each conversation, for unread badges."""
+
+    user_id: int = Field(foreign_key="user.id", primary_key=True)
+    student_id: int = Field(foreign_key="student.id", primary_key=True)
+    last_read_id: int = 0

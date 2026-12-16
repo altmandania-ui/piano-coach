@@ -21,7 +21,8 @@ from app import db, storage
 from app.analysis import analyze_recording
 from app.auth import hash_password
 from app.models import (
-    Assignment, AvailabilityWindow, Charge, Holiday, HomeworkTask, Lesson, ParentLink, Payment, PracticeSession,
+    Assignment, AvailabilityWindow, Charge, Holiday, HomeworkTask, Lesson, Message, MessageRead, ParentLink, Payment,
+    PracticeSession,
     ProgramItem, ScheduleSettings, Student, StudioSettings, TeacherHours, User, WeeklySlot,
 )
 from app.services import billing
@@ -297,7 +298,8 @@ def _school_year(session: Session, today: date) -> None:
 
 def _money(session: Session, today: date) -> int:
     """Charge every held lesson and late cancellation, then record payments so each family ends on its `owes`."""
-    session.add(StudioSettings(id=1, default_lesson_price=150))
+    session.add(StudioSettings(id=1, default_lesson_price=150, address="רחוב הכינור 12, רמת גן",
+                               address_note="קומה 2, הדלת השמאלית. חניה ברחוב."))
     session.flush()
     for lesson in session.exec(select(Lesson)).all():
         billing.sync_charge(session, lesson)
@@ -319,6 +321,38 @@ def _money(session: Session, today: date) -> int:
                                 note="תשלום על נובמבר" if k == 0 and len(parts) > 1 else None))
             made += 1
     return made
+
+
+# (student, sender email, text, minutes ago, read by the others?)
+CONVERSATIONS = [
+    ("נועה כהן", TEACHER_EMAIL, "נועה התקדמה מאוד השבוע. ההקלטה האחרונה הייתה בלי טעויות!", 5 * 24 * 60, True),
+    ("נועה כהן", "parent@example.com", "תודה רבה! היא מתרגלת כל ערב אחרי שיעורי הבית.", 5 * 24 * 60 - 40, True),
+    ("נועה כהן", "parent@example.com", "שאלה: יש שיעורים בחופשת חנוכה?", 90, False),
+    ("דן לוי", "yael@example.com", "דן חולה מאז אתמול. כדאי שנבטל את השיעור של יום שני?", 26 * 60, True),
+    ("דן לוי", TEACHER_EMAIL, "רפואה שלמה! אפשר לבטל באפליקציה עד יום ראשון בלי חיוב.", 25 * 60, True),
+    ("איתי מזרחי", "itay@example.com", "הקלטתי את המרש במטרונום 100. תוכלי להקשיב לפני השיעור?", 120, False),
+    ("תמר ביטון", TEACHER_EMAIL, "תמר, היום נעבוד על היצירה הבארוקית. תביאי את התווים.", 2 * 24 * 60, True),
+    ("תמר ביטון", "tamar@example.com", "בסדר, אביא 🙂", 2 * 24 * 60 - 30, True),
+]
+
+
+def _messages(session: Session, now: datetime) -> int:
+    users = {u.email: u for u in session.exec(select(User)).all()}
+    students = {s.name: s for s in session.exec(select(Student)).all()}
+    read_upto: dict[int, int] = {}  # student id -> last message everyone has read
+    for name, email, body, minutes_ago, read in CONVERSATIONS:
+        message = Message(student_id=students[name].id, sender_id=users[email].id, body=body,
+                          created_at=(now - timedelta(minutes=minutes_ago)).replace(tzinfo=ISRAEL))
+        session.add(message)
+        session.flush()
+        if read:
+            read_upto[message.student_id] = message.id
+    links = session.exec(select(ParentLink)).all()
+    for student_id, last in read_upto.items():
+        readers = {users[TEACHER_EMAIL].id} | {l.parent_user_id for l in links if l.student_id == student_id} | {
+            u.id for u in users.values() if u.student_id == student_id}
+        session.add_all([MessageRead(user_id=r, student_id=student_id, last_read_id=last) for r in readers])
+    return len(CONVERSATIONS)
 
 
 def build_demo(session: Session, now: datetime | None = None, with_recordings: bool = True) -> dict[str, int]:
@@ -400,6 +434,7 @@ def build_demo(session: Session, now: datetime | None = None, with_recordings: b
                     print(f"  recording: {spec.name}, {take.days_ago} days ago", flush=True)
 
     counts["payments"] = _money(session, today)
+    counts["messages"] = _messages(session, now)
     session.commit()
     counts["upcoming_lessons"] = generate_year(session, today)  # the rest of the year, from the weekly timetable
     return counts
@@ -425,7 +460,7 @@ def main(argv: list[str]) -> None:
     print(f"Done: {counts['students']} students, {counts['past_lessons']} past lessons, "
           f"{counts['upcoming_lessons']} upcoming lessons, {counts['homework']} homework steps, "
           f"{counts['programme']} programme items, {counts['recordings']} analysed recordings, "
-          f"{counts['payments']} payments.")
+          f"{counts['payments']} payments, {counts['messages']} messages.")
     print(f"\nPassword for every account: {PASSWORD}")
     print(f"  teacher   {TEACHER_EMAIL}")
     for spec in STUDENTS:
