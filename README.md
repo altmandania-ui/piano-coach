@@ -34,6 +34,8 @@ uv run uvicorn app.main:app --reload
 cd frontend
 npm install
 npm run dev
+# On a phone on the same Wi-Fi: npm run dev:phone, then open the https Network address it prints.
+# (Phones allow the microphone only on https; accept the certificate warning once.)
 ```
 
 Tests: `cd backend && uv run pytest`
@@ -66,6 +68,7 @@ Two of us work on this in parallel:
 - [x] Audio analysis: alignment to the score (DTW), missed/wrong notes, hesitations, tempo
 - [x] Practice summaries for the teacher: recurring problem bars, progress over time
 - [x] Practice recommendations for the student
+- [x] Hebrew (RTL) interface, mobile-first design
 - [ ] Tune the analysis on real piano recordings; MusicXML scores
 - [ ] Full transcription (e.g. basic-pitch) for extra/wrong-note detection
 - [ ] Logins and roles (teacher / student)

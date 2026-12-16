@@ -14,3 +14,6 @@ backend/uploads/*
 # Frontend
 node_modules/
 frontend/dist/
+
+# Local browser-automation output
+.playwright-mcp/

@@ -52,6 +52,7 @@ class Mistake:
 class AnalysisResult:
     summary: str
     duration_seconds: float = 0.0
+    bar_count: int | None = None  # number of bars in the score (for drawing the bar map)
     accuracy_percent: float | None = None  # share of the score's notes that were heard
     tempo_percent: float | None = None  # student's average tempo relative to the score
     problem_bars: list[int] = field(default_factory=list)
@@ -65,12 +66,12 @@ class AnalysisResult:
 def analyze_recording(audio_path: Path, reference_score: Path | None = None) -> AnalysisResult:
     y = load_audio(audio_path)
     if y.size == 0 or np.max(np.abs(y)) < 1e-3:
-        return AnalysisResult(summary="The recording is silent; check the microphone and record again.")
+        return AnalysisResult(summary="ההקלטה שקטה. בדקו את המיקרופון והקליטו שוב.")
 
     y, _ = librosa.effects.trim(y, top_db=35)
     duration = len(y) / SAMPLE_RATE
     if duration < 0.5:
-        return AnalysisResult(summary="The recording is too short to analyse.", duration_seconds=duration)
+        return AnalysisResult(summary="ההקלטה קצרה מדי לניתוח. הקליטו לפחות כמה תיבות.", duration_seconds=duration)
 
     if reference_score is None:
         return _analyze_without_score(y, duration)
@@ -82,11 +83,11 @@ def _analyze_without_score(y: np.ndarray, duration: float) -> AnalysisResult:
     bpm = float(np.atleast_1d(tempo)[0])
     return AnalysisResult(
         summary=(
-            f"Recorded {duration:.0f} s of playing (about {bpm:.0f} BPM). "
-            "No reference score is attached to this assignment, so mistakes can't be detected."
+            f"הוקלטו {duration:.0f} שניות של נגינה (בערך {bpm:.0f} פעימות לדקה). "
+            "לא צורף תו לתרגיל, ולכן אי אפשר לזהות טעויות."
         ),
         duration_seconds=round(duration, 1),
-        practice_suggestions=["Ask your teacher to attach the score (MIDI) to this assignment."],
+        practice_suggestions=["בקשו מהמורה לצרף את התווים (קובץ MIDI) לתרגיל."],
     )
 
 
@@ -141,7 +142,7 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
         if loudest[note.pitch - LOWEST_PIANO_NOTE] < loudest.max() - NOTE_PRESENT_DB:
             missed_by_bar.setdefault(note.bar, []).append(note_name(note.pitch))
     for bar, names in sorted(missed_by_bar.items()):
-        mistakes.append(Mistake("missed_or_wrong_note", bar, f"Not heard clearly: {', '.join(names)}"))
+        mistakes.append(Mistake("missed_or_wrong_note", bar, f"לא נשמעו בבירור: {', '.join(names)}"))
         bar_problems[bar] = bar_problems.get(bar, 0) + len(names)
     missed_total = sum(len(v) for v in missed_by_bar.values())
     accuracy = 100 * (1 - missed_total / len(score.notes))
@@ -157,10 +158,10 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
         ref_len = score.bar_starts[b] - score.bar_starts[b - 1]
         extra = (ratio - typical) * ref_len
         if ratio > typical * HESITATION_RATIO and extra > HESITATION_MIN_SEC:
-            mistakes.append(Mistake("hesitation", b, f"Slowed down or stopped (about {extra:.1f} s extra)"))
+            mistakes.append(Mistake("hesitation", b, f"האטה או עצירה (בערך {extra:.1f} שניות יותר)"))
             bar_problems[b] = bar_problems.get(b, 0) + 2
         elif ratio < typical * RUSH_RATIO:
-            mistakes.append(Mistake("rushing", b, "Played noticeably faster than the rest of the piece"))
+            mistakes.append(Mistake("rushing", b, "נוגנה מהר יותר משאר היצירה"))
             bar_problems[b] = bar_problems.get(b, 0) + 1
     overall_ratio = (played_starts[-1] - played_starts[0]) / score.duration
     tempo_percent = 100 / overall_ratio if overall_ratio > 0 else None
@@ -170,7 +171,7 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
         lo, hi = score.bar_starts[b - 1] / FRAME_SEC, score.bar_starts[b] / FRAME_SEC
         in_bar = (wp[:, 0] >= lo) & (wp[:, 0] < hi)
         if in_bar.any() and step_cost[in_bar].mean() > BAR_MISMATCH_COST and b not in missed_by_bar:
-            mistakes.append(Mistake("bar_mismatch", b, "The notes in this bar don't match the score well"))
+            mistakes.append(Mistake("bar_mismatch", b, "התווים בתיבה הזאת לא תואמים לתווים הכתובים"))
             bar_problems[b] = bar_problems.get(b, 0) + 1
 
     mistakes.sort(key=lambda m: (m.bar or 0, m.kind))
@@ -179,6 +180,7 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
     return AnalysisResult(
         summary=_summary(accuracy, tempo_percent, problem_bars),
         duration_seconds=round(duration, 1),
+        bar_count=score.bar_count,
         accuracy_percent=round(accuracy, 1),
         tempo_percent=round(tempo_percent, 1) if tempo_percent else None,
         problem_bars=sorted(problem_bars),
@@ -188,7 +190,7 @@ def _analyze_against_score(y: np.ndarray, duration: float, score: Score) -> Anal
 
 
 def _bar_ranges(bars: list[int]) -> str:
-    """[3, 4, 5, 9] -> 'bars 3–5, 9'."""
+    """[3, 4, 5, 9] -> 'תיבות 3–5, 9'."""
     if not bars:
         return ""
     bars = sorted(bars)
@@ -200,18 +202,18 @@ def _bar_ranges(bars: list[int]) -> str:
         parts.append(f"{start}–{prev}" if start != prev else str(start))
         if b is not None:
             start = prev = b
-    return ("bar " if len(bars) == 1 else "bars ") + ", ".join(parts)
+    return ("תיבה " if len(bars) == 1 else "תיבות ") + ", ".join(parts)
 
 
 def _summary(accuracy: float, tempo_percent: float | None, problem_bars: list[int]) -> str:
-    text = f"About {accuracy:.0f}% of the notes were heard correctly"
+    text = f"כ-{accuracy:.0f}% מהתווים נשמעו נכון"
     if tempo_percent:
-        text += f", at {tempo_percent:.0f}% of the score's tempo"
+        text += f", בקצב של {tempo_percent:.0f}% מהקצב הכתוב"
     text += "."
     if problem_bars:
-        text += f" Most problems are in {_bar_ranges(problem_bars)}."
+        text += f" רוב הקשיים ב{_bar_ranges(problem_bars)}."
     else:
-        text += " No clear problems found."
+        text += " לא נמצאו בעיות בולטות."
     return text
 
 
@@ -220,23 +222,23 @@ def _suggestions(mistakes: list[Mistake], problem_bars: list[int], tempo_percent
     tips: list[str] = []
     note_bars = sorted({m.bar for m in mistakes if m.kind in ("missed_or_wrong_note", "bar_mismatch") and m.bar})
     if note_bars:
-        tips.append(f"Practise {_bar_ranges(note_bars)} slowly, hands separately, then hands together.")
+        tips.append(f"תרגלו את {_bar_ranges(note_bars)} לאט, כל יד בנפרד, ואחר כך בשתי ידיים.")
     hesitation_bars = sorted({m.bar for m in mistakes if m.kind == "hesitation" and m.bar})
     if hesitation_bars:
         slow = round(score_bpm * 0.7)
         tips.append(
-            f"The playing stopped or slowed in {_bar_ranges(hesitation_bars)}: loop that passage "
-            f"with a metronome at about {slow} BPM until it flows, then speed up."
+            f"הנגינה נעצרה או האטה ב{_bar_ranges(hesitation_bars)}. נגנו את הקטע הזה שוב ושוב "
+            f"עם מטרונום על {slow} בערך, עד שהוא זורם, ואז האיצו בהדרגה."
         )
     if any(m.kind == "rushing" for m in mistakes):
-        tips.append("Some bars were rushed; keep a steady pulse with a metronome.")
+        tips.append("חלק מהתיבות נוגנו מהר מדי. שמרו על דופק יציב בעזרת מטרונום.")
     if tempo_percent and tempo_percent < 85:
         tips.append(
-            f"The overall tempo was {tempo_percent:.0f}% of the target. That's fine while learning; "
-            "raise the metronome gradually."
+            f"הקצב הכללי היה {tempo_percent:.0f}% מהקצב הכתוב. זה בסדר בשלב הלמידה; "
+            "העלו את המטרונום בהדרגה."
         )
     elif tempo_percent and tempo_percent > 115:
-        tips.append(f"The overall tempo was {tempo_percent:.0f}% of the target; slow down and play more evenly.")
+        tips.append(f"הקצב הכללי היה {tempo_percent:.0f}% מהקצב הכתוב. האטו ונגנו בצורה אחידה יותר.")
     if not tips:
-        tips.append("Good take! Try playing it with more expression, or move on to the next section.")
+        tips.append("ביצוע טוב! נסו לנגן עם יותר הבעה, או המשיכו לקטע הבא.")
     return tips

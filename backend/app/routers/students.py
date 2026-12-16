@@ -28,7 +28,7 @@ def create_student(data: StudentBase, session: Session = Depends(get_session)):
 def get_student(student_id: int, session: Session = Depends(get_session)):
     student = session.get(Student, student_id)
     if not student:
-        raise HTTPException(404, "Student not found")
+        raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
     return student
 
 
@@ -40,7 +40,7 @@ def list_assignments(student_id: int, session: Session = Depends(get_session)):
 @router.post("/assignments", response_model=Assignment, status_code=201)
 def create_assignment(data: AssignmentBase, session: Session = Depends(get_session)):
     if not session.get(Student, data.student_id):
-        raise HTTPException(404, "Student not found")
+        raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
     assignment = Assignment.model_validate(data)
     session.add(assignment)
     session.commit()
@@ -53,7 +53,7 @@ def student_report(student_id: int, session: Session = Depends(get_session)):
     """A summary for the teacher across all of a student's recordings."""
     student = session.get(Student, student_id)
     if not student:
-        raise HTTPException(404, "Student not found")
+        raise HTTPException(404, "התלמיד/ה לא נמצא/ה")
     sessions = session.exec(
         select(PracticeSession)
         .where(PracticeSession.student_id == student_id, PracticeSession.status == "analyzed")
@@ -73,7 +73,7 @@ def student_report(student_id: int, session: Session = Depends(get_session)):
         assignment = assignments.get(assignment_id)
         pieces.append({
             "assignment_id": assignment_id,
-            "piece_title": assignment.piece_title if assignment else "Free practice",
+            "piece_title": assignment.piece_title if assignment else "תרגול חופשי",
             "recordings": len(items),
             "accuracy_trend": [s.accuracy_percent for s in items if s.accuracy_percent is not None],
             "tempo_trend": [s.tempo_percent for s in items if s.tempo_percent is not None],

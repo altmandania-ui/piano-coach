@@ -21,7 +21,7 @@ async def upload_reference_score(
     """The teacher attaches the piece's score as a MIDI file; recordings are compared against it."""
     assignment = session.get(Assignment, assignment_id)
     if not assignment:
-        raise HTTPException(404, "Assignment not found")
+        raise HTTPException(404, "התרגיל לא נמצא")
 
     path = storage.UPLOAD_DIR / f"score-{uuid.uuid4().hex}.mid"
     path.write_bytes(await midi.read())
@@ -29,7 +29,7 @@ async def upload_reference_score(
         mido.MidiFile(str(path))
     except Exception:
         path.unlink(missing_ok=True)
-        raise HTTPException(400, "This file isn't a valid MIDI file")
+        raise HTTPException(400, "הקובץ הזה הוא לא קובץ MIDI תקין")
 
     if assignment.reference_midi_path:
         Path(assignment.reference_midi_path).unlink(missing_ok=True)
