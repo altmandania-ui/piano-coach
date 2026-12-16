@@ -34,6 +34,10 @@ export type Assignment = {
 
 export type AssignmentChanges = Partial<Pick<Assignment, 'piece_title' | 'notes' | 'book' | 'pages'>>
 
+/** A piece's reference score, bar by bar, for the step-by-step guide. Pitches are MIDI numbers. */
+export type ScoreNote = { pitch: number; beats: number }
+export type ScoreNotes = { tempo_bpm: number; bars: { bar: number; right: ScoreNote[]; left: ScoreNote[] }[] }
+
 export type Mistake = { kind: string; bar: number | null; detail: string }
 
 export type Analysis = {
@@ -204,6 +208,7 @@ export const api = {
 
   getStudent: (id: number) => request<Student>(`/students/${id}`),
   listAssignments: (studentId: number) => request<Assignment[]>(`/students/${studentId}/assignments`),
+  scoreNotes: (assignmentId: number) => request<ScoreNotes>(`/assignments/${assignmentId}/notes`),
   createAssignment: (studentId: number, pieceTitle: string, notes?: string, book?: string, pages?: string) =>
     request<Assignment>('/students/assignments', json({
       student_id: studentId, piece_title: pieceTitle, notes: notes || null, book: book || null, pages: pages || null,

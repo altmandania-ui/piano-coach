@@ -119,3 +119,28 @@ def score_image(assignment_id: int, user: User = Depends(current_user), session:
     if not assignment.score_image_path or not Path(assignment.score_image_path).exists():
         raise HTTPException(404, "אין צילום תווים ליצירה הזאת")
     return FileResponse(assignment.score_image_path, headers={"Cache-Control": "private, max-age=3600"})
+
+
+@router.get("/{assignment_id}/notes")
+def score_notes(assignment_id: int, user: User = Depends(current_user), session: Session = Depends(get_session)):
+    """The reference score as bars of notes for each hand, for the student's step-by-step guide.
+
+    Notes from middle C up are the right hand, lower ones the left; lengths are in beats.
+    """
+    from app.analysis.score import load_score
+
+    assignment = _assignment(session, assignment_id)
+    ensure_can_view(session, user, assignment.student_id)
+    if not assignment.reference_midi_path or not Path(assignment.reference_midi_path).exists():
+        raise HTTPException(404, "אין תווים ליצירה הזאת")
+    score = load_score(Path(assignment.reference_midi_path))
+    beat = 60 / score.tempo_bpm
+    bars = []
+    for number in range(1, score.bar_count + 1):
+        in_bar = sorted((n for n in score.notes if n.bar == number), key=lambda n: n.start)
+        hand = lambda right: [  # noqa: E731
+            {"pitch": n.pitch, "beats": max(0.25, round((n.end - n.start) / beat * 4) / 4)}
+            for n in in_bar if (n.pitch >= 60) == right
+        ]
+        bars.append({"bar": number, "right": hand(True), "left": hand(False)})
+    return {"tempo_bpm": round(score.tempo_bpm), "bars": bars}

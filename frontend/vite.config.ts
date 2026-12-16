@@ -8,6 +8,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl'
 export default defineConfig({
   plugins: [react(), ...(process.env.PHONE ? [basicSsl()] : [])],
   server: {
-    proxy: { '/api': 'http://localhost:8000' },
+    // API_URL points a second checkout at its own backend; the default is the usual one.
+    proxy: { '/api': process.env.API_URL ?? 'http://localhost:8000' },
   },
 })

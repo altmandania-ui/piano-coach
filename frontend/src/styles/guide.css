@@ -1,0 +1,61 @@
+/* ---------- step-by-step practice (Figma "Pipo 02–04") ----------
+   Full screen: no tab bar or corner buttons while a piece is being practised. */
+.app:has(.guide) .main-nav, .app:has(.guide) .corner-actions, .app:has(.guide) .account-corner { display: none; }
+.app:has(.guide) { padding-block-end: 24px; background: #F6F5FA; }
+
+.guide { --g-ink: #241F33; --g-purple: #514098; display: grid; gap: 18px; color: var(--g-ink); padding-block: 12px 8px; }
+
+.guide-head { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; }
+.guide-head h1 { font-size: 20px; font-weight: 500; text-align: center; }
+.guide-back { inline-size: 48px; block-size: 48px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 14px -10px rgb(36 31 51 / 0.5); }
+/* The chevron points right: "back" in a right-to-left app. */
+.guide-count { font-size: 15px; font-weight: 600; color: var(--g-purple); text-align: center; font-variant-numeric: tabular-nums; }
+.guide-progress { block-size: 7px; border-radius: 4px; background: #E5DFF6; overflow: hidden; margin-block-start: -1px; }
+.guide-progress span { display: block; block-size: 100%; border-radius: 4px; background: var(--g-purple); transition: inline-size 0.3s; }
+
+.guide-ask {
+  position: relative; min-block-size: 136px; padding: 18px 22px 16px 130px;
+  border-radius: 27px; background: #CAB9FF; display: grid; align-content: start; gap: 2px;
+}
+.guide-ask img { position: absolute; inset-inline-end: 12px; inset-block-start: 8px; inline-size: 108px; block-size: 114px; object-fit: contain; }
+.guide-ask .guide-ask-who { margin: 0; font-size: 15px; font-weight: 500; color: var(--g-purple); }
+.guide-ask h2 { font-size: 25px; font-weight: 700; line-height: 36px; }
+.guide-ask p { margin: 0; font-size: 15px; font-weight: 500; }
+[dir='rtl'] .guide-ask { padding: 18px 22px 16px 130px; }
+
+.guide-sheet { background: #fff; border-radius: 26px; padding: 18px 18px 10px; display: grid; gap: 8px; }
+.guide-sheet-head, .guide-start-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.guide-sheet h2 { font-size: 20px; font-weight: 500; }
+.guide-tempo { padding: 6px 16px; border-radius: 16px; background: #EDE8FF; color: var(--g-purple); font-size: 14px; font-weight: 600; }
+.guide-staff { inline-size: 100%; block-size: auto; display: block; overflow: visible; font-family: var(--sans); }
+
+.guide-start { background: #EAE5FC; border-radius: 25px; padding: 14px 18px 18px; display: grid; gap: 12px; }
+.guide-start h2 { font-size: 17px; font-weight: 600; }
+.guide-start-head span { font-size: 15px; font-weight: 500; color: var(--g-purple); }
+.guide-keys { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; block-size: 105px; inline-size: 350px; max-inline-size: 100%; margin-inline: auto; }
+.guide-key { background: #fff; border-radius: 8px; display: grid; align-items: end; justify-items: center; padding-block-end: 12px; font-size: 15px; font-weight: 600; }
+.guide-key.is-lit { background: #FFDC7B; }
+.guide-black { position: absolute; inset-block-start: 0; inline-size: 27px; block-size: 60px; border-radius: 5px; background: var(--g-ink); }
+
+.guide-next {
+  position: relative; min-block-size: 64px; margin-block-start: 22px; border: 0; border-radius: 32px; cursor: pointer;
+  background: var(--g-ink); color: #fff; font: inherit; font-size: 18px; font-weight: 600;
+}
+.guide-next:active { transform: scale(0.98); }
+.guide-next-arrow { position: absolute; inset-inline-end: 10px; inset-block-start: 10px; inline-size: 44px; block-size: 44px; border-radius: 50%; background: #CAB9FF; display: grid; place-items: center; }
+.guide-next-arrow img { transform: rotate(180deg); }
+.guide-exit { justify-self: center; min-block-size: 46px; padding-inline: 24px; border: 0; background: none; color: var(--g-purple); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+
+/* ---------- well done ---------- */
+.guide-done { justify-items: center; text-align: center; padding-block-start: 48px; gap: 0; }
+.guide-done-pipo { inline-size: 170px; block-size: 180px; object-fit: contain; }
+.guide-done h1 { margin-block-start: 26px; font-size: 32px; font-weight: 700; line-height: 46px; }
+.guide-done-sub { margin: 2px 0 0; font-size: 18px; font-weight: 500; color: #625D73; }
+.guide-recap { inline-size: 100%; margin-block-start: 36px; padding: 18px 23px 20px; border-radius: 26px; background: #BAECCE; text-align: start; display: grid; gap: 6px; }
+.guide-recap h2 { font-size: 20px; font-weight: 600; }
+.guide-recap p { margin: 0; font-size: 15px; font-weight: 500; }
+.guide-recap hr { border: 0; block-size: 1px; background: #91CDAE; margin: 8px 0; }
+.guide-actions { inline-size: 100%; margin-block-start: 60px; display: grid; gap: 14px; }
+.guide-btn { min-block-size: 63px; border: 0; border-radius: 32px; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.guide-btn.is-soft { background: #EAE5FC; color: var(--g-purple); }
+.guide-btn.is-dark { background: var(--g-ink); color: #fff; font-size: 18px; }
