@@ -33,8 +33,23 @@ function nextLessonLine(startsAt: string, now: number): string {
   const day = d.toLocaleDateString('he-IL', { weekday: 'long' })
   const time = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })
   const far = d.getTime() - now > 6 * 24 * 3600 * 1000
-  const date = far ? ` ${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}` : ''
+  const date = far ? ` ${d.getDate()}.${d.getMonth() + 1}` : ''
   return `השיעור הבא ב${day}${date} בשעה ${time}`
+}
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+
+/** Days in a row with at least one recording, counting back from today (or from yesterday, if today has none yet). */
+function practiceStreak(sessions: PracticeSession[], now: number): number {
+  const days = new Set(sessions.map((s) => dayKey(new Date(s.created_at))))
+  const d = new Date(now)
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1)
+  let streak = 0
+  while (days.has(dayKey(d))) {
+    streak += 1
+    d.setDate(d.getDate() - 1)
+  }
+  return streak
 }
 
 const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -59,6 +74,7 @@ export default function StudentPractice() {
   const [historyKey, setHistoryKey] = useState(0)
   const [finished, setFinished] = useState<string | null>(null)
   const [nextLesson, setNextLesson] = useState<string | null>(null)
+  const [sessions, setSessions] = useState<PracticeSession[]>([])
   const [now] = useState(() => Date.now())
   const countdownTimer = useRef<number | undefined>(undefined)
   const recorder = useRef<MediaRecorder | null>(null)
@@ -70,6 +86,7 @@ export default function StudentPractice() {
     if (studentId) {
       api.listAssignments(studentId).then(setAssignments).catch(fail)
       api.listHomework(studentId).then(setHomework).catch(fail)
+      api.listSessions(studentId).then(setSessions).catch(() => setSessions([]))
       api.listLessons(studentId).then((lessons) => {
         const upcoming = lessons
           .filter((l) => l.status === 'scheduled' && new Date(l.starts_at).getTime() > Date.now())
@@ -165,6 +182,7 @@ export default function StudentPractice() {
       setResult(await api.uploadRecording(studentId, assignmentId, take, mode))
       setBlob(null)
       setHistoryKey((k) => k + 1)
+      api.listSessions(studentId).then(setSessions).catch(() => undefined)
     } catch (e) {
       fail(e)
     } finally {
@@ -237,6 +255,21 @@ export default function StudentPractice() {
           {nextLesson && <p>{nextLessonLine(nextLesson, now)}</p>}
         </div>
       </header>
+
+      <dl className="home-tiles">
+        <div className="home-tile is-butter">
+          <dt>רצף תרגול</dt>
+          <dd>{practiceStreak(sessions, now)}<small>ימים</small></dd>
+        </div>
+        <div className="home-tile is-mint">
+          <dt>הקלטות השבוע</dt>
+          <dd>{sessions.filter((x) => now - new Date(x.created_at).getTime() < 7 * 24 * 3600 * 1000).length}</dd>
+        </div>
+        <div className="home-tile is-blush">
+          <dt>תרגילים פתוחים</dt>
+          <dd>{openHomework.length}</dd>
+        </div>
+      </dl>
 
       <section className={`stand ${recording ? 'is-live' : ''} ${mode === 'concert' ? 'is-stage' : ''}`} aria-labelledby="stand-title">
         <p className="stand-says" role="status">{pipo.text}</p>
