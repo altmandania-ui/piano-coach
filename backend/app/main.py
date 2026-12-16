@@ -1,10 +1,12 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import init_db
-from app.routers import assignments, auth, lessons, schedule, sessions, students
+from app.errors import AppError
+from app.routers import assignments, auth, lessons, schedule, sessions, students, today
 
 
 @asynccontextmanager
@@ -28,6 +30,13 @@ app.include_router(sessions.router, prefix="/api")
 app.include_router(assignments.router, prefix="/api")
 app.include_router(lessons.router, prefix="/api")
 app.include_router(schedule.router, prefix="/api")
+app.include_router(today.router, prefix="/api")
+
+
+
+@app.exception_handler(AppError)
+async def app_error(_: Request, exc: AppError):
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
 
 
 @app.get("/api/health")

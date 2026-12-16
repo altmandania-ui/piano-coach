@@ -1,0 +1,66 @@
+/* ---------- login / sign-up ---------- */
+.auth-page { min-block-size: 100dvh; display: grid; grid-template-rows: auto 1fr; background: var(--paper); }
+
+/* The cover: deep blue cloth, a gold-foil frame, the keyboard along its foot. */
+.auth-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; align-content: start;
+  padding: var(--s-5) var(--pad) 92px;
+  color: #fff;
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(255 255 255 / 0.10), transparent 60%),
+    linear-gradient(160deg, var(--cover) 0%, var(--cover-deep) 100%);
+}
+.cover-frame {
+  position: relative; z-index: 1;
+  display: grid; justify-items: center; gap: var(--s-2); text-align: center;
+  padding: var(--s-5) var(--s-4);
+  border: 1.5px solid color-mix(in srgb, var(--gold) 80%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.cover-frame .brand-mark { inline-size: 44px; block-size: 44px; }
+.cover-frame .brand-mark > rect { fill: #fff; }
+.cover-frame .brand-mark .keys rect { fill: var(--cover); }
+.cover-frame .brand-mark .sharps rect { fill: #fff; }
+.cover-title { font-size: var(--t-2xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.cover-sub { max-inline-size: 34ch; text-wrap: balance; color: rgb(255 255 255 / 0.8); font-size: var(--t-sm); }
+
+/* Music runs left to right, even on a Hebrew page. */
+.hero-keys { position: absolute; inset: auto 0 0 0; z-index: 0; block-size: 64px; display: flex; gap: 2px; padding: 0 2px; direction: ltr; }
+.hero-key { flex: 1; background: #F7F9FC; border-radius: 0 0 5px 5px; position: relative; box-shadow: inset 0 -4px 0 rgb(20 42 77 / 0.12); }
+.hero-key:nth-child(7n+1)::after, .hero-key:nth-child(7n+2)::after, .hero-key:nth-child(7n+4)::after,
+.hero-key:nth-child(7n+5)::after, .hero-key:nth-child(7n+6)::after {
+  content: ''; position: absolute; inset-block-start: 0; inset-inline-end: -30%; z-index: 1;
+  inline-size: 58%; block-size: 60%; background: var(--ink); border-radius: 0 0 3px 3px;
+}
+
+.auth-card {
+  padding: var(--s-6) var(--pad) var(--s-7);
+  display: grid; gap: var(--s-2); align-content: start;
+  max-inline-size: 460px; inline-size: 100%; margin: 0 auto;
+}
+.auth-card h1 { font-size: var(--t-2xl); }
+.auth-form { display: grid; gap: var(--s-4); margin-block-start: var(--s-4); }
+.auth-switch { text-align: center; margin-block-start: var(--s-3); color: var(--muted); }
+.auth-switch a { color: var(--cover); font-weight: 700; }
+
+.role-picker { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.role-picker legend { font-weight: 600; font-size: var(--t-sm); margin-block-end: var(--s-2); }
+.role-option {
+  position: relative; display: grid; gap: 2px; padding: 14px 16px; padding-inline-start: 50px; cursor: pointer;
+  border: 1.5px solid var(--rule); border-radius: var(--radius-md); background: var(--sheet);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.role-option::before {
+  content: ''; position: absolute; inset-inline-start: 16px; inset-block-start: 17px;
+  inline-size: 20px; block-size: 20px; border-radius: 50%;
+  border: 2px solid var(--field-edge); background: var(--sheet);
+}
+.role-option:hover { border-color: var(--rule-strong); }
+.role-option input { position: absolute; opacity: 0; }
+.role-option span { color: var(--muted); font-size: var(--t-sm); }
+.role-option.checked { border-color: var(--cover); background: var(--cover-tint); }
+.role-option.checked::before { border-color: var(--cover); background: var(--cover); box-shadow: inset 0 0 0 4px var(--sheet); }
+.role-option:focus-within { outline: 3px solid var(--cover); outline-offset: 2px; }

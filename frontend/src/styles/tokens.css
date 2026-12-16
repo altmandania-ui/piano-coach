@@ -1,0 +1,67 @@
+/* Piano Coach: "the music edition".
+   A blue cloth edition cover, white paper with staff lines, and the teacher's red pencil for mistakes.
+   One typeface (Open Sans, with its Hebrew set) does everything: hierarchy comes from weight and size. */
+:root {
+  /* colour */
+  --ink: #18243A;          /* text */
+  --ink-soft: #3B4861;     /* secondary headings */
+  --muted: #5A6579;        /* secondary text */
+  --cover: #1F3D6B;        /* primary: edition-cover blue */
+  --cover-deep: #142A4D;   /* the cover in shadow, pressed states */
+  --cover-soft: #E5EBF4;   /* tinted surfaces, selected states */
+  --cover-tint: #F1F4F9;   /* quiet fills inside panels */
+  --paper: #F3F5F9;        /* page */
+  --sheet: #FFFFFF;        /* panels */
+  --rule: #DDE3EB;         /* dividers, staff lines */
+  --rule-strong: #B7C1CF;  /* bar lines, dashed empty states */
+  --field-edge: #76808F;   /* input and radio edges: 3:1 or more on every surface */
+  --pencil: #C2303B;       /* mistakes, recording */
+  --pencil-soft: #FBEBED;
+  --good: #26664D;
+  --good-soft: #E3F1EA;
+  --gold: #C9A55C;         /* foil on the cover: decoration only, never text on paper */
+  --note: #FFF5D9;         /* the teacher's private sticky note */
+
+  /* type: a 1.25 scale on a 16px base */
+  --sans: 'Open Sans Variable', 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: var(--sans);    /* kept for older rules: the app now uses one typeface */
+  --t-xs: 0.8125rem;  /* 13 */
+  --t-sm: 0.9375rem;  /* 15 */
+  --t-md: 1rem;       /* 16 */
+  --t-lg: 1.25rem;    /* 20 */
+  --t-xl: 1.5625rem;  /* 25 */
+  --t-2xl: 1.953rem;  /* 31 */
+  --t-3xl: 2.441rem;  /* 39 */
+
+  /* space: multiples of 4 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --pad: clamp(16px, 4vw, 28px);
+
+  /* shape: smaller radius for controls, larger for surfaces */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --lift: 0 1px 2px rgb(20 42 77 / 0.05), 0 10px 28px -14px rgb(20 42 77 / 0.22);
+  --lift-strong: 0 2px 4px rgb(20 42 77 / 0.08), 0 22px 44px -18px rgb(20 42 77 / 0.45);
+
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-block-size: 100dvh; }
+h1, h2, h3, h4 { font-weight: 700; line-height: 1.25; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: var(--t-3xl); font-weight: 800; }
+h2 { font-size: var(--t-2xl); font-weight: 800; }
+h3 { font-size: var(--t-lg); margin-block-end: var(--s-3); }
+h4 { font-size: var(--t-md); font-weight: 700; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: var(--t-sm); }
+
+:focus-visible { outline: 3px solid var(--cover); outline-offset: 2px; }

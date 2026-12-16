@@ -1,0 +1,5 @@
+/* ---------- redesign: harmonising later stages ---------- */
+.student-head .muted { color: rgb(255 255 255 / 0.8); position: relative; }
+.details-list a { color: var(--cover); font-weight: 600; }
+.avail-day { grid-template-columns: 52px minmax(0, 1fr); }
+.avail-range select { padding-inline: 10px 32px; background-position: left 8px center; }

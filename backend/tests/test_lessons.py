@@ -1,5 +1,5 @@
 from .conftest import enrolled_student, register
-from .synth import PIECE, synthesize, write_midi
+from app.analysis.synth import PIECE, synthesize, write_midi
 
 
 def setup_family(client, teacher):

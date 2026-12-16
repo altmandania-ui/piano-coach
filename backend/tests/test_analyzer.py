@@ -1,7 +1,7 @@
 from app.analysis import analyze_recording
 from app.analysis.score import load_score
 
-from .synth import PIECE, synthesize, write_midi
+from app.analysis.synth import PIECE, synthesize, write_midi
 
 
 def kinds_in_bar(result, bar):
